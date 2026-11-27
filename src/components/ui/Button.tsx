@@ -1,5 +1,6 @@
 import { ActivityIndicator, Pressable, Text } from "react-native";
-import { useCSSVariable } from "uniwind";
+import { useResolveClassNames } from "uniwind";
+import { bodySize } from "./Typography";
 
 type Props = {
   label: string;
@@ -16,7 +17,8 @@ export function Button({
   loading,
   secondary,
 }: Props) {
-  const [ink, onAccent] = useCSSVariable(["--color-ink", "--color-on-accent"]);
+  const labelColor = secondary ? "text-text" : "text-foreground dark:text-text";
+  const { color } = useResolveClassNames(labelColor);
   const unavailable = !!(disabled || loading);
   return (
     <Pressable
@@ -28,14 +30,9 @@ export function Button({
       className={`min-h-control flex-row items-center justify-center gap-gap rounded-inner px-4 py-2 active:opacity-75 ${secondary ? "border border-edge bg-surface" : "bg-primary"} ${unavailable ? "opacity-60" : ""}`}
     >
       {loading && (
-        <ActivityIndicator
-          size="small"
-          color={(secondary ? ink : onAccent)?.toString()}
-        />
+        <ActivityIndicator size="small" color={color} />
       )}
-      <Text
-        className={`text-body font-semibold ${secondary ? "text-ink" : "text-on-accent"}`}
-      >
+      <Text className={`${bodySize} font-semibold ${labelColor}`}>
         {label}
       </Text>
     </Pressable>

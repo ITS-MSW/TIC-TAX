@@ -1,11 +1,13 @@
 import { Text, type TextProps } from "react-native";
 
+export const bodySize = "text-[16px]";
+
 const styles = {
-  title: "text-title font-bold text-ink",
-  heading: "text-heading font-semibold text-ink",
-  body: "text-body text-ink",
-  label: "text-label font-semibold text-ink",
-  caption: "text-label text-muted",
+  title: "text-[30px] font-bold",
+  heading: "text-[20px] font-semibold",
+  body: bodySize,
+  label: "text-[14px] font-semibold",
+  caption: "text-[14px] opacity-70",
 };
 
 export function Typography({
@@ -18,7 +20,7 @@ export function Typography({
         variant === "title" || variant === "heading" ? "header" : undefined
       }
       {...props}
-      className={styles[variant]}
+      className={`text-text ${styles[variant]}`}
     />
   );
 }

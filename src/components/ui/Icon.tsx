@@ -6,6 +6,6 @@ export function Icon({
   color,
   ...props
 }: Omit<IconProps, "title" | "titleId"> & { glyph: PhosphorIcon }) {
-  const ink = useCSSVariable("--color-ink");
-  return <Glyph size={24} color={color ?? ink?.toString()} {...props} />;
+  const text = useCSSVariable("--color-text");
+  return <Glyph size={24} color={color ?? text?.toString()} {...props} />;
 }

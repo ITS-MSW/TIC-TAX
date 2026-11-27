@@ -1,6 +1,7 @@
 import { TextInput, type TextInputProps } from "react-native";
 import { useCSSVariable } from "uniwind";
 import { Field } from "./Field";
+import { bodySize } from "./Typography";
 
 export function Input({
   label,
@@ -16,7 +17,7 @@ export function Input({
         accessibilityLabel={label}
         editable={editable}
         accessibilityState={{ disabled: !editable }}
-        className={`min-h-control rounded-inner border border-edge bg-surface px-3 py-2 text-body text-ink focus:border-primary ${editable ? "" : "opacity-60"}`}
+        className={`min-h-control rounded-inner border border-edge bg-surface px-3 py-2 ${bodySize} text-text focus:border-primary ${editable ? "" : "opacity-60"}`}
       />
     </Field>
   );

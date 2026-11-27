@@ -4,11 +4,8 @@
 @theme static {
   --color-primary: #8338ec;
   --color-secondary: #10002b;
-  --color-text-white: var(--color-white);
-  --color-text-dark: var(--color-secondary);
-  --color-on-accent: var(--color-text-white);
-  --color-edge: color-mix(in srgb, var(--color-ink) 52%, var(--color-canvas));
-  --color-muted: color-mix(in srgb, var(--color-ink) 70%, var(--color-canvas));
+  --color-foreground: var(--color-canvas);
+  --color-edge: color-mix(in srgb, var(--color-text) 52%, var(--color-canvas));
   --color-selection: color-mix(in srgb, var(--color-primary) 15%, transparent);
   --color-backdrop: rgb(0 0 0 / 60%);
   --spacing-gap: 8px;
@@ -16,25 +13,21 @@
   --spacing-control: 48px;
   --radius-outer: 16px;
   --radius-inner: calc(var(--radius-outer) * 2);
-  --text-title: 30px;
-  --text-heading: 20px;
-  --text-body: 16px;
-  --text-label: 14px;
 }
 
 @layer theme {
   :root {
     @variant light {
       --color-canvas: var(--color-white);
-      --color-ink: var(--color-text-dark);
+      --color-text: var(--color-black);
       --color-surface: color-mix(in srgb, var(--color-secondary) 4%, var(--color-canvas));
       --color-tab-active: var(--color-primary);
     }
     @variant dark {
       --color-canvas: var(--color-black);
-      --color-ink: var(--color-text-white);
+      --color-text: var(--color-white);
       --color-surface: var(--color-secondary);
-      --color-tab-active: color-mix(in srgb, var(--color-primary) 65%, var(--color-text-white));
+      --color-tab-active: color-mix(in srgb, var(--color-primary) 65%, var(--color-text));
     }
   }
 }

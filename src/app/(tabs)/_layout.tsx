@@ -13,11 +13,11 @@ const tabs = [
 ] as const;
 
 export default function TabLayout() {
-  const [surface, edge, accent, muted] = useCSSVariable([
+  const [surface, edge, accent, text] = useCSSVariable([
     "--color-canvas",
     "--color-surface",
     "--color-tab-active",
-    "--color-muted",
+    "--color-text",
   ]);
   const labelSpacing = useResolveClassNames("mt-gap");
   const { bottom } = useSafeAreaInsets();
@@ -38,7 +38,7 @@ export default function TabLayout() {
           shadowOpacity: 0,
         },
         tabBarActiveTintColor: accent?.toString(),
-        tabBarInactiveTintColor: muted?.toString(),
+        tabBarInactiveTintColor: text?.toString(),
         tabBarLabelStyle: {
           fontSize: 12,
           fontWeight: "bold",
