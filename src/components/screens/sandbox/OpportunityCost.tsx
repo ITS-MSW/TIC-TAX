@@ -1,5 +1,5 @@
 import { Text } from "@/src/components/ui/text";
-import { Skull } from "lucide-react-native";
+import { SkullIcon } from "phosphor-react-native/src/icons/Skull";
 import type React from "react";
 import { View } from "react-native";
 
@@ -23,7 +23,7 @@ export function OpportunityCost({
   return (
     <View className="items-center py-4 gap-2">
       <View className="flex-row items-center gap-2 mb-2">
-        <Skull size={14} color="#ef4444" />
+        <SkullIcon size={14} color="#ef4444" />
         <Text variant="small" className="text-danger font-bold">
           OPPORTUNITY COST
         </Text>

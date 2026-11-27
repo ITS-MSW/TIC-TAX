@@ -1,5 +1,5 @@
 import { formatCurrency } from "@/src/components/lib/format-currency";
-import { Icon } from "@/src/components/ui/icon";
+import { QuestionIcon } from "phosphor-react-native/src/icons/Question";
 import { Text } from "@/src/components/ui/text";
 import { Card, ListGroup } from "heroui-native";
 import { FlatList, View } from "react-native";
@@ -25,17 +25,14 @@ export interface RecentActivitySectionProps<
   onTransactionLongPress: (tx: T) => void;
 }
 
-function getTransactionIcon(tx: RecentActivityTransaction) {
-  const name =
-    CATEGORY_ICONS[tx.category as keyof typeof CATEGORY_ICONS] ?? "help-circle";
-
+function getTransactionIconColor(tx: RecentActivityTransaction) {
   if (tx.type === "IN" && tx.status === "PENDING") {
-    return { name, color: "#fbbf24" };
+    return "#fbbf24";
   }
   if (tx.type === "IN") {
-    return { name, color: "#22c55e" };
+    return "#22c55e";
   }
-  return { name, color: "#ef4444" };
+  return "#ef4444";
 }
 
 function getTransactionTone(tx: RecentActivityTransaction) {
@@ -73,7 +70,7 @@ export function RecentActivitySection<T extends RecentActivityTransaction>({
             ) : undefined
           }
           renderItem={({ item: tx }) => {
-            const icon = getTransactionIcon(tx);
+            const Icon = CATEGORY_ICONS.get(tx.category) ?? QuestionIcon;
             return (
               <ListGroup.Item
                 className="px-0 py-2 gap-3"
@@ -81,7 +78,7 @@ export function RecentActivitySection<T extends RecentActivityTransaction>({
                 delayLongPress={300}
               >
                 <ListGroup.ItemPrefix className="size-8 items-center justify-center shrink-0">
-                  <Icon name={icon.name} size={18} color={icon.color} />
+                  <Icon size={18} color={getTransactionIconColor(tx)} weight="fill" />
                 </ListGroup.ItemPrefix>
                 <ListGroup.ItemContent>
                   <ListGroup.ItemTitle className="text-sm leading-5 font-bold text-foreground">

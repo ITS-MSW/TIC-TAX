@@ -41,10 +41,6 @@ export default function RootLayout() {
           <HeroUINativeProvider>
             <Stack screenOptions={{ headerShown: false }}>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              <Stack.Screen
-                name="sandbox"
-                options={{ presentation: "modal", headerShown: false }}
-              />
             </Stack>
             <StatusBar style="light" />
           </HeroUINativeProvider>

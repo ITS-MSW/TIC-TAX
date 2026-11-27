@@ -5,19 +5,16 @@ import { formatCurrency } from "@/src/components/lib/format-currency";
 import { formatRunway } from "@/src/components/lib/format-runway";
 import { DeleteSubscriptionDialog } from "@/src/components/screens/runway/DeleteSubscriptionDialog";
 import { SurvivalClock } from "@/src/components/screens/runway/SurvivalClock";
-import { Icon } from "@/src/components/ui/icon";
 import { PlumGradientBackground } from "@/src/components/ui/PlumGradientBackground";
 import { Text } from "@/src/components/ui/text";
 import { useSubscriptionStore } from "@/src/store/useSubscriptionStore";
 import { centsToAmount } from "@/src/lib/ledger/money";
-import { useRouter } from "expo-router";
 import { Button, Chip, ListGroup } from "heroui-native";
-import { Calculator } from "lucide-react-native";
+import { ArrowUpIcon } from "phosphor-react-native/src/icons/ArrowUp";
 import React, { useMemo, useState } from "react";
 import { FlatList, View } from "react-native";
 
 export default function RunwayScreen() {
-  const router = useRouter();
   const { safeToSpend, isLoading: financeLoading } = useFinance();
   const subscriptions = useSubscriptionStore((state) => state.subscriptions);
   const subscriptionsHydrated = useSubscriptionStore(
@@ -82,7 +79,7 @@ export default function RunwayScreen() {
       delayLongPress={300}
     >
       <ListGroup.ItemPrefix className="size-8 items-center justify-center shrink-0">
-        <Icon name="arrow-up-outline" size={18} color="red" />
+        <ArrowUpIcon size={18} color="red" />
       </ListGroup.ItemPrefix>
       <ListGroup.ItemContent className="mr-8">
         <ListGroup.ItemTitle
@@ -102,19 +99,6 @@ export default function RunwayScreen() {
 
   return (
     <SafeScreen safeArea="both">
-      <View className="flex-row justify-end">
-        <Button
-          variant="ghost"
-          isIconOnly
-          feedbackVariant="scale"
-          className="z-99"
-          onPress={() => router.push("/sandbox")}
-          accessibilityLabel="Open opportunity cost sandbox"
-        >
-          <Calculator size={18} color="white" />
-        </Button>
-      </View>
-
       <PlumGradientBackground />
 
       {/* Survival Clock */}

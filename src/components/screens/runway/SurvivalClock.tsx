@@ -1,4 +1,5 @@
-import { Flame, Skull } from "lucide-react-native";
+import { FireIcon } from "phosphor-react-native/src/icons/Fire";
+import { SkullIcon } from "phosphor-react-native/src/icons/Skull";
 import { View } from "react-native";
 
 import { Text } from "@/src/components/ui/text";
@@ -27,9 +28,9 @@ export function SurvivalClock({
     <View className="items-center gap-2">
       <View className="flex-row items-center gap-2">
         {isCritical ? (
-          <Skull size={18} color="#ef4444" />
+          <SkullIcon size={18} color="#ef4444" />
         ) : (
-          <Flame size={18} color="#22c55e" />
+          <FireIcon size={18} color="#22c55e" />
         )}
         <Text
           className={

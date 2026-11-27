@@ -12,7 +12,7 @@ import { useState } from "react";
 import { Button } from "heroui-native";
 import { View } from "react-native";
 
-export default function PulseTab() {
+export default function HomeTab() {
   const {
     safeToSpend,
     taxHostage,

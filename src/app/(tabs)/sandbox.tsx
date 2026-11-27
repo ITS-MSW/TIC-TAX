@@ -4,8 +4,7 @@ import { formatCurrency } from "@/src/components/lib/format-currency";
 import { toCents } from "@/src/lib/ledger/money";
 import { OpportunityCost } from "@/src/components/screens/sandbox/OpportunityCost";
 import { SandboxInput } from "@/src/components/screens/sandbox/SandboxInput";
-import { Button, Chip, ListGroup } from "heroui-native";
-import { Icon } from "@/src/components/ui/icon";
+import { Chip, ListGroup } from "heroui-native";
 import { Text } from "@/src/components/ui/text";
 import { useRouter } from "expo-router";
 import React, { useMemo, useState } from "react";
@@ -75,19 +74,18 @@ export default function SandboxScreen() {
 
     setIsExecuting(true);
     try {
-      await Promise.all(
-        cart.map((item) =>
-          addTransaction({
-            type: "EXPENSE",
-            amount: item.cost,
-            status: "CLEARED",
-            category: "Sandbox",
-            note: item.name,
-            taxRate: 100,
-          }),
-        ),
-      );
-      router.back();
+      for (const item of cart) {
+        await addTransaction({
+          type: "EXPENSE",
+          amount: item.cost,
+          status: "CLEARED",
+          category: "Sandbox",
+          note: item.name,
+          taxRate: 100,
+        });
+        removeFromSandbox(item.id);
+      }
+      router.navigate("/runway");
     } catch (error) {
       console.error("Failed to execute sandbox trade:", error);
     } finally {
@@ -119,19 +117,6 @@ export default function SandboxScreen() {
 
   return (
     <SafeScreen safeArea="both">
-      {/* Header */}
-      <View className="flex-row items-center justify-between">
-        <Button
-          variant="tertiary"
-          size="sm"
-          isIconOnly
-          onPress={() => router.back()}
-          accessibilityLabel="Back to Runway"
-        >
-          <Icon name="chevron-back-sharp" size={20} color="white" />
-        </Button>
-      </View>
-
       {/* Impact Section: The Opportunity Cost */}
       <OpportunityCost
         runwayLostDays={runwayLostDays}

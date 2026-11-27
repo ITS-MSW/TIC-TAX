@@ -1,6 +1,14 @@
 import { Tabs } from "expo-router";
-import { Activity, PlaneTakeoff } from "lucide-react-native";
+import { HouseIcon } from "phosphor-react-native/src/icons/House";
+import { AirplaneTakeoffIcon } from "phosphor-react-native/src/icons/AirplaneTakeoff";
+import { NotepadIcon } from "phosphor-react-native/src/icons/Notepad";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+const tabs = [
+  { name: "index", title: "Home", Icon: HouseIcon },
+  { name: "runway", title: "Runway", Icon: AirplaneTakeoffIcon },
+  { name: "sandbox", title: "Regrets", Icon: NotepadIcon },
+] as const;
 
 export default function TabLayout() {
   const { bottom } = useSafeAreaInsets();
@@ -29,28 +37,22 @@ export default function TabLayout() {
         },
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Pulse",
-          tabBarIcon: ({ color, focused }) => (
-            <Activity size={24} color={color} strokeWidth={focused ? 3 : 2} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="runway"
-        options={{
-          title: "Runway",
-          tabBarIcon: ({ color, focused }) => (
-            <PlaneTakeoff
-              size={24}
-              color={color}
-              strokeWidth={focused ? 3 : 2}
-            />
-          ),
-        }}
-      />
+      {tabs.map(({ name, title, Icon }) => (
+        <Tabs.Screen
+          key={name}
+          name={name}
+          options={{
+            title,
+            tabBarIcon: ({ color, focused, size }) => (
+              <Icon
+                color={typeof color === "string" ? color : undefined}
+                size={size}
+                weight={focused ? "fill" : "regular"}
+              />
+            ),
+          }}
+        />
+      ))}
     </Tabs>
   );
 }
