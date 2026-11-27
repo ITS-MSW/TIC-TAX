@@ -3,8 +3,8 @@
   "main": "expo-router/entry",
   "version": "1.0.0",
   "scripts": {
-    "start": "expo start",
-    "dev": "expo start --clear",
+    "start": "EXPO_UNSTABLE_MCP_SERVER=1 expo start --dev-client",
+    "dev": "EXPO_UNSTABLE_MCP_SERVER=1 expo start --dev-client --clear",
     "reset-project": "node ./scripts/reset-project.js",
     "android": "expo run:android",
     "ios": "expo run:ios",
@@ -25,19 +25,20 @@
     "@react-native-masked-view/masked-view": "^0.3.2",
     "@shopify/react-native-skia": "2.14.0",
     "buffer": "^6.0.3",
-    "expo": "^58.0.0",
-    "expo-constants": "~58.0.15",
-    "expo-font": "~58.0.11",
-    "expo-haptics": "~58.0.7",
-    "expo-image": "~58.0.18",
-    "expo-linking": "~58.0.16",
+    "expo": "^58.1.0",
+    "expo-constants": "~58.0.16",
+    "expo-dev-client": "~58.0.22",
+    "expo-font": "~58.0.12",
+    "expo-haptics": "~58.0.8",
+    "expo-image": "~58.0.19",
+    "expo-linking": "~58.0.17",
     "expo-navigation-bar": "~58.0.4",
-    "expo-router": "~58.0.30",
-    "expo-splash-screen": "~58.0.13",
-    "expo-status-bar": "~58.0.4",
-    "expo-symbols": "~58.0.4",
+    "expo-router": "~58.0.33",
+    "expo-splash-screen": "~58.0.15",
+    "expo-status-bar": "~58.0.5",
+    "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
-    "expo-web-browser": "~58.0.7",
+    "expo-web-browser": "~58.1.0",
     "heroui-native": "1.0.11",
     "lottie-react-native": "~7.5.0",
     "lucide-react-native": "^1.70.0",
@@ -66,6 +67,7 @@
     "@types/react": "~19.3.0",
     "eslint": "^9.39.4",
     "eslint-config-expo": "~58.0.4",
+    "expo-mcp": "~0.2.1",
     "tailwindcss": "4.3.4",
     "typescript": "~6.0.3"
   },
@@ -77,6 +79,7 @@
     "unrs-resolver"
   ],
   "patchedDependencies": {
-    "@react-native-masked-view/masked-view@0.3.2": "patches/@react-native-masked-view%2Fmasked-view@0.3.2.patch"
+    "@react-native-masked-view/masked-view@0.3.2": "patches/@react-native-masked-view%2Fmasked-view@0.3.2.patch",
+    "expo-mcp@0.2.4": "patches/expo-mcp@0.2.4.patch"
   }
 }
