@@ -13,7 +13,12 @@ const tabs = [
 ] as const;
 
 export default function TabLayout() {
-  const [surface, edge, accent, muted] = useCSSVariable(["--color-canvas", "--color-surface", "--color-accent", "--color-muted"]);
+  const [surface, edge, accent, muted] = useCSSVariable([
+    "--color-canvas",
+    "--color-surface",
+    "--color-accent",
+    "--color-muted",
+  ]);
   const { bottom } = useSafeAreaInsets();
   const tabBarPaddingBottom = Math.max(bottom, 12);
   const tabBarHeight = 62 + tabBarPaddingBottom;
@@ -23,16 +28,16 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: String(surface),
-          borderTopColor: String(edge),
+          backgroundColor: surface?.toString(),
+          borderTopColor: edge?.toString(),
           height: tabBarHeight,
           paddingBottom: tabBarPaddingBottom,
           paddingTop: 10,
           elevation: 0,
           shadowOpacity: 0,
         },
-        tabBarActiveTintColor: String(accent),
-        tabBarInactiveTintColor: String(muted),
+        tabBarActiveTintColor: accent?.toString(),
+        tabBarInactiveTintColor: muted?.toString(),
         tabBarLabelStyle: {
           fontSize: 12,
           fontWeight: "bold",

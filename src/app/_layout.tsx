@@ -9,8 +9,16 @@ export default function RootLayout() {
   const canvas = useCSSVariable("--color-canvas");
   return (
     <>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: String(canvas) } }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: canvas?.toString() },
+        }}
+      >
         <Stack.Screen name="(tabs)" />
+        <Stack.Protected guard={__DEV__}>
+          <Stack.Screen name="dev" />
+        </Stack.Protected>
       </Stack>
       <StatusBar style="light" />
     </>

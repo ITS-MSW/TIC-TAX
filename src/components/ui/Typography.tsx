@@ -8,7 +8,17 @@ const styles = {
   caption: "text-label text-muted",
 };
 
-export function Typography({ variant = "body", ...props }: TextProps & { variant?: keyof typeof styles }) {
-  return <Text accessibilityRole={variant === "title" || variant === "heading" ? "header" : undefined}
-    {...props} className={styles[variant]} />;
+export function Typography({
+  variant = "body",
+  ...props
+}: TextProps & { variant?: keyof typeof styles }) {
+  return (
+    <Text
+      accessibilityRole={
+        variant === "title" || variant === "heading" ? "header" : undefined
+      }
+      {...props}
+      className={styles[variant]}
+    />
+  );
 }
