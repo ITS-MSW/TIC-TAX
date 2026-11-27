@@ -1,3 +1,5 @@
+import { Icon } from "@/src/components/ui/Icon";
+import { useCSSVariable } from "uniwind";
 import { Tabs } from "expo-router";
 import { HouseIcon } from "phosphor-react-native/src/icons/House";
 import { AirplaneTakeoffIcon } from "phosphor-react-native/src/icons/AirplaneTakeoff";
@@ -11,6 +13,7 @@ const tabs = [
 ] as const;
 
 export default function TabLayout() {
+  const [surface, edge, accent, muted] = useCSSVariable(["--color-canvas", "--color-surface", "--color-accent", "--color-muted"]);
   const { bottom } = useSafeAreaInsets();
   const tabBarPaddingBottom = Math.max(bottom, 12);
   const tabBarHeight = 62 + tabBarPaddingBottom;
@@ -20,16 +23,16 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: "#06000A",
-          borderTopColor: "rgba(255,255,255,0.05)",
+          backgroundColor: String(surface),
+          borderTopColor: String(edge),
           height: tabBarHeight,
           paddingBottom: tabBarPaddingBottom,
           paddingTop: 10,
           elevation: 0,
           shadowOpacity: 0,
         },
-        tabBarActiveTintColor: "#C200FB",
-        tabBarInactiveTintColor: "rgba(255,255,255,0.2)",
+        tabBarActiveTintColor: String(accent),
+        tabBarInactiveTintColor: String(muted),
         tabBarLabelStyle: {
           fontSize: 12,
           fontWeight: "bold",
@@ -37,7 +40,7 @@ export default function TabLayout() {
         },
       }}
     >
-      {tabs.map(({ name, title, Icon }) => (
+      {tabs.map(({ name, title, Icon: glyph }) => (
         <Tabs.Screen
           key={name}
           name={name}
@@ -45,6 +48,7 @@ export default function TabLayout() {
             title,
             tabBarIcon: ({ color, focused, size }) => (
               <Icon
+                glyph={glyph}
                 color={typeof color === "string" ? color : undefined}
                 size={size}
                 weight={focused ? "fill" : "regular"}

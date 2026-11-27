@@ -1,12 +1,17 @@
-import { Text } from "react-native";
+import type { ReactNode } from "react";
+import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Typography } from "../ui/Typography";
 
-export function TabPage({ title }: { title: string }) {
+export function TabPage({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: "#06000A" }}>
-      <Text accessibilityRole="header" className="px-5 py-4 text-3xl font-semibold text-white">
-        {title}
-      </Text>
-    </SafeAreaView>
+    <View className="flex-1 bg-canvas">
+      <SafeAreaView edges={["top", "left", "right"]}>
+        <View className="gap-4 p-page">
+          <Typography variant="title">{title}</Typography>
+          {children}
+        </View>
+      </SafeAreaView>
+    </View>
   );
 }

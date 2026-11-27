@@ -1,2 +1,20 @@
 @import "tailwindcss";
 @import "uniwind";
+
+@theme static {
+  --color-canvas: #100c14;
+  --color-surface: #1d1723;
+  --color-edge: #5f526a;
+  --color-ink: #fffaff;
+  --color-muted: #bdafc5;
+  --color-accent: #dec0ff;
+  --color-on-accent: #281038;
+  --spacing-page: 20px;
+  --spacing-control: 48px;
+  --radius-panel: 16px;
+  --radius-control: 10px;
+  --text-title: 30px;
+  --text-heading: 20px;
+  --text-body: 16px;
+  --text-label: 14px;
+}

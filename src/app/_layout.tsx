@@ -1,13 +1,15 @@
 import "@/src/global.css";
 import { Stack } from "expo-router";
+import { useCSSVariable } from "uniwind";
 import { StatusBar } from "expo-status-bar";
 
 export const unstable_settings = { anchor: "(tabs)" };
 
 export default function RootLayout() {
+  const canvas = useCSSVariable("--color-canvas");
   return (
     <>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#06000A" } }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: String(canvas) } }}>
         <Stack.Screen name="(tabs)" />
       </Stack>
       <StatusBar style="light" />
