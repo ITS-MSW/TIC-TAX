@@ -1,4 +1,6 @@
-# Local SQLite storage
+# Local SQLite storage at `9d2b7f8`
+
+This is the storage contract for the finance rebuild. The current tab shell leaves this database closed. Paths and behavior below refer to the working baseline.
 
 Transactions and subscriptions persist only on the device through `react-native-nitro-sqlite` and Nitro Modules. There is no remote sync, account scope, connectivity listener, or pull cursor.
 

@@ -6,8 +6,8 @@ The working reference is commit `9d2b7f8`. The checkboxes track the **rebuild**.
 
 ## 1. Shell and design system
 
-- [ ] **Keep the three-tab shell.** Home opens at `/`, Runway at `/runway`, and Regrets at `/sandbox`. Preserve direct links, safe-area handling, and the selected tab’s filled Phosphor icon. Keep Expo Router’s JavaScript tabs and the current app identifiers.
-- [ ] **Remove the old feature screens and UI dependencies.** Leave three navigable routes. Remove HeroUI, its providers and styling, and packages whose last consumer was removed. Keep the existing SQLite file on installed devices through this phase.
+- [x] **Keep the three-tab shell.** Home opens at `/`, Runway at `/runway`, and Regrets at `/sandbox`. Preserve direct links, safe-area handling, and the selected tab’s filled Phosphor icon. Keep Expo Router’s JavaScript tabs and the current app identifiers.
+- [x] **Remove the old feature screens and UI dependencies.** Leave three navigable routes. Remove HeroUI, its providers and styling, and packages whose last consumer was removed. Keep the existing SQLite file on installed devices through this phase.
 - [ ] **Create a development-only component page.** Build tokens for color, type, spacing and radius there. Start with typography, icon, button, card, labeled input and select. Exercise enabled, pressed, selected, disabled, focused and loading states where they apply. Use project-owned components and Phosphor icons. Keep this page outside the product tabs and production navigation.
 - [ ] **Compose the controls the features actually need.** Transaction entry needs a sheet, decimal input and a segmented choice. Activity and subscriptions need list rows, empty states and confirmation dialogs. Review these on the dev page before rebuilding screens from the new designs.
 
