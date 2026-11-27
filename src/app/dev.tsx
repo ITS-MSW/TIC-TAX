@@ -7,6 +7,7 @@ import {
   Fields,
   Foundations,
 } from "@/src/components/dev/Specimens";
+import { Card } from "@/src/components/ui/Card";
 import { Button } from "@/src/components/ui/Button";
 import { Icon } from "@/src/components/ui/Icon";
 import { CaretRightIcon } from "phosphor-react-native/src/icons/CaretRight";
@@ -30,7 +31,7 @@ export default function ComponentPage() {
         <ScrollView
           automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
-          contentContainerClassName="gap-4 p-page"
+          contentContainerClassName="gap-gap p-page"
         >
           <Typography variant="title">
             {section?.title ?? "Components"}
@@ -52,10 +53,14 @@ export default function ComponentPage() {
                   accessibilityRole="button"
                   accessibilityLabel={title}
                   onPress={() => router.setParams({ group: id })}
-                  className="min-h-control flex-row items-center justify-between rounded-panel border border-edge bg-surface p-4 active:opacity-75"
+                  className="active:opacity-75"
                 >
-                  <Typography variant="label">{title}</Typography>
-                  <Icon glyph={CaretRightIcon} size={18} />
+                  <Card>
+                    <View className="flex-row items-center justify-between gap-gap">
+                      <Typography variant="label">{title}</Typography>
+                      <Icon glyph={CaretRightIcon} size={18} />
+                    </View>
+                  </Card>
                 </Pressable>
               ))}
               <Button

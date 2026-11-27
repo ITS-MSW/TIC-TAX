@@ -13,7 +13,7 @@ export function TabPage({
   return (
     <View className="flex-1 bg-canvas">
       <SafeAreaView edges={["top", "left", "right"]}>
-        <View className="gap-4 p-page">
+        <View className="gap-gap p-page">
           <Typography variant="title">{title}</Typography>
           {children}
         </View>

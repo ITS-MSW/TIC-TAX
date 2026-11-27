@@ -1,3 +1,4 @@
+import { Field } from "./Field";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { CaretDownIcon } from "phosphor-react-native/src/icons/CaretDown";
@@ -23,10 +24,7 @@ export function Select({
   const [open, setOpen] = useState(false);
   const expanded = open && !disabled;
   return (
-    <View className="gap-2">
-      <Typography variant="label" aria-hidden>
-        {label}
-      </Typography>
+    <Field label={label}>
       <Pressable
         accessibilityRole="combobox"
         accessibilityLabel={label}
@@ -34,7 +32,7 @@ export function Select({
         accessibilityState={{ expanded, disabled }}
         disabled={disabled}
         onPress={() => setOpen(!open)}
-        className={`min-h-control flex-row items-center justify-between rounded-control border border-edge bg-surface px-3 active:opacity-75 ${disabled ? "opacity-60" : ""}`}
+        className={`min-h-control flex-row items-center justify-between gap-gap rounded-inner border border-edge bg-surface px-3 active:opacity-75 ${disabled ? "opacity-60" : ""}`}
       >
         <Typography>{value}</Typography>
         <Icon glyph={CaretDownIcon} size={16} />
@@ -42,7 +40,7 @@ export function Select({
       {expanded && (
         <View
           accessibilityRole="radiogroup"
-          className="rounded-control border border-edge bg-surface"
+          className="rounded-inner border border-edge bg-surface"
         >
           {options.map((option) => (
             <Pressable
@@ -54,7 +52,7 @@ export function Select({
                 onChange(option);
                 setOpen(false);
               }}
-              className="min-h-control flex-row items-center justify-between px-3 active:opacity-75"
+              className="min-h-control flex-row items-center justify-between gap-gap px-3 active:opacity-75"
             >
               <Typography>{option}</Typography>
               {option === value && <Icon glyph={CheckIcon} size={18} />}
@@ -62,6 +60,6 @@ export function Select({
           ))}
         </View>
       )}
-    </View>
+    </Field>
   );
 }

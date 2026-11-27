@@ -25,7 +25,7 @@ export function Button({
       accessibilityState={{ disabled: unavailable, busy: !!loading }}
       disabled={unavailable}
       onPress={onPress}
-      className={`min-h-control flex-row items-center justify-center gap-2 rounded-control px-4 py-2 active:opacity-75 ${secondary ? "border border-edge bg-surface" : "bg-accent"} ${unavailable ? "opacity-60" : ""}`}
+      className={`min-h-control flex-row items-center justify-center gap-gap rounded-inner px-4 py-2 active:opacity-75 ${secondary ? "border border-edge bg-surface" : "bg-primary"} ${unavailable ? "opacity-60" : ""}`}
     >
       {loading && (
         <ActivityIndicator

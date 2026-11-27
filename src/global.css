@@ -2,19 +2,39 @@
 @import "uniwind";
 
 @theme static {
-  --color-canvas: #100c14;
-  --color-surface: #1d1723;
-  --color-edge: #5f526a;
-  --color-ink: #fffaff;
-  --color-muted: #bdafc5;
-  --color-accent: #dec0ff;
-  --color-on-accent: #281038;
+  --color-primary: #8338ec;
+  --color-secondary: #10002b;
+  --color-text-white: var(--color-white);
+  --color-text-dark: var(--color-secondary);
+  --color-on-accent: var(--color-text-white);
+  --color-edge: color-mix(in srgb, var(--color-ink) 52%, var(--color-canvas));
+  --color-muted: color-mix(in srgb, var(--color-ink) 70%, var(--color-canvas));
+  --color-selection: color-mix(in srgb, var(--color-primary) 15%, transparent);
+  --color-backdrop: rgb(0 0 0 / 60%);
+  --spacing-gap: 8px;
   --spacing-page: 20px;
   --spacing-control: 48px;
-  --radius-panel: 16px;
-  --radius-control: 10px;
+  --radius-outer: 16px;
+  --radius-inner: calc(var(--radius-outer) * 2);
   --text-title: 30px;
   --text-heading: 20px;
   --text-body: 16px;
   --text-label: 14px;
+}
+
+@layer theme {
+  :root {
+    @variant light {
+      --color-canvas: var(--color-white);
+      --color-ink: var(--color-text-dark);
+      --color-surface: color-mix(in srgb, var(--color-secondary) 4%, var(--color-canvas));
+      --color-tab-active: var(--color-primary);
+    }
+    @variant dark {
+      --color-canvas: var(--color-black);
+      --color-ink: var(--color-text-white);
+      --color-surface: var(--color-secondary);
+      --color-tab-active: color-mix(in srgb, var(--color-primary) 65%, var(--color-text-white));
+    }
+  }
 }

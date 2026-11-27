@@ -26,7 +26,7 @@ export function Sheet({ title, visible, onClose, children }: Props) {
       onRequestClose={onClose}
     >
       <KeyboardAvoidingView
-        className="flex-1 justify-end bg-black/60"
+        className="flex-1 justify-end bg-backdrop"
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <Pressable
@@ -37,7 +37,7 @@ export function Sheet({ title, visible, onClose, children }: Props) {
         <View
           accessibilityViewIsModal
           onAccessibilityEscape={onClose}
-          className="max-h-[85%] rounded-t-panel bg-surface"
+          className="max-h-[85%] rounded-t-outer bg-surface"
         >
           <SafeAreaView
             edges={["bottom", "left", "right"]}
@@ -45,7 +45,7 @@ export function Sheet({ title, visible, onClose, children }: Props) {
           >
             <ScrollView
               keyboardShouldPersistTaps="handled"
-              contentContainerClassName="gap-4 p-page"
+              contentContainerClassName="gap-gap p-page"
             >
               <Typography variant="heading">{title}</Typography>
               {children}

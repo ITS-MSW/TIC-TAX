@@ -18,10 +18,10 @@ export function Foundations() {
       <Typography>1,250.00 MAD</Typography>
       <Typography variant="label">Available</Typography>
       <Typography variant="caption">Moroccan dirham</Typography>
-      <View className="flex-row flex-wrap gap-3">
+      <View className="flex-row flex-wrap gap-gap">
         {(["thin", "light", "regular", "bold", "fill", "duotone"] as const).map(
           (weight) => (
-            <View key={weight} className="items-center gap-1">
+            <View key={weight} className="items-center gap-gap">
               <Icon glyph={WalletIcon} weight={weight} />
               <Typography variant="caption">{weight}</Typography>
             </View>
@@ -98,7 +98,7 @@ export function Entries() {
     Number(amount.replace(",", ".")) > 0;
 
   return (
-    <View className="gap-4">
+    <View className="gap-gap">
       <Button
         label="Add entry"
         onPress={() => {
@@ -114,7 +114,7 @@ export function Entries() {
       )}
       {entries.map((entry, index) => (
         <Card key={index}>
-          <View className="flex-row flex-wrap items-center justify-between gap-2">
+          <View className="flex-row flex-wrap items-center justify-between gap-gap">
             <Typography>
               {entry.kind} · {entry.amount} MAD
             </Typography>

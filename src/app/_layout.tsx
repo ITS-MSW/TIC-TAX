@@ -20,7 +20,7 @@ export default function RootLayout() {
           <Stack.Screen name="dev" />
         </Stack.Protected>
       </Stack>
-      <StatusBar style="light" />
+      <StatusBar style="auto" />
     </>
   );
 }

@@ -13,7 +13,7 @@ export function SegmentedChoice({ label, options, value, onChange }: Props) {
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
-      className="flex-row gap-2"
+      className="flex-row gap-gap"
     >
       {options.map((option) => (
         <Pressable
@@ -22,7 +22,7 @@ export function SegmentedChoice({ label, options, value, onChange }: Props) {
           accessibilityLabel={option}
           accessibilityState={{ checked: option === value }}
           onPress={() => onChange(option)}
-          className={`min-h-control flex-1 items-center justify-center rounded-control border p-2 active:opacity-75 ${option === value ? "border-accent bg-accent/15" : "border-edge bg-surface"}`}
+          className={`min-h-control flex-1 items-center justify-center rounded-inner border p-2 active:opacity-75 ${option === value ? "border-primary bg-selection" : "border-edge bg-surface"}`}
         >
           <Typography variant="label">{option}</Typography>
         </Pressable>
