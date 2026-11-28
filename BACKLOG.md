@@ -35,7 +35,7 @@ Baseline code lives in `src/app/(tabs)/index.tsx`, `src/components/finance/Trans
 
 ## 4. Runway
 
-- [x] **Track recurring commitments.** Add a service name and positive monthly cost. Show active subscriptions with their count and monthly amounts, oldest first, with ID as the ordering tie-breaker. Show the empty state after hydration. Adding a subscription changes the forecast without creating an expense or scheduling a debit.
+- [x] **Track recurring commitments.** Add a service name and positive monthly cost. Show active subscriptions with their count and monthly amounts, oldest first, with ID as the ordering tie-breaker. Show the empty state after hydration. An optional monthly billing day records each due outflow in Home. Unscheduled commitments affect the forecast only.
 - [x] **Remove a subscription.** Long-press the service and confirm to delete its subscription row. Recalculate the count, monthly burn and runway. Cancelling leaves the subscription and forecast intact.
 - [x] **Forecast cash through a target day.** Compare Home capital against recurring costs across 7, 14 or 30 days. Show unfunded days and the amount needed. Preview the largest commitment or any subscription. See the [Runway spec](docs/specs/runway.md).
 

@@ -20,6 +20,7 @@ export type Subscription = {
   name: string;
   monthlyCents: number;
   createdAt: number;
+  schedule?: { day: number; nextDate: string };
 };
 
 export type LedgerData = {

@@ -1,4 +1,6 @@
 import "@/src/global.css";
+import { useEffect } from "react";
+import { startSubscriptionClock } from "@/src/components/data/capital";
 import { Stack } from "expo-router";
 import { useCSSVariable } from "uniwind";
 import { SheetBlurTarget } from "@/src/components/ui/Frost";
@@ -8,6 +10,7 @@ import { StatusBar } from "expo-status-bar";
 export const unstable_settings = { anchor: "(tabs)" };
 
 export default function RootLayout() {
+  useEffect(startSubscriptionClock, []);
   const canvas = useCSSVariable("--color-canvas");
   return (
     <CurrencyProvider>

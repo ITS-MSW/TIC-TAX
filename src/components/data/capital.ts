@@ -1,3 +1,10 @@
+import { AppState } from "react-native";
+import {
+  localDay,
+  settleSubscriptions,
+  subscriptionSchedule,
+  validBillingDay,
+} from "./subscriptionSchedule";
 import { monthlyBurn } from "@/src/lib/runway";
 import { releaseInvoice } from "@/src/lib/invoice";
 import { useSyncExternalStore } from "react";
@@ -18,6 +25,7 @@ const seed: LedgerData = mirageEnabled
   ? (require("./mirage.json") as typeof import("./mirage.json"))
   : empty;
 let populated = seed;
+let closingDay = localDay(new Date());
 let current: { scenario: Scenario; data: LedgerData } = {
   scenario: mirageEnabled ? "Populated" : "Empty",
   data: seed,
@@ -39,8 +47,49 @@ export function useCapital() {
   );
 }
 
+function settleToday() {
+  const today = localDay(new Date());
+  const next = settleSubscriptions(populated, closingDay, today);
+  if (today > closingDay) closingDay = today;
+  const changed = next !== populated;
+  populated = next;
+  return changed;
+}
+
+function refreshLedger() {
+  if (settleToday() && current.scenario === "Populated") {
+    current = { ...current, data: populated };
+    listeners.forEach((notify) => notify());
+  }
+}
+
+export function startSubscriptionClock() {
+  if (!mirageEnabled) return;
+  let timer: ReturnType<typeof setTimeout>;
+  function check() {
+    clearTimeout(timer);
+    refreshLedger();
+    const now = new Date();
+    const midnight = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + 1,
+    );
+    timer = setTimeout(check, midnight.getTime() - now.getTime());
+  }
+  check();
+  const listener = AppState.addEventListener("change", (state) => {
+    if (state === "active") check();
+  });
+  return () => {
+    clearTimeout(timer);
+    listener.remove();
+  };
+}
+
 export function showScenario(scenario: Scenario) {
   if (!mirageEnabled) return;
+  if (scenario === "Populated") settleToday();
   current = { scenario, data: scenario === "Populated" ? populated : empty };
   listeners.forEach((notify) => notify());
 }
@@ -48,6 +97,7 @@ export function showScenario(scenario: Scenario) {
 export function resetCapital() {
   releaseRecordedInvoices();
   populated = seed;
+  closingDay = localDay(new Date());
   showScenario("Populated");
 }
 
@@ -75,12 +125,14 @@ function withBalance(cents: number): LedgerData {
 }
 
 export function setCapital(cents: number) {
+  refreshLedger();
   if (canEditCapital(current.scenario) && Number.isSafeInteger(cents))
     commit(withBalance(cents));
 }
 
 let nextId = 1;
 export function recordTransaction(entry: Omit<Transaction, "id" | "date">) {
+  refreshLedger();
   const balance =
     (current.data.dailyCapitalCents.at(-1) ?? 0) + entry.amountCents;
   if (
@@ -91,12 +143,7 @@ export function recordTransaction(entry: Omit<Transaction, "id" | "date">) {
     !Number.isSafeInteger(balance)
   )
     return false;
-  const now = new Date();
-  const date = [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, "0"),
-    String(now.getDate()).padStart(2, "0"),
-  ].join("-");
+  const date = localDay(new Date());
   const clientName =
     entry.amountCents > 0 ? entry.clientName?.trim() || undefined : undefined;
   commit({
@@ -143,21 +190,33 @@ export function removePreset(id: string) {
     });
 }
 
-export function addSubscription(name: string, monthlyCents: number) {
+export function addSubscription(
+  name: string,
+  monthlyCents: number,
+  day?: number,
+) {
+  refreshLedger();
   const { data, scenario } = current;
   if (
     !canEditCapital(scenario) ||
     !name.trim() ||
+    (day !== undefined && !validBillingDay(day)) ||
     monthlyCents <= 0 ||
     !Number.isSafeInteger(monthlyCents) ||
     !Number.isSafeInteger(monthlyBurn(data.subscriptions) + monthlyCents)
   )
     return false;
+  const id = `sub-${nextId++}`;
+  const now = new Date();
   const item = {
-    id: `sub-${nextId++}`,
+    id,
+    schedule:
+      day === undefined
+        ? undefined
+        : subscriptionSchedule(id, day, localDay(now), data.transactions),
     name: name.trim(),
     monthlyCents,
-    createdAt: Date.now(),
+    createdAt: now.getTime(),
   };
   const subscriptions = [...data.subscriptions, item].sort(
     (a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id),
@@ -166,7 +225,32 @@ export function addSubscription(name: string, monthlyCents: number) {
   return true;
 }
 
+export function setBillingDay(id: string, day?: number) {
+  refreshLedger();
+  if (
+    !canEditCapital(current.scenario) ||
+    (day !== undefined && !validBillingDay(day))
+  )
+    return false;
+  const { data } = current;
+  const item = data.subscriptions.find((sub) => sub.id === id);
+  if (!item) return false;
+  if (item.schedule?.day === day) return true;
+  const schedule =
+    day === undefined
+      ? undefined
+      : subscriptionSchedule(id, day, localDay(new Date()), data.transactions);
+  commit({
+    ...data,
+    subscriptions: data.subscriptions.map((sub) =>
+      sub.id === id ? { ...sub, schedule } : sub,
+    ),
+  });
+  return true;
+}
+
 export function removeSubscription(id: string) {
+  refreshLedger();
   if (!canEditCapital(current.scenario)) return;
   const { data } = current;
   commit({
