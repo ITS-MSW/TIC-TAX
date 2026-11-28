@@ -1,0 +1,100 @@
+import { memo } from "react";
+import { View } from "react-native";
+import Svg, {
+  Circle,
+  Defs,
+  LinearGradient,
+  Path,
+  Stop,
+} from "react-native-svg";
+import { useCSSVariable } from "uniwind";
+import type { HomeData } from "../../data/schema";
+import { formatCapital } from "@/src/lib/money";
+import { Typography } from "../../ui/Typography";
+
+export const CapitalChart = memo(function CapitalChart({
+  dailyCapitalCents: balances,
+}: HomeData) {
+  const ink = useCSSVariable("--color-text")?.toString();
+  const last = balances.at(-1);
+  if (last === undefined) return null;
+  const change = last - balances[0];
+  const min = Math.min(...balances);
+  const range = Math.max(...balances) - min;
+  const end = 374;
+  const points = balances.map((value, index) => ({
+    x: end * (1 - (balances.length - 1 - index) / 29),
+    y: range ? 100 - 82 * ((value - min) / range) : 56,
+  }));
+  const first = points[0];
+  const final = points[points.length - 1];
+  let line = `M ${first.x} ${first.y}`;
+  for (let i = 1; i < points.length; i++) {
+    const previous = points[i - 1];
+    const next = points[i];
+    const middle = (previous.x + next.x) / 2;
+    line += ` C ${middle} ${previous.y}, ${middle} ${next.y}, ${next.x} ${next.y}`;
+  }
+  return (
+    <View className="gap-gap">
+      <View className="items-center gap-gap px-page">
+        <Typography variant="caption">Total capital</Typography>
+        <Typography
+          variant="amount"
+          accessibilityRole="header"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+        >
+          {formatCapital(last)}
+        </Typography>
+        <Typography variant="caption">
+          {balances.length === 1
+            ? "Today"
+            : `${change > 0 ? "+" : ""}${formatCapital(change)} over ${balances.length} days`}
+        </Typography>
+      </View>
+      <View
+        className="pt-3"
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={`Capital history, ${balances.length} daily balances, from ${formatCapital(balances[0])} to ${formatCapital(last)}`}
+      >
+        <Svg
+          width="100%"
+          height={114}
+          viewBox="0 0 400 114"
+          preserveAspectRatio="none"
+          aria-hidden
+        >
+          <Defs>
+            <LinearGradient id="capitalFill" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={ink} stopOpacity={0.23} />
+              <Stop offset="1" stopColor={ink} stopOpacity={0} />
+            </LinearGradient>
+          </Defs>
+          <Path
+            d={`${line} L ${end} 114 L ${first.x} 114 Z`}
+            fill="url(#capitalFill)"
+          />
+          <Path
+            d={line}
+            stroke={ink}
+            strokeWidth={1.8}
+            fill="none"
+            vectorEffect="non-scaling-stroke"
+          />
+          {balances.length === 1 && (
+            <Circle cx={end} cy={final.y} r={2} fill={ink} />
+          )}
+          <Path
+            d={`M ${end} ${final.y} H 400`}
+            stroke={ink}
+            strokeWidth={1.5}
+            strokeOpacity={0.34}
+            strokeDasharray="4 5"
+          />
+        </Svg>
+      </View>
+    </View>
+  );
+});
