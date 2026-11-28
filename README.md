@@ -6,6 +6,6 @@ TIC-TAX is rebuilding its offline freelance ledger in the existing Expo app. Hom
 
 Install dependencies with `bun install`. Run `bun dev` and press `i` to open the installed development client on the iOS simulator. Use `bun run typecheck` and `bun run lint` to check changes.
 
-Open **Components** from Home in development, or use the deep link `tictax://dev`. The component examples keep their data in memory.
+Home → Settings → Components opens the development catalog. Its deep link is `tictax://dev`.
 
-The shell uses Expo Router, React Native, Uniwind and Phosphor icons. It leaves the existing on-device SQLite file untouched. The [storage notes](docs/offline-mode.md) describe the schema for the rebuild.
+Set `EXPO_PUBLIC_MIRAGE=true` in `.env` to use Home’s local fixture during development. Reload the development client after changing the flag. The Mirage control on Home selects a scenario or resets edits. Turning it off leaves Home empty until local persistence is implemented. See the [Home and data spec](docs/specs/home-capital.md).
