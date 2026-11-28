@@ -19,7 +19,7 @@ export function MirageControl({ scenario }: { scenario: Scenario }) {
   const nextTheme = theme === "dark" ? "light" : "dark";
   useEffect(() => () => Uniwind.setTheme("system"), []);
   return (
-    <View className="absolute bottom-16 right-page">
+    <View className="mr-auto">
       <View ref={anchor} collapsable={false}>
         <Button
           secondary

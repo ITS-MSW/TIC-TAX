@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { LegendList } from "@legendapp/list/react-native";
 import type { Transaction } from "@/src/components/data/schema";
-import { formatCapital } from "@/src/lib/money";
+import { PriceTag } from "@/src/components/ui/PriceTag";
+import { RateAttribution } from "@/src/components/ui/RateAttribution";
 import { Typography } from "@/src/components/ui/Typography";
 import { Sheet } from "@/src/components/ui/Sheet";
 import { TransactionIcon } from "./TransactionIcon";
@@ -15,10 +16,12 @@ function TransactionRow({ item }: { item: Transaction }) {
       <View className="flex-1">
         <Typography>{item.name}</Typography>
       </View>
-      <Typography variant="label" tone={inflow ? "inflow" : "outflow"}>
-        {inflow ? "+" : ""}
-        {formatCapital(item.amountCents)}
-      </Typography>
+      <PriceTag
+        cents={item.amountCents}
+        signed
+        variant="label"
+        tone={inflow ? "inflow" : "outflow"}
+      />
     </View>
   );
 }
@@ -69,6 +72,7 @@ export function LatestTransactions({
         scrollable={false}
       >
         <View className="shrink px-page" style={{ height: height * 0.6 }}>
+          <RateAttribution />
           <LegendList
             data={transactions}
             recycleItems

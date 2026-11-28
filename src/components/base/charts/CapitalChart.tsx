@@ -9,13 +9,19 @@ import Svg, {
 } from "react-native-svg";
 import { useCSSVariable } from "uniwind";
 import type { HomeData } from "@/src/components/data/schema";
-import { formatCapital } from "@/src/lib/money";
+import { PriceTag, formatPrice } from "@/src/components/ui/PriceTag";
+import { useCurrency } from "@/src/components/data/currency";
 import { Typography } from "@/src/components/ui/Typography";
 
 export const CapitalChart = memo(function CapitalChart({
   dailyCapitalCents: balances,
   chartHeight,
-}: Pick<HomeData, "dailyCapitalCents"> & { chartHeight: number }) {
+  hidden,
+}: Pick<HomeData, "dailyCapitalCents"> & {
+  chartHeight: number;
+  hidden: boolean;
+}) {
+  const { usdRate } = useCurrency();
   const ink = useCSSVariable("--color-text")?.toString();
   const last = balances.at(-1);
   if (last === undefined) return null;
@@ -40,25 +46,39 @@ export const CapitalChart = memo(function CapitalChart({
     <View className="gap-gap">
       <View className="items-center gap-gap px-page">
         <Typography variant="caption">Total capital</Typography>
-        <Typography
-          variant="amount"
-          accessibilityRole="header"
-          numberOfLines={1}
-          adjustsFontSizeToFit
-        >
-          {formatCapital(last)}
-        </Typography>
-        <Typography variant="caption">
-          {balances.length === 1
-            ? "Today"
-            : `${change > 0 ? "+" : ""}${formatCapital(change)} over ${balances.length} days`}
-        </Typography>
+        {hidden ? (
+          <Typography
+            variant="amount"
+            accessibilityRole="header"
+            accessibilityLabel="Balance hidden"
+          >
+            ••••
+          </Typography>
+        ) : (
+          <PriceTag cents={last} variant="amount" animated />
+        )}
+        {balances.length === 1 ? (
+          <Typography variant="caption">Today</Typography>
+        ) : hidden ? (
+          <Typography variant="caption">Over {balances.length} days</Typography>
+        ) : (
+          <PriceTag
+            cents={change}
+            signed
+            variant="caption"
+            suffix={` over ${balances.length} days`}
+          />
+        )}
       </View>
       <View
         className="pt-3"
         accessible
         accessibilityRole="image"
-        accessibilityLabel={`Capital history, ${balances.length} daily balances, from ${formatCapital(balances[0])} to ${formatCapital(last)}`}
+        accessibilityLabel={
+          hidden
+            ? "Capital history, balance hidden"
+            : `Capital history, ${balances.length} daily balances, from ${formatPrice(balances[0], usdRate)} to ${formatPrice(last, usdRate)}`
+        }
       >
         <Svg
           width="100%"

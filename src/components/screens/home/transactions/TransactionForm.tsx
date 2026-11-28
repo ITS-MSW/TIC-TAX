@@ -19,9 +19,19 @@ type Props = {
   onRemove?: () => void;
 };
 
-export function TransactionForm({ initial, inflowEntry, presets, onSave, onRemove }: Props) {
-  const [name, setName] = useState(initial?.name ?? (inflowEntry ? "Client work" : ""));
-  const [icon, setIcon] = useState(initial?.isInflow ? "General" : initial?.icon ?? "General");
+export function TransactionForm({
+  initial,
+  inflowEntry,
+  presets,
+  onSave,
+  onRemove,
+}: Props) {
+  const [name, setName] = useState(
+    initial?.name ?? (inflowEntry ? "Client work" : ""),
+  );
+  const [icon, setIcon] = useState(
+    initial?.isInflow ? "General" : (initial?.icon ?? "General"),
+  );
   const [amount, setAmount] = useState(capitalInputValue(initial?.amountCents));
   const [isInflow, setIsInflow] = useState(initial?.isInflow ?? inflowEntry);
   const [error, setError] = useState(false);
@@ -67,27 +77,29 @@ export function TransactionForm({ initial, inflowEntry, presets, onSave, onRemov
         value={amount}
         onChangeText={setAmount}
       />
-      {!isInflow && (<View className="gap-gap">
-        <Typography variant="label">Icon</Typography>
-        <Carousel
-          accessibilityRole="radiogroup"
-          accessibilityLabel="Transaction icon"
-          data={transactionIcons}
-          keyExtractor={(key) => key}
-          extraData={icon}
-          renderItem={({ item: key }) => (
-            <Pressable
-              accessibilityRole="radio"
-              accessibilityLabel={key}
-              aria-checked={key === icon}
-              onPress={() => setIcon(key)}
-              className={`rounded-inner p-1 ${key === icon ? "bg-primary" : ""}`}
-            >
-              <TransactionIcon name={key} />
-            </Pressable>
-          )}
-        />
-      </View>)}
+      {!isInflow && (
+        <View className="gap-gap">
+          <Typography variant="label">Icon</Typography>
+          <Carousel
+            accessibilityRole="radiogroup"
+            accessibilityLabel="Transaction icon"
+            data={transactionIcons}
+            keyExtractor={(key) => key}
+            extraData={icon}
+            renderItem={({ item: key }) => (
+              <Pressable
+                accessibilityRole="radio"
+                accessibilityLabel={key}
+                aria-checked={key === icon}
+                onPress={() => setIcon(key)}
+                className={`rounded-inner p-1 ${key === icon ? "bg-primary" : ""}`}
+              >
+                <TransactionIcon name={key} />
+              </Pressable>
+            )}
+          />
+        </View>
+      )}
       {error && (
         <Typography accessibilityRole="alert">
           Couldn’t save. Check the amount and try again.
@@ -99,7 +111,12 @@ export function TransactionForm({ initial, inflowEntry, presets, onSave, onRemov
         disabled={!valid}
         onPress={() =>
           setError(
-            !onSave({ name: name.trim(), icon: isInflow ? "Work" : icon, amountCents: cents, isInflow }),
+            !onSave({
+              name: name.trim(),
+              icon: isInflow ? "Work" : icon,
+              amountCents: cents,
+              isInflow,
+            }),
           )
         }
       />

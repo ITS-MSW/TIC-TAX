@@ -11,7 +11,7 @@ type Props = {
   secondary?: boolean;
   fullWidth?: boolean;
 } & (
-  | { isIconOnly?: false; label: string }
+  | { isIconOnly?: false; label: string; accessibilityLabel?: string }
   | { isIconOnly: true; icon: PhosphorIcon; accessibilityLabel: string }
 );
 
@@ -26,7 +26,9 @@ export function Button(props: Props) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={
-        props.isIconOnly ? props.accessibilityLabel : props.label
+        props.isIconOnly
+          ? props.accessibilityLabel
+          : (props.accessibilityLabel ?? props.label)
       }
       accessibilityState={{ disabled: unavailable, busy: !!loading }}
       disabled={unavailable}

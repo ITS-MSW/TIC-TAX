@@ -1,3 +1,6 @@
+import { PriceTag } from "@/src/components/ui/PriceTag";
+import { RateAttribution } from "@/src/components/ui/RateAttribution";
+import { parseCapital } from "@/src/lib/money";
 import { useState } from "react";
 import { View } from "react-native";
 import { ArrowCounterClockwiseIcon } from "phosphor-react-native/src/icons/ArrowCounterClockwise";
@@ -106,7 +109,7 @@ export function Fields() {
   );
 }
 
-type Entry = { kind: string; amount: string };
+type Entry = { kind: string; cents: number };
 
 export function Entries() {
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -114,9 +117,8 @@ export function Entries() {
   const [removing, setRemoving] = useState<number | null>(null);
   const [amount, setAmount] = useState("");
   const [kind, setKind] = useState("Expense");
-  const valid =
-    /^\d+(?:[.,]\d{1,2})?$/.test(amount) &&
-    Number(amount.replace(",", ".")) > 0;
+  const cents = parseCapital(amount);
+  const valid = cents !== null && cents > 0;
 
   return (
     <View className="gap-gap">
@@ -133,12 +135,12 @@ export function Entries() {
           <Typography>No entries</Typography>
         </Card>
       )}
+      {entries.length > 0 && <RateAttribution />}
       {entries.map((entry, index) => (
         <Card key={index}>
           <View className="flex-row flex-wrap items-center justify-between gap-gap">
-            <Typography>
-              {entry.kind} · {entry.amount} MAD
-            </Typography>
+            <Typography>{entry.kind}</Typography>
+            <PriceTag cents={entry.cents} />
             <Button
               label="Remove"
               secondary
@@ -169,7 +171,8 @@ export function Entries() {
           label="Add"
           disabled={!valid}
           onPress={() => {
-            setEntries([...entries, { kind, amount }]);
+            if (!valid) return;
+            setEntries([...entries, { kind, cents }]);
             setAdding(false);
           }}
         />

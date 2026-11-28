@@ -26,8 +26,16 @@ const marks: Record<string, { image: ImageSourcePropType } | { glyph: Glyph }> =
   };
 export const transactionIcons = Object.keys(marks);
 
-export function TransactionIcon({ name, inflow = false }: { name: string; inflow?: boolean }) {
-  const mark = inflow ? { glyph: ArrowDownLeftIcon } : marks[name] ?? marks.General;
+export function TransactionIcon({
+  name,
+  inflow = false,
+}: {
+  name: string;
+  inflow?: boolean;
+}) {
+  const mark = inflow
+    ? { glyph: ArrowDownLeftIcon }
+    : (marks[name] ?? marks.General);
   return (
     <View
       aria-hidden
@@ -40,7 +48,11 @@ export function TransactionIcon({ name, inflow = false }: { name: string; inflow
           className="size-6 rounded-inner"
         />
       ) : (
-        <Icon glyph={mark.glyph} weight={inflow ? "duotone" : "fill"} size={21} />
+        <Icon
+          glyph={mark.glyph}
+          weight={inflow ? "duotone" : "fill"}
+          size={21}
+        />
       )}
     </View>
   );

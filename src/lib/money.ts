@@ -1,13 +1,3 @@
-const mad = new Intl.NumberFormat("fr-MA", {
-  style: "currency",
-  currency: "MAD",
-  currencyDisplay: "code",
-});
-
-export function formatCapital(cents: number) {
-  return mad.format(cents / 100);
-}
-
 export function parseCapital(input: string) {
   const match = /^(-?)(\d+)(?:[.,](\d{1,2}))?$/.exec(input.trim());
   if (!match) return null;
