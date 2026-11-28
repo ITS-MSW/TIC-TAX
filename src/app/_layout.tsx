@@ -1,6 +1,7 @@
 import "@/src/global.css";
 import { Stack } from "expo-router";
 import { useCSSVariable } from "uniwind";
+import { SheetBlurTarget } from "@/src/components/ui/Frost";
 import { StatusBar } from "expo-status-bar";
 
 export const unstable_settings = { anchor: "(tabs)" };
@@ -8,7 +9,7 @@ export const unstable_settings = { anchor: "(tabs)" };
 export default function RootLayout() {
   const canvas = useCSSVariable("--color-canvas");
   return (
-    <>
+    <SheetBlurTarget>
       <Stack
         screenOptions={{
           headerShown: false,
@@ -21,6 +22,6 @@ export default function RootLayout() {
         </Stack.Protected>
       </Stack>
       <StatusBar style="auto" />
-    </>
+    </SheetBlurTarget>
   );
 }

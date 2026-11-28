@@ -48,7 +48,7 @@ Use two corner tokens. The outer radius is 16 logical pixels, approximately Tail
 
 Every text input requires a visible label and a meaningful placeholder showing the expected value or format.
 
-The transaction card and sheet panels share one frosted background. Use platform glass on supported iOS, backdrop blur on web and the surface color as a fallback. Keep the effect behind the content.
+The transaction card and sheet panels share one frosted background. Apply matte backdrop blur with no reflective edge or outline. The Android blur target is the Home background for the preview and the underlying app for sheets. Keep the effect behind the content.
 
 ### Compact controls
 

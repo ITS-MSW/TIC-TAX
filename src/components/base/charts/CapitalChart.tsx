@@ -14,7 +14,8 @@ import { Typography } from "../../ui/Typography";
 
 export const CapitalChart = memo(function CapitalChart({
   dailyCapitalCents: balances,
-}: Pick<HomeData, "dailyCapitalCents">) {
+  chartHeight,
+}: Pick<HomeData, "dailyCapitalCents"> & { chartHeight: number }) {
   const ink = useCSSVariable("--color-text")?.toString();
   const last = balances.at(-1);
   if (last === undefined) return null;
@@ -61,7 +62,7 @@ export const CapitalChart = memo(function CapitalChart({
       >
         <Svg
           width="100%"
-          height={114}
+          height={chartHeight}
           viewBox="0 0 400 114"
           preserveAspectRatio="none"
           aria-hidden

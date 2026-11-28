@@ -113,7 +113,7 @@ export function Sheet({
             style={[{ maxHeight: "85%" }, panel]}
           >
             <View className="shrink overflow-hidden rounded-t-outer">
-              <Frost topOnly />
+              <Frost />
               <SafeAreaView
                 edges={["bottom", "left", "right"]}
                 style={{ flexShrink: 1 }}

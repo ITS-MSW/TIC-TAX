@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Pressable, useWindowDimensions, View } from "react-native";
+import { type ComponentRef, type RefObject, useState } from "react";
+import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { LegendList } from "@legendapp/list/react-native";
 import type { Transaction } from "../../data/schema";
 import { formatCapital } from "@/src/lib/money";
@@ -11,7 +11,7 @@ import { TransactionIcon } from "./TransactionIcon";
 function TransactionRow({ item }: { item: Transaction }) {
   const inflow = item.amountCents > 0;
   return (
-    <View className="flex-row items-center gap-gap py-2">
+    <View className="flex-row items-center gap-gap py-1">
       <TransactionIcon name={item.icon} />
       <View className="flex-1">
         <Typography>{item.name}</Typography>
@@ -26,15 +26,17 @@ function TransactionRow({ item }: { item: Transaction }) {
 
 export function LatestTransactions({
   transactions,
+  background,
 }: {
   transactions: readonly Transaction[];
+  background: RefObject<ComponentRef<typeof View> | null>;
 }) {
   const [open, setOpen] = useState(false);
   const { height } = useWindowDimensions();
   return (
     <>
-      <View className="mx-2 overflow-hidden rounded-outer px-3 py-2">
-        <Frost />
+      <View className="mx-2 shrink overflow-hidden rounded-outer px-3 py-2">
+        <Frost target={background} />
         <View className="min-h-control flex-row items-center justify-between gap-gap">
           <Typography variant="label" accessibilityRole="header">
             Latest transactions
@@ -50,13 +52,19 @@ export function LatestTransactions({
             </Pressable>
           )}
         </View>
-        {transactions.length ? (
-          transactions
-            .slice(0, 8)
-            .map((item) => <TransactionRow key={item.id} item={item} />)
-        ) : (
-          <Typography variant="caption">No transactions yet</Typography>
-        )}
+        <ScrollView
+          bounces={false}
+          showsVerticalScrollIndicator={false}
+          className="grow-0"
+        >
+          {transactions.length ? (
+            transactions
+              .slice(0, 6)
+              .map((item) => <TransactionRow key={item.id} item={item} />)
+          ) : (
+            <Typography variant="caption">No transactions yet</Typography>
+          )}
+        </ScrollView>
       </View>
       <Sheet
         title="All transactions"

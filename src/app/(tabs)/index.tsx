@@ -1,5 +1,11 @@
-import { useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
+import { type ComponentRef, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import { BlurTargetView } from "expo-blur";
 import { GearSixIcon } from "phosphor-react-native/src/icons/GearSix";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
@@ -18,6 +24,9 @@ import { Button } from "@/src/components/ui/Button";
 import { Typography } from "@/src/components/ui/Typography";
 
 export default function HomeScreen() {
+  const background = useRef<ComponentRef<typeof View>>(null);
+  const { height } = useWindowDimensions();
+  const compact = height < 800;
   const [settings, setSettings] = useState(false);
   const { data, scenario } = useCapital();
   const { theme } = useUniwind();
@@ -28,7 +37,12 @@ export default function HomeScreen() {
   ]);
   return (
     <View className="flex-1 bg-canvas">
-      <View pointerEvents="none" aria-hidden style={StyleSheet.absoluteFill}>
+      <BlurTargetView
+        ref={background}
+        pointerEvents="none"
+        aria-hidden
+        style={StyleSheet.absoluteFill}
+      >
         <Svg width="100%" height="100%">
           <Defs>
             <RadialGradient
@@ -57,9 +71,9 @@ export default function HomeScreen() {
           </Defs>
           <Rect width="100%" height="100%" fill="url(#capitalGlow)" />
         </Svg>
-      </View>
+      </BlurTargetView>
       <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1 }}>
-        <ScrollView contentContainerClassName="gap-gap pt-gap pb-24">
+        <View className="flex-1 gap-gap py-gap">
           <View className="flex-row justify-end px-page">
             <Button
               secondary
@@ -69,9 +83,12 @@ export default function HomeScreen() {
               onPress={() => setSettings(true)}
             />
           </View>
-          <View className="pt-12">
+          <View className={compact ? "" : "pt-6"}>
             {data.dailyCapitalCents.length ? (
-              <CapitalChart dailyCapitalCents={data.dailyCapitalCents} />
+              <CapitalChart
+                chartHeight={compact ? 52 : 108}
+                dailyCapitalCents={data.dailyCapitalCents}
+              />
             ) : (
               <View className="items-center gap-gap px-page">
                 <Typography variant="caption">Total capital</Typography>
@@ -95,9 +112,12 @@ export default function HomeScreen() {
             enabled={canEditCapital(scenario)}
           />
           {scenario !== "Loading" && scenario !== "Error" && (
-            <LatestTransactions transactions={data.transactions} />
+            <LatestTransactions
+              background={background}
+              transactions={data.transactions}
+            />
           )}
-        </ScrollView>
+        </View>
       </SafeAreaView>
       <CapitalSettings
         visible={settings}
