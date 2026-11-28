@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { PaperclipIcon } from "phosphor-react-native/src/icons/Paperclip";
+import { XIcon } from "phosphor-react-native/src/icons/X";
 import { Pressable, View } from "react-native";
 import { useInvoiceDraft } from "./useInvoiceDraft";
 import type { Invoice, TransactionPreset } from "@/src/components/data/schema";
@@ -84,13 +86,44 @@ export function TransactionForm({
           onChangeText={setClientName}
         />
       )}
-      <Input
-        placeholder="0.00"
-        label={isEntry ? "Amount (MAD)" : "Usual amount (optional, MAD)"}
-        keyboardType="decimal-pad"
-        value={amount}
-        onChangeText={setAmount}
-      />
+      <View className="flex-row items-end gap-gap">
+        <View className="flex-1">
+          <Input
+            placeholder="0.00"
+            label={isEntry ? "Amount (MAD)" : "Usual amount (optional, MAD)"}
+            keyboardType="decimal-pad"
+            value={amount}
+            onChangeText={setAmount}
+          />
+        </View>
+        {isEntry && (
+          <View className="flex-row gap-gap">
+            <Button
+              isIconOnly
+              secondary={!attachment.invoice}
+              icon={PaperclipIcon}
+              accessibilityLabel={attachment.invoice ? `Replace invoice: ${attachment.invoice.name}` : "Attach invoice"}
+              loading={attachment.picking}
+              onPress={attachment.choose}
+            />
+            {attachment.invoice && (
+              <Button
+                isIconOnly
+                secondary
+                icon={XIcon}
+                accessibilityLabel="Remove invoice"
+                disabled={attachment.picking}
+                onPress={attachment.remove}
+              />
+            )}
+          </View>
+        )}
+      </View>
+      {attachment.error && (
+        <Typography accessibilityRole="alert">
+          Couldn’t attach this file. Choose a PDF or receipt image.
+        </Typography>
+      )}
       {!isInflow && (
         <View className="gap-gap">
           <Typography variant="label">Icon</Typography>
@@ -112,34 +145,6 @@ export function TransactionForm({
               </Pressable>
             )}
           />
-        </View>
-      )}
-      {isEntry && (
-        <View className="gap-gap">
-          {attachment.invoice && (
-            <Typography>{attachment.invoice.name}</Typography>
-          )}
-          <View className="flex-row flex-wrap gap-gap">
-            <Button
-              secondary
-              label={attachment.invoice ? "Replace invoice" : "Attach invoice"}
-              loading={attachment.picking}
-              onPress={attachment.choose}
-            />
-            {attachment.invoice && (
-              <Button
-                secondary
-                label="Remove invoice"
-                disabled={attachment.picking}
-                onPress={attachment.remove}
-              />
-            )}
-          </View>
-          {attachment.error && (
-            <Typography accessibilityRole="alert">
-              Couldn’t attach this file. Choose a PDF or receipt image.
-            </Typography>
-          )}
         </View>
       )}
       {error && (
