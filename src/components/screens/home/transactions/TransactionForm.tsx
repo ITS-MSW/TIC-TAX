@@ -11,7 +11,10 @@ import { Input } from "@/src/components/ui/Input";
 import { Typography } from "@/src/components/ui/Typography";
 import { Carousel } from "@/src/components/ui/Carousel";
 import { PresetCarousel } from "./PresetCarousel";
-import { TransactionIcon, transactionIcons } from "./TransactionIcon";
+import {
+  TransactionIcon,
+  transactionIcons,
+} from "@/src/components/base/transactions/TransactionIcon";
 
 type Draft = Omit<TransactionPreset, "id">;
 type Props = {
@@ -86,7 +89,7 @@ export function TransactionForm({
           onChangeText={setClientName}
         />
       )}
-      <View className="flex-row items-end gap-gap">
+      <View className="flex-row gap-gap" style={{ alignItems: "flex-end" }}>
         <View className="flex-1">
           <Input
             placeholder="0.00"
@@ -102,7 +105,11 @@ export function TransactionForm({
               isIconOnly
               secondary={!attachment.invoice}
               icon={PaperclipIcon}
-              accessibilityLabel={attachment.invoice ? `Replace invoice: ${attachment.invoice.name}` : "Attach invoice"}
+              accessibilityLabel={
+                attachment.invoice
+                  ? `Replace invoice: ${attachment.invoice.name}`
+                  : "Attach invoice"
+              }
               loading={attachment.picking}
               onPress={attachment.choose}
             />

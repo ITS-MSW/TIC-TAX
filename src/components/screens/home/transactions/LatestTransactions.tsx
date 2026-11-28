@@ -5,7 +5,7 @@ import type { Transaction } from "@/src/components/data/schema";
 import { PriceTag } from "@/src/components/ui/PriceTag";
 import { Typography } from "@/src/components/ui/Typography";
 import { Sheet } from "@/src/components/ui/Sheet";
-import { TransactionIcon } from "./TransactionIcon";
+import { TransactionIcon } from "@/src/components/base/transactions/TransactionIcon";
 import { TransactionDetails } from "./TransactionDetails";
 
 function TransactionRow({

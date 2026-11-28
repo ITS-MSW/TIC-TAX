@@ -5,6 +5,8 @@ import {
   useRef,
   useState,
   type PropsWithChildren,
+  type Dispatch,
+  type SetStateAction,
 } from "react";
 import { AppState } from "react-native";
 import { useNetworkState } from "expo-network";
@@ -17,9 +19,15 @@ const CurrencyContext = createContext({
   toggle: () => {},
 });
 
+const BalanceVisibility = createContext<
+  [boolean, Dispatch<SetStateAction<boolean>>]
+>([false, () => {}]);
+export const useBalanceVisibility = () => useContext(BalanceVisibility);
+
 export const useCurrency = () => useContext(CurrencyContext);
 
 export function CurrencyProvider({ children }: PropsWithChildren) {
+  const visibility = useState(false);
   const network = useNetworkState();
   const online = network.isInternetReachable ?? network.isConnected ?? false;
   const cache = useRef<Quote | null>(null);
@@ -114,7 +122,9 @@ export function CurrencyProvider({ children }: PropsWithChildren) {
         },
       }}
     >
-      {children}
+      <BalanceVisibility.Provider value={visibility}>
+        {children}
+      </BalanceVisibility.Provider>
     </CurrencyContext.Provider>
   );
 }

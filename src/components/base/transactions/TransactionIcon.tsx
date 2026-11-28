@@ -34,7 +34,7 @@ export function TransactionIcon({
 }) {
   const mark = inflow
     ? { glyph: ArrowDownLeftIcon }
-    : (marks[name] ?? marks.General);
+    : (Object.hasOwn(marks, name) ? marks[name] : marks.General);
   return (
     <View
       aria-hidden
