@@ -3,7 +3,6 @@ import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { LegendList } from "@legendapp/list/react-native";
 import type { Transaction } from "@/src/components/data/schema";
 import { PriceTag } from "@/src/components/ui/PriceTag";
-import { RateAttribution } from "@/src/components/ui/RateAttribution";
 import { Typography } from "@/src/components/ui/Typography";
 import { Sheet } from "@/src/components/ui/Sheet";
 import { TransactionIcon } from "./TransactionIcon";
@@ -72,7 +71,6 @@ export function LatestTransactions({
         scrollable={false}
       >
         <View className="shrink px-page" style={{ height: height * 0.6 }}>
-          <RateAttribution />
           <LegendList
             data={transactions}
             recycleItems

@@ -8,7 +8,6 @@ import {
 import { EyeIcon } from "phosphor-react-native/src/icons/Eye";
 import { EyeSlashIcon } from "phosphor-react-native/src/icons/EyeSlash";
 import { useCurrency } from "@/src/components/data/currency";
-import { RateAttribution } from "@/src/components/ui/RateAttribution";
 import { GearSixIcon } from "phosphor-react-native/src/icons/GearSix";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
@@ -124,11 +123,6 @@ export default function HomeScreen() {
               </View>
             )}
           </View>
-          {currency.usdRate !== null && (
-            <View className="items-center">
-              <RateAttribution />
-            </View>
-          )}
           <TransactionActions
             presets={data.presets}
             enabled={canEditCapital(scenario)}

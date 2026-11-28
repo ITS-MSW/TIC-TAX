@@ -1,5 +1,4 @@
 import { PriceTag } from "@/src/components/ui/PriceTag";
-import { RateAttribution } from "@/src/components/ui/RateAttribution";
 import { parseCapital } from "@/src/lib/money";
 import { useState } from "react";
 import { View } from "react-native";
@@ -135,7 +134,6 @@ export function Entries() {
           <Typography>No entries</Typography>
         </Card>
       )}
-      {entries.length > 0 && <RateAttribution />}
       {entries.map((entry, index) => (
         <Card key={index}>
           <View className="flex-row flex-wrap items-center justify-between gap-gap">
