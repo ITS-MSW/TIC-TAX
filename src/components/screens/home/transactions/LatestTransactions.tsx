@@ -6,11 +6,22 @@ import { PriceTag } from "@/src/components/ui/PriceTag";
 import { Typography } from "@/src/components/ui/Typography";
 import { Sheet } from "@/src/components/ui/Sheet";
 import { TransactionIcon } from "./TransactionIcon";
+import { TransactionDetails } from "./TransactionDetails";
 
-function TransactionRow({ item }: { item: Transaction }) {
+function TransactionRow({
+  item,
+  onSelect,
+}: {
+  item: Transaction;
+  onSelect: (item: Transaction) => void;
+}) {
   const inflow = item.amountCents > 0;
   return (
-    <View className="flex-row items-center gap-gap py-1">
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => onSelect(item)}
+      className="flex-row items-center gap-gap py-1 active:opacity-75"
+    >
       <TransactionIcon name={item.icon} inflow={inflow} />
       <View className="flex-1">
         <Typography>{item.name}</Typography>
@@ -21,7 +32,7 @@ function TransactionRow({ item }: { item: Transaction }) {
         variant="label"
         tone={inflow ? "inflow" : "outflow"}
       />
-    </View>
+    </Pressable>
   );
 }
 
@@ -30,7 +41,8 @@ export function LatestTransactions({
 }: {
   transactions: readonly Transaction[];
 }) {
-  const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState<Transaction | null>(null);
+  const [history, setHistory] = useState(false);
   const { height } = useWindowDimensions();
   return (
     <>
@@ -42,7 +54,7 @@ export function LatestTransactions({
           {!!transactions.length && (
             <Pressable
               accessibilityRole="button"
-              onPress={() => setOpen(true)}
+              onPress={() => setHistory(true)}
               hitSlop={4}
               className="min-h-control justify-center px-1 active:opacity-75"
             >
@@ -58,27 +70,53 @@ export function LatestTransactions({
           {transactions.length ? (
             transactions
               .slice(0, 8)
-              .map((item) => <TransactionRow key={item.id} item={item} />)
+              .map((item) => (
+                <TransactionRow
+                  key={item.id}
+                  item={item}
+                  onSelect={setSelected}
+                />
+              ))
           ) : (
             <Typography variant="caption">No transactions yet</Typography>
           )}
         </ScrollView>
       </View>
       <Sheet
-        title="All transactions"
-        visible={open}
-        onClose={() => setOpen(false)}
+        title={selected ? "Transaction details" : "All transactions"}
+        visible={history || selected !== null}
+        onClose={() => {
+          setSelected(null);
+          setHistory(false);
+        }}
         scrollable={false}
       >
-        <View className="shrink px-page" style={{ height: height * 0.6 }}>
-          <LegendList
-            data={transactions}
-            recycleItems
-            estimatedItemSize={52}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => <TransactionRow item={item} />}
+        {history && (
+          <View
+            className="shrink px-page"
+            style={{
+              height: height * 0.6,
+              display: selected ? "none" : "flex",
+            }}
+          >
+            <LegendList
+              data={transactions}
+              recycleItems
+              estimatedItemSize={52}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item }) => (
+                <TransactionRow item={item} onSelect={setSelected} />
+              )}
+            />
+          </View>
+        )}
+        {selected && (
+          <TransactionDetails
+            key={selected.id}
+            item={selected}
+            goBack={history ? () => setSelected(null) : undefined}
           />
-        </View>
+        )}
       </Sheet>
     </>
   );
