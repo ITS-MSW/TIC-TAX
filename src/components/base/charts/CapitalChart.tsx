@@ -1,5 +1,13 @@
-import { memo } from "react";
+import { memo, useLayoutEffect, useRef } from "react";
 import { View } from "react-native";
+import Animated, {
+  Easing,
+  ReduceMotion,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import Svg, {
   Circle,
   Defs,
@@ -23,6 +31,25 @@ export const CapitalChart = memo(function CapitalChart({
 }) {
   const { usdRate } = useCurrency();
   const ink = useCSSVariable("--color-text")?.toString();
+  const previousHidden = useRef(hidden);
+  const opacity = useSharedValue(1);
+  const reduced = useReducedMotion();
+  const fade = useAnimatedStyle(() => ({ opacity: opacity.get() }));
+
+  useLayoutEffect(() => {
+    if (previousHidden.current === hidden) return;
+    previousHidden.current = hidden;
+    opacity.set(0);
+    opacity.set(
+      withTiming(1, {
+        duration: reduced ? 80 : 140,
+        easing: Easing.bezier(0.23, 1, 0.32, 1),
+        // Reduced motion keeps only the brief opacity cue.
+        reduceMotion: ReduceMotion.Never,
+      }),
+    );
+  }, [hidden, opacity, reduced]);
+
   const last = balances.at(-1);
   if (last === undefined) return null;
   const change = last - balances[0];
@@ -46,29 +73,35 @@ export const CapitalChart = memo(function CapitalChart({
     <View className="gap-gap">
       <View className="items-center gap-gap px-page">
         <Typography variant="caption">Total capital</Typography>
-        {hidden ? (
-          <Typography
-            variant="amount"
-            accessibilityRole="header"
-            accessibilityLabel="Balance hidden"
-          >
-            ••••
-          </Typography>
-        ) : (
-          <PriceTag cents={last} variant="amount" animated />
-        )}
-        {balances.length === 1 ? (
-          <Typography variant="caption">Today</Typography>
-        ) : hidden ? (
-          <Typography variant="caption">Over {balances.length} days</Typography>
-        ) : (
-          <PriceTag
-            cents={change}
-            signed
-            variant="caption"
-            suffix={` over ${balances.length} days`}
-          />
-        )}
+        <Animated.View style={[{ width: "100%" }, fade]}>
+          <View className="items-center gap-gap">
+            {hidden ? (
+              <Typography
+                variant="amount"
+                accessibilityRole="header"
+                accessibilityLabel="Balance hidden"
+              >
+                ••••
+              </Typography>
+            ) : (
+              <PriceTag cents={last} variant="amount" animated />
+            )}
+            {balances.length === 1 ? (
+              <Typography variant="caption">Today</Typography>
+            ) : hidden ? (
+              <Typography variant="caption">
+                Over {balances.length} days
+              </Typography>
+            ) : (
+              <PriceTag
+                cents={change}
+                signed
+                variant="caption"
+                suffix={` over ${balances.length} days`}
+              />
+            )}
+          </View>
+        </Animated.View>
       </View>
       <View
         className="pt-3"

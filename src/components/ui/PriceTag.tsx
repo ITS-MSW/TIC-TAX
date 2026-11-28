@@ -1,5 +1,5 @@
 import { memo, useState, type ComponentProps } from "react";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Animated, {
   cubicBezier,
   useReducedMotion,
@@ -38,7 +38,10 @@ export function formatPrice(
 
 type TextStyle = Pick<ComponentProps<typeof Typography>, "variant" | "tone">;
 const tabular = { fontVariant: ["tabular-nums"] } as const;
-const digits = Array.from("0123456789");
+const roll = {
+  from: { transform: [{ translateY: "100%" }] },
+  to: { transform: [{ translateY: "0%" }] },
+} as const;
 const easing = cubicBezier(0.23, 1, 0.32, 1);
 
 const Digit = memo(function Digit({
@@ -46,30 +49,39 @@ const Digit = memo(function Digit({
   variant,
   tone,
 }: TextStyle & { digit: string }) {
+  const [pair, setPair] = useState({ current: digit, previous: digit });
+  if (pair.current !== digit)
+    setPair({ current: digit, previous: pair.current });
+
   return (
     <View className="overflow-hidden">
-      <Typography
-        variant={variant}
-        tone={tone}
-        style={[tabular, { opacity: 0 }]}
-      >
-        0
-      </Typography>
       <Animated.View
-        style={{
-          position: "absolute",
-          top: 0,
-          transform: [{ translateY: `${-Number(digit) * 10}%` }],
-          transitionProperty: "transform",
-          transitionDuration: 200,
-          transitionTimingFunction: easing,
-        }}
+        key={digit}
+        style={
+          pair.previous === digit
+            ? undefined
+            : {
+                animationName: roll,
+                animationDuration: 160,
+                animationTimingFunction: easing,
+              }
+        }
       >
-        {digits.map((n) => (
-          <Typography key={n} variant={variant} tone={tone} style={tabular}>
-            {n}
-          </Typography>
-        ))}
+        {pair.previous !== digit && (
+          <View
+            style={[
+              StyleSheet.absoluteFill,
+              { transform: [{ translateY: "-100%" }] },
+            ]}
+          >
+            <Typography variant={variant} tone={tone} style={tabular}>
+              {pair.previous}
+            </Typography>
+          </View>
+        )}
+        <Typography variant={variant} tone={tone} style={tabular}>
+          {digit}
+        </Typography>
       </Animated.View>
     </View>
   );
