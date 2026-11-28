@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { View } from "react-native";
+import { ArrowCounterClockwiseIcon } from "phosphor-react-native/src/icons/ArrowCounterClockwise";
 import { WalletIcon } from "phosphor-react-native/src/icons/Wallet";
 import { Button } from "../ui/Button";
 import { Card } from "../ui/Card";
-import { Icon } from "../ui/Icon";
+import { Icon, iconWeights } from "../ui/Icon";
 import { Input } from "../ui/Input";
 import { SegmentedChoice } from "../ui/SegmentedChoice";
 import { Select } from "../ui/Select";
@@ -12,23 +13,30 @@ import { Typography } from "../ui/Typography";
 
 export function Foundations() {
   return (
-    <Card>
-      <Typography variant="title">TIC-TAX</Typography>
-      <Typography variant="heading">Account balance</Typography>
-      <Typography>1,250.00 MAD</Typography>
-      <Typography variant="label">Available</Typography>
-      <Typography variant="caption">Moroccan dirham</Typography>
-      <View className="flex-row flex-wrap gap-gap">
-        {(["thin", "light", "regular", "bold", "fill", "duotone"] as const).map(
-          (weight) => (
+    <View className="gap-gap">
+      <Card>
+        <Typography variant="heading">Type scale</Typography>
+        {(["title", "heading", "body", "label", "caption"] as const).map(
+          (variant) => (
+            <View key={variant} className="gap-gap py-1">
+              <Typography variant="caption">{variant}</Typography>
+              <Typography variant={variant}>Account balance</Typography>
+            </View>
+          ),
+        )}
+      </Card>
+      <Card>
+        <Typography variant="heading">Phosphor weights</Typography>
+        <View className="flex-row flex-wrap gap-gap">
+          {iconWeights.map((weight) => (
             <View key={weight} className="items-center gap-gap">
               <Icon glyph={WalletIcon} weight={weight} />
               <Typography variant="caption">{weight}</Typography>
             </View>
-          ),
-        )}
-      </View>
-    </Card>
+          ))}
+        </View>
+      </Card>
+    </View>
   );
 }
 
@@ -38,12 +46,24 @@ export function Actions() {
   return (
     <Card>
       <Typography variant="heading">Buttons</Typography>
+      <View className="flex-row items-center gap-gap">
+        <Button
+          label={loading ? "Saving" : "Save"}
+          loading={loading}
+          onPress={() => setCount(count + 1)}
+        />
+        <Button
+          secondary
+          isIconOnly
+          icon={ArrowCounterClockwiseIcon}
+          accessibilityLabel="Reset saves"
+          disabled={count === 0}
+          loading={loading}
+          onPress={() => setCount(0)}
+        />
+      </View>
       <Button
-        label={loading ? "Saving" : "Save"}
-        loading={loading}
-        onPress={() => setCount(count + 1)}
-      />
-      <Button
+        fullWidth
         label={loading ? "Clear loading state" : "Show loading state"}
         secondary
         onPress={() => setLoading(!loading)}
