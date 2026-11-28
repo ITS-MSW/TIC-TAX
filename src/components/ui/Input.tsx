@@ -6,8 +6,9 @@ import { labelSize } from "./Typography";
 export function Input({
   label,
   editable = true,
+  pill,
   ...props
-}: TextInputProps & { label: string; placeholder: string }) {
+}: TextInputProps & { label: string; placeholder: string; pill?: boolean }) {
   const { color, backgroundColor } = useResolveClassNames(
     "text-primary bg-transparent",
   );
@@ -23,7 +24,7 @@ export function Input({
         accessibilityLabel={label}
         editable={editable}
         accessibilityState={{ disabled: !editable }}
-        className={`min-h-control rounded-inner bg-text/10 px-3 py-1 ${labelSize} text-text focus:bg-selection ${editable ? "" : "opacity-60"}`}
+        className={`min-h-control ${pill ? "rounded-full" : "rounded-inner"} bg-text/10 px-3 py-1 ${labelSize} text-text focus:bg-selection ${editable ? "" : "opacity-60"}`}
       />
     </Field>
   );

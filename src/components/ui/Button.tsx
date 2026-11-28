@@ -10,6 +10,7 @@ type Props = {
   loading?: boolean;
   secondary?: boolean;
   fullWidth?: boolean;
+  pill?: boolean;
 } & (
   | { isIconOnly?: false; label: string; accessibilityLabel?: string }
   | { isIconOnly: true; icon: PhosphorIcon; accessibilityLabel: string }
@@ -34,7 +35,7 @@ export function Button(props: Props) {
       disabled={unavailable}
       hitSlop={4}
       onPress={onPress}
-      className={`min-h-control self-start flex-row items-center justify-center gap-gap rounded-inner active:opacity-75 ${width} ${props.isIconOnly ? "" : "px-3 py-1"} ${secondary ? "bg-text/10" : "bg-primary"} ${unavailable ? "opacity-60" : ""}`}
+      className={`min-h-control self-start flex-row items-center justify-center gap-gap ${props.pill ? "rounded-full" : "rounded-inner"} active:opacity-75 ${width} ${props.isIconOnly ? "" : "px-3 py-1"} ${secondary ? "bg-text/10" : "bg-primary"} ${unavailable ? "opacity-60" : ""}`}
     >
       {loading && <ActivityIndicator size="small" color={color} />}
       {props.isIconOnly ? (

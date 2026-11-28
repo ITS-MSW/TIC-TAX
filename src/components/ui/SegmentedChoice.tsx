@@ -30,9 +30,14 @@ export function SegmentedChoice({
           aria-checked={option === value}
           hitSlop={compact ? { top: 9, bottom: 9, left: 4, right: 4 } : 4}
           onPress={() => onChange(option)}
-          className={`${compact ? "" : "min-h-control flex-1"} py-1 items-center justify-center rounded-inner px-2 active:opacity-75 ${option === value ? "bg-selection" : "bg-text/10"}`}
+          className={`${compact ? "" : "min-h-control flex-1"} py-1 items-center justify-center ${compact ? "rounded-full px-3" : "rounded-inner px-2"} active:opacity-75 ${option === value ? (compact ? "bg-primary" : "bg-selection") : "bg-text/10"}`}
         >
-          <Typography variant="label">{option}</Typography>
+          <Typography
+            variant="label"
+            tone={compact && option === value ? "onPrimary" : "default"}
+          >
+            {option}
+          </Typography>
         </Pressable>
       ))}
     </View>

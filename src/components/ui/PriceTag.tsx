@@ -7,28 +7,31 @@ import Animated, {
 import { useCurrency } from "@/src/components/data/currency";
 import { Typography } from "./Typography";
 
-const options = {
-  useGrouping: true,
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-} as const;
-const mad = new Intl.NumberFormat("fr-MA", {
-  ...options,
-  style: "currency",
-  currency: "MAD",
-  currencyDisplay: "code",
-});
-const usd = new Intl.NumberFormat("en-US", {
-  ...options,
-  style: "currency",
-  currency: "USD",
-});
+function currencyFormats(digits: number) {
+  const options = {
+    style: "currency",
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  } as const;
+  return {
+    mad: new Intl.NumberFormat("fr-MA", {
+      ...options,
+      currency: "MAD",
+      currencyDisplay: "code",
+    }),
+    usd: new Intl.NumberFormat("en-US", { ...options, currency: "USD" }),
+  };
+}
+const fractionalPrices = currencyFormats(2);
+const wholePrices = currencyFormats(0);
 
 export function formatPrice(
   cents: number,
   usdRate: number | null,
   signed = false,
+  whole = false,
 ) {
+  const { mad, usd } = whole ? wholePrices : fractionalPrices;
   const amount =
     usdRate === null
       ? mad.format(cents / 100)
@@ -166,15 +169,17 @@ export function PriceTag({
   animated,
   variant,
   tone,
+  whole,
   suffix = "",
 }: TextStyle & {
   cents: number;
   signed?: boolean;
   animated?: boolean;
   suffix?: string;
+  whole?: boolean;
 }) {
   const { usdRate } = useCurrency();
-  const text = formatPrice(cents, usdRate, signed) + suffix;
+  const text = formatPrice(cents, usdRate, signed, whole) + suffix;
   return animated ? (
     <RollingPrice text={text} variant={variant} tone={tone} />
   ) : (

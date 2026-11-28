@@ -13,6 +13,7 @@ const styles = {
 
 const colors = {
   default: "text-text",
+  onPrimary: "text-foreground dark:text-text",
   inflow: "text-inflow",
   outflow: "text-outflow",
 };
