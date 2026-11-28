@@ -110,7 +110,7 @@ export function TransactionActions({
                   }
                 : undefined
             }
-            onSave={(draft) => {
+            onSave={(draft, details) => {
               if (action === "Config") {
                 if (!savePreset(draft, initial?.id)) return false;
                 Keyboard.dismiss();
@@ -120,6 +120,7 @@ export function TransactionActions({
               if (
                 draft.amountCents === null ||
                 !recordTransaction({
+                  ...details,
                   name: draft.name,
                   icon: draft.icon,
                   amountCents:

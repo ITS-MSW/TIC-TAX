@@ -1,3 +1,4 @@
+import { releaseInvoice } from "@/src/lib/invoice";
 import { useSyncExternalStore } from "react";
 import type { HomeData, Transaction, TransactionPreset } from "./schema";
 
@@ -43,6 +44,7 @@ export function showScenario(scenario: Scenario) {
 }
 
 export function resetCapital() {
+  releaseRecordedInvoices();
   populated = seed;
   showScenario("Populated");
 }
@@ -51,7 +53,14 @@ export function canEditCapital(scenario: Scenario) {
   return mirageEnabled && (scenario === "Populated" || scenario === "Empty");
 }
 
+function releaseRecordedInvoices() {
+  for (const transaction of populated.transactions) {
+    if (transaction.invoice) releaseInvoice(transaction.invoice);
+  }
+}
+
 function commit(data: HomeData) {
+  if (current.scenario === "Empty") releaseRecordedInvoices();
   populated = data;
   showScenario("Populated");
 }
@@ -69,7 +78,7 @@ export function setCapital(cents: number) {
 }
 
 let nextId = 1;
-export function recordTransaction(entry: Omit<Transaction, "id">) {
+export function recordTransaction(entry: Omit<Transaction, "id" | "date">) {
   const balance =
     (current.data.dailyCapitalCents.at(-1) ?? 0) + entry.amountCents;
   if (
@@ -80,10 +89,24 @@ export function recordTransaction(entry: Omit<Transaction, "id">) {
     !Number.isSafeInteger(balance)
   )
     return false;
+  const now = new Date();
+  const date = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0"),
+  ].join("-");
+  const clientName =
+    entry.amountCents > 0 ? entry.clientName?.trim() || undefined : undefined;
   commit({
     ...withBalance(balance),
     transactions: [
-      { ...entry, name: entry.name.trim(), id: `entry-${nextId++}` },
+      {
+        ...entry,
+        date,
+        clientName,
+        name: entry.name.trim(),
+        id: `entry-${nextId++}`,
+      },
       ...current.data.transactions,
     ],
   });

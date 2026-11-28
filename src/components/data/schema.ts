@@ -1,11 +1,16 @@
+export type Invoice = { name: string; uri: string; mimeType: string };
+
 export type Transaction = {
   id: string;
   name: string;
   icon: string;
   amountCents: number;
+  date?: string;
+  clientName?: string;
+  invoice?: Invoice;
 };
 
-export type TransactionPreset = Omit<Transaction, "amountCents"> & {
+export type TransactionPreset = Pick<Transaction, "id" | "name" | "icon"> & {
   amountCents: number | null;
   isInflow: boolean;
 };

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
-import type { TransactionPreset } from "@/src/components/data/schema";
+import { useInvoiceDraft } from "./useInvoiceDraft";
+import type { Invoice, TransactionPreset } from "@/src/components/data/schema";
 import { capitalInputValue, parseCapital } from "@/src/lib/money";
 import { Button } from "@/src/components/ui/Button";
 import { SegmentedChoice } from "@/src/components/ui/SegmentedChoice";
@@ -15,7 +16,10 @@ type Props = {
   inflowEntry: boolean;
   initial?: TransactionPreset;
   presets?: readonly TransactionPreset[];
-  onSave: (draft: Draft) => boolean;
+  onSave: (
+    draft: Draft,
+    details?: { clientName?: string; invoice?: Invoice },
+  ) => boolean;
   onRemove?: () => void;
 };
 
@@ -34,6 +38,8 @@ export function TransactionForm({
   );
   const [amount, setAmount] = useState(capitalInputValue(initial?.amountCents));
   const [isInflow, setIsInflow] = useState(initial?.isInflow ?? inflowEntry);
+  const [clientName, setClientName] = useState("");
+  const attachment = useInvoiceDraft();
   const [error, setError] = useState(false);
   const cents = parseCapital(amount);
   const isEntry = presets !== undefined;
@@ -70,6 +76,14 @@ export function TransactionForm({
         value={name}
         onChangeText={setName}
       />
+      {inflowEntry && (
+        <Input
+          label="Client name (optional)"
+          placeholder="e.g. Atlas Studio"
+          value={clientName}
+          onChangeText={setClientName}
+        />
+      )}
       <Input
         placeholder="0.00"
         label={isEntry ? "Amount (MAD)" : "Usual amount (optional, MAD)"}
@@ -100,6 +114,34 @@ export function TransactionForm({
           />
         </View>
       )}
+      {isEntry && (
+        <View className="gap-gap">
+          {attachment.invoice && (
+            <Typography>{attachment.invoice.name}</Typography>
+          )}
+          <View className="flex-row flex-wrap gap-gap">
+            <Button
+              secondary
+              label={attachment.invoice ? "Replace invoice" : "Attach invoice"}
+              loading={attachment.picking}
+              onPress={attachment.choose}
+            />
+            {attachment.invoice && (
+              <Button
+                secondary
+                label="Remove invoice"
+                disabled={attachment.picking}
+                onPress={attachment.remove}
+              />
+            )}
+          </View>
+          {attachment.error && (
+            <Typography accessibilityRole="alert">
+              Couldn’t attach this file. Choose a PDF or receipt image.
+            </Typography>
+          )}
+        </View>
+      )}
       {error && (
         <Typography accessibilityRole="alert">
           Couldn’t save. Check the amount and try again.
@@ -108,17 +150,22 @@ export function TransactionForm({
       <Button
         label={isEntry ? "Save transaction" : "Save preset"}
         fullWidth
-        disabled={!valid}
-        onPress={() =>
-          setError(
-            !onSave({
+        disabled={!valid || attachment.picking}
+        onPress={() => {
+          const saved = onSave(
+            {
               name: name.trim(),
               icon: isInflow ? "Work" : icon,
               amountCents: cents,
               isInflow,
-            }),
-          )
-        }
+            },
+            isEntry
+              ? { clientName, invoice: attachment.invoice ?? undefined }
+              : undefined,
+          );
+          if (saved) attachment.transfer();
+          setError(!saved);
+        }}
       />
       {onRemove && (
         <Button label="Remove preset" secondary fullWidth onPress={onRemove} />
