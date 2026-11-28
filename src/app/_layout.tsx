@@ -2,6 +2,7 @@ import "@/src/global.css";
 import { Stack } from "expo-router";
 import { useCSSVariable } from "uniwind";
 import { SheetBlurTarget } from "@/src/components/ui/Frost";
+import { CurrencyProvider } from "@/src/components/data/currency";
 import { StatusBar } from "expo-status-bar";
 
 export const unstable_settings = { anchor: "(tabs)" };
@@ -9,19 +10,21 @@ export const unstable_settings = { anchor: "(tabs)" };
 export default function RootLayout() {
   const canvas = useCSSVariable("--color-canvas");
   return (
-    <SheetBlurTarget>
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: canvas?.toString() },
-        }}
-      >
-        <Stack.Screen name="(tabs)" />
-        <Stack.Protected guard={__DEV__}>
-          <Stack.Screen name="dev" />
-        </Stack.Protected>
-      </Stack>
-      <StatusBar style="auto" />
-    </SheetBlurTarget>
+    <CurrencyProvider>
+      <SheetBlurTarget>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: canvas?.toString() },
+          }}
+        >
+          <Stack.Screen name="(tabs)" />
+          <Stack.Protected guard={__DEV__}>
+            <Stack.Screen name="dev" />
+          </Stack.Protected>
+        </Stack>
+        <StatusBar style="auto" />
+      </SheetBlurTarget>
+    </CurrencyProvider>
   );
 }
