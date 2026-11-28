@@ -7,7 +7,7 @@ import { BriefcaseIcon } from "phosphor-react-native/src/icons/Briefcase";
 import { RobotIcon } from "phosphor-react-native/src/icons/Robot";
 import { TShirtIcon } from "phosphor-react-native/src/icons/TShirt";
 import { ForkKnifeIcon } from "phosphor-react-native/src/icons/ForkKnife";
-import { Icon } from "../../ui/Icon";
+import { Icon } from "@/src/components/ui/Icon";
 
 const marks: Record<string, { image: ImageSourcePropType } | { glyph: Glyph }> =
   {

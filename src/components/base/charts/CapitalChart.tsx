@@ -8,9 +8,9 @@ import Svg, {
   Stop,
 } from "react-native-svg";
 import { useCSSVariable } from "uniwind";
-import type { HomeData } from "../../data/schema";
+import type { HomeData } from "@/src/components/data/schema";
 import { formatCapital } from "@/src/lib/money";
-import { Typography } from "../../ui/Typography";
+import { Typography } from "@/src/components/ui/Typography";
 
 export const CapitalChart = memo(function CapitalChart({
   dailyCapitalCents: balances,

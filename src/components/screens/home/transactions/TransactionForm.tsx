@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
-import type { TransactionPreset } from "../../data/schema";
+import type { TransactionPreset } from "@/src/components/data/schema";
 import { capitalInputValue, parseCapital } from "@/src/lib/money";
-import { Button } from "../../ui/Button";
-import { SegmentedChoice } from "../../ui/SegmentedChoice";
-import { Input } from "../../ui/Input";
-import { Typography } from "../../ui/Typography";
-import { Carousel } from "../../ui/Carousel";
+import { Button } from "@/src/components/ui/Button";
+import { SegmentedChoice } from "@/src/components/ui/SegmentedChoice";
+import { Input } from "@/src/components/ui/Input";
+import { Typography } from "@/src/components/ui/Typography";
+import { Carousel } from "@/src/components/ui/Carousel";
 import { PresetCarousel } from "./PresetCarousel";
 import { TransactionIcon, transactionIcons } from "./TransactionIcon";
 

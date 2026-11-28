@@ -8,12 +8,12 @@ import {
   recordTransaction,
   removePreset,
   savePreset,
-} from "../../data/capital";
-import type { TransactionPreset } from "../../data/schema";
-import { Button } from "../../ui/Button";
-import { Icon } from "../../ui/Icon";
-import { Sheet } from "../../ui/Sheet";
-import { Typography } from "../../ui/Typography";
+} from "@/src/components/data/capital";
+import type { TransactionPreset } from "@/src/components/data/schema";
+import { Button } from "@/src/components/ui/Button";
+import { Icon } from "@/src/components/ui/Icon";
+import { Sheet } from "@/src/components/ui/Sheet";
+import { Typography } from "@/src/components/ui/Typography";
 import { TransactionForm } from "./TransactionForm";
 import { PresetCarousel } from "./PresetCarousel";
 

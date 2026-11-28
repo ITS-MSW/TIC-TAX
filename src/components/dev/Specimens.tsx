@@ -2,14 +2,14 @@ import { useState } from "react";
 import { View } from "react-native";
 import { ArrowCounterClockwiseIcon } from "phosphor-react-native/src/icons/ArrowCounterClockwise";
 import { WalletIcon } from "phosphor-react-native/src/icons/Wallet";
-import { Button } from "../ui/Button";
-import { Card } from "../ui/Card";
-import { Icon, iconWeights } from "../ui/Icon";
-import { Input } from "../ui/Input";
-import { SegmentedChoice } from "../ui/SegmentedChoice";
-import { Select } from "../ui/Select";
-import { Sheet } from "../ui/Sheet";
-import { Typography } from "../ui/Typography";
+import { Button } from "@/src/components/ui/Button";
+import { Card } from "@/src/components/ui/Card";
+import { Icon, iconWeights } from "@/src/components/ui/Icon";
+import { Input } from "@/src/components/ui/Input";
+import { SegmentedChoice } from "@/src/components/ui/SegmentedChoice";
+import { Select } from "@/src/components/ui/Select";
+import { Sheet } from "@/src/components/ui/Sheet";
+import { Typography } from "@/src/components/ui/Typography";
 
 export function Foundations() {
   return (

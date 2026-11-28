@@ -1,7 +1,7 @@
 import { View } from "react-native";
 import { useCSSVariable } from "uniwind";
-import { Card } from "../ui/Card";
-import { Typography } from "../ui/Typography";
+import { Card } from "@/src/components/ui/Card";
+import { Typography } from "@/src/components/ui/Typography";
 
 const colors = [
   "primary",

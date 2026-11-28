@@ -1,7 +1,7 @@
 import { Pressable } from "react-native";
-import type { TransactionPreset } from "../../data/schema";
-import { Carousel } from "../../ui/Carousel";
-import { Typography } from "../../ui/Typography";
+import type { TransactionPreset } from "@/src/components/data/schema";
+import { Carousel } from "@/src/components/ui/Carousel";
+import { Typography } from "@/src/components/ui/Typography";
 import { TransactionIcon } from "./TransactionIcon";
 
 export function PresetCarousel({

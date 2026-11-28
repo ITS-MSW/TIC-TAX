@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Keyboard, Platform } from "react-native";
-import { setCapital } from "../data/capital";
-import { Button } from "../ui/Button";
-import { Input } from "../ui/Input";
-import { Sheet } from "../ui/Sheet";
+import { setCapital } from "@/src/components/data/capital";
+import { Button } from "@/src/components/ui/Button";
+import { Input } from "@/src/components/ui/Input";
+import { Sheet } from "@/src/components/ui/Sheet";
 import { capitalInputValue, parseCapital } from "@/src/lib/money";
 
 export function CapitalSettings({

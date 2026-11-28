@@ -8,9 +8,9 @@ import {
   scenarios,
   showScenario,
   type Scenario,
-} from "../data/capital";
-import { Button } from "../ui/Button";
-import { Popover } from "../ui/Popover";
+} from "@/src/components/data/capital";
+import { Button } from "@/src/components/ui/Button";
+import { Popover } from "@/src/components/ui/Popover";
 
 export function MirageControl({ scenario }: { scenario: Scenario }) {
   const anchor = useRef<ComponentRef<typeof View>>(null);

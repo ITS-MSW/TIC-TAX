@@ -1,11 +1,11 @@
 import { type ComponentRef, type RefObject, useState } from "react";
 import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { LegendList } from "@legendapp/list/react-native";
-import type { Transaction } from "../../data/schema";
+import type { Transaction } from "@/src/components/data/schema";
 import { formatCapital } from "@/src/lib/money";
-import { Typography } from "../../ui/Typography";
-import { Sheet } from "../../ui/Sheet";
-import { Frost } from "../../ui/Frost";
+import { Typography } from "@/src/components/ui/Typography";
+import { Sheet } from "@/src/components/ui/Sheet";
+import { Frost } from "@/src/components/ui/Frost";
 import { TransactionIcon } from "./TransactionIcon";
 
 function TransactionRow({ item }: { item: Transaction }) {
