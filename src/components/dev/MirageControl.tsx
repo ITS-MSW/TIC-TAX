@@ -13,7 +13,7 @@ export function MirageControl({ scenario }: { scenario: Scenario }) {
   const anchor = useRef<ComponentRef<typeof View>>(null);
   const [open, setOpen] = useState(false);
   return (
-    <View className="absolute bottom-page right-page">
+    <View className="absolute bottom-16 right-page">
       <View ref={anchor} collapsable={false}>
         <Button secondary label="Mirage" onPress={() => setOpen(true)} />
       </View>

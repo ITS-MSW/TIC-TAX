@@ -7,7 +7,9 @@ export const scenarios = ["Populated", "Empty", "Loading", "Error"] as const;
 export type Scenario = (typeof scenarios)[number];
 
 const empty: HomeData = { dailyCapitalCents: [] };
-const seed: HomeData = mirageEnabled ? require("./mirage.json") : empty;
+const seed: HomeData = mirageEnabled
+  ? (require("./mirage.json") as typeof import("./mirage.json"))
+  : empty;
 let populated = seed;
 let current: { scenario: Scenario; data: HomeData } = {
   scenario: mirageEnabled ? "Populated" : "Empty",
