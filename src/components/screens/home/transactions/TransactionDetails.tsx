@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScrollView } from "react-native";
+import { ScrollView, View } from "react-native";
 import type { Transaction } from "@/src/components/data/schema";
 import { Button } from "@/src/components/ui/Button";
 import { PriceTag } from "@/src/components/ui/PriceTag";
@@ -31,6 +31,14 @@ export function TransactionDetails({
           ? dateFormat.format(new Date(item.date + "T12:00:00"))
           : "Date unavailable"}
       </Typography>
+      {item.tax && (
+        <View className="flex-row items-center gap-gap">
+          <Typography variant="caption">
+            Included tax ({item.tax.rate}%)
+          </Typography>
+          <PriceTag cents={item.tax.cents} variant="label" />
+        </View>
+      )}
       {item.clientName && <Typography>Client · {item.clientName}</Typography>}
       {invoice && (
         <>

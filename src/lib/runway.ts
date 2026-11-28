@@ -1,7 +1,21 @@
 import type { Subscription } from "@/src/components/data/schema";
 
+export function subscriptionCharge({
+  monthlyCents,
+  taxRate,
+}: Pick<Subscription, "monthlyCents" | "taxRate">) {
+  const rate = taxRate ?? 0;
+  const taxCents =
+    Math.floor(monthlyCents / 100) * rate +
+    Math.round(((monthlyCents % 100) * rate) / 100);
+  return { taxCents, totalCents: monthlyCents + taxCents };
+}
+
 export function monthlyBurn(subscriptions: readonly Subscription[]) {
-  return subscriptions.reduce((sum, item) => sum + item.monthlyCents, 0);
+  return subscriptions.reduce(
+    (sum, item) => sum + subscriptionCharge(item).totalCents,
+    0,
+  );
 }
 
 export const daysPerMonth = 30;

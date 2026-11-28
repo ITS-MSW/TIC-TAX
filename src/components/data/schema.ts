@@ -1,3 +1,7 @@
+export const subscriptionTaxRates = [1, 5, 10, 20] as const;
+export type SubscriptionTaxRate = (typeof subscriptionTaxRates)[number];
+export const defaultSubscriptionTaxRate: SubscriptionTaxRate = 20;
+
 export type Invoice = { name: string; uri: string; mimeType: string };
 
 export type Transaction = {
@@ -8,6 +12,7 @@ export type Transaction = {
   date?: string;
   clientName?: string;
   invoice?: Invoice;
+  tax?: { rate: SubscriptionTaxRate; cents: number };
 };
 
 export type TransactionPreset = Pick<Transaction, "id" | "name" | "icon"> & {
@@ -19,6 +24,7 @@ export type Subscription = {
   id: string;
   name: string;
   monthlyCents: number;
+  taxRate?: SubscriptionTaxRate;
   createdAt: number;
   schedule?: { day: number; nextDate: string };
 };

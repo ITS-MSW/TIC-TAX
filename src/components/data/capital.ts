@@ -5,10 +5,17 @@ import {
   subscriptionSchedule,
   validBillingDay,
 } from "./subscriptionSchedule";
-import { monthlyBurn } from "@/src/lib/runway";
+import {
+  defaultSubscriptionTaxRate,
+  subscriptionTaxRates,
+  type SubscriptionTaxRate,
+  type LedgerData,
+  type Transaction,
+  type TransactionPreset,
+} from "./schema";
+import { monthlyBurn, subscriptionCharge } from "@/src/lib/runway";
 import { releaseInvoice } from "@/src/lib/invoice";
 import { useSyncExternalStore } from "react";
-import type { LedgerData, Transaction, TransactionPreset } from "./schema";
 
 export const mirageEnabled =
   __DEV__ && process.env.EXPO_PUBLIC_MIRAGE === "true";
@@ -21,9 +28,17 @@ const empty: LedgerData = {
   subscriptions: [],
   presets: [],
 };
-const seed: LedgerData = mirageEnabled
-  ? (require("./mirage.json") as typeof import("./mirage.json"))
-  : empty;
+function loadMirage(): LedgerData {
+  const data = require("./mirage.json") as typeof import("./mirage.json");
+  const subscriptions = data.subscriptions.map((item) => {
+    const taxRate = subscriptionTaxRates.find((rate) => rate === item.taxRate);
+    if (item.taxRate !== undefined && taxRate === undefined)
+      throw new Error("Invalid Mirage subscription tax rate");
+    return { ...item, taxRate };
+  });
+  return { ...data, subscriptions };
+}
+const seed = mirageEnabled ? loadMirage() : empty;
 let populated = seed;
 let closingDay = localDay(new Date());
 let current: { scenario: Scenario; data: LedgerData } = {
@@ -194,6 +209,7 @@ export function addSubscription(
   name: string,
   monthlyCents: number,
   day?: number,
+  taxRate: SubscriptionTaxRate = defaultSubscriptionTaxRate,
 ) {
   refreshLedger();
   const { data, scenario } = current;
@@ -202,8 +218,13 @@ export function addSubscription(
     !name.trim() ||
     (day !== undefined && !validBillingDay(day)) ||
     monthlyCents <= 0 ||
+    monthlyCents % 100 !== 0 ||
     !Number.isSafeInteger(monthlyCents) ||
-    !Number.isSafeInteger(monthlyBurn(data.subscriptions) + monthlyCents)
+    !subscriptionTaxRates.includes(taxRate) ||
+    !Number.isSafeInteger(
+      monthlyBurn(data.subscriptions) +
+        subscriptionCharge({ monthlyCents, taxRate }).totalCents,
+    )
   )
     return false;
   const id = `sub-${nextId++}`;
@@ -216,6 +237,7 @@ export function addSubscription(
         : subscriptionSchedule(id, day, localDay(now), data.transactions),
     name: name.trim(),
     monthlyCents,
+    taxRate,
     createdAt: now.getTime(),
   };
   const subscriptions = [...data.subscriptions, item].sort(
@@ -225,7 +247,11 @@ export function addSubscription(
   return true;
 }
 
-export function setBillingDay(id: string, day?: number) {
+export function setSubscriptionBilling(
+  id: string,
+  day: number | undefined,
+  taxRate: SubscriptionTaxRate,
+) {
   refreshLedger();
   if (
     !canEditCapital(current.scenario) ||
@@ -234,8 +260,16 @@ export function setBillingDay(id: string, day?: number) {
     return false;
   const { data } = current;
   const item = data.subscriptions.find((sub) => sub.id === id);
-  if (!item) return false;
-  if (item.schedule?.day === day) return true;
+  if (!item || !subscriptionTaxRates.includes(taxRate)) return false;
+  if (
+    !Number.isSafeInteger(
+      monthlyBurn(data.subscriptions) -
+        subscriptionCharge(item).totalCents +
+        subscriptionCharge({ ...item, taxRate }).totalCents,
+    )
+  )
+    return false;
+  if (item.schedule?.day === day && item.taxRate === taxRate) return true;
   const schedule =
     day === undefined
       ? undefined
@@ -243,7 +277,7 @@ export function setBillingDay(id: string, day?: number) {
   commit({
     ...data,
     subscriptions: data.subscriptions.map((sub) =>
-      sub.id === id ? { ...sub, schedule } : sub,
+      sub.id === id ? { ...sub, schedule, taxRate } : sub,
     ),
   });
   return true;

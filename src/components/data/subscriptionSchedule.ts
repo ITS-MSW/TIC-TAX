@@ -1,3 +1,4 @@
+import { subscriptionCharge } from "@/src/lib/runway";
 import type { LedgerData, Subscription, Transaction } from "./schema";
 
 export function localDay(date: Date) {
@@ -67,6 +68,7 @@ export function settleSubscriptions(
   const subscriptions = data.subscriptions.map((item): Subscription => {
     const schedule = item.schedule;
     if (!schedule || schedule.nextDate > today) return item;
+    const { totalCents, taxCents } = subscriptionCharge(item);
     let date = schedule.nextDate;
     while (date <= today) {
       const id = paymentId(item.id, date);
@@ -76,7 +78,11 @@ export function settleSubscriptions(
           date,
           name: item.name,
           icon: item.name,
-          amountCents: -item.monthlyCents,
+          amountCents: -totalCents,
+          tax:
+            item.taxRate === undefined
+              ? undefined
+              : { rate: item.taxRate, cents: taxCents },
         });
       date = dueDate(date, schedule.day, 1);
     }

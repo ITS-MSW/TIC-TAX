@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, View } from "react-native";
 import { CalendarDotsIcon } from "phosphor-react-native/src/icons/CalendarDots";
 import { TrashIcon } from "phosphor-react-native/src/icons/Trash";
@@ -15,7 +15,7 @@ import { Button } from "@/src/components/ui/Button";
 import { PriceTag } from "@/src/components/ui/PriceTag";
 import { Sheet } from "@/src/components/ui/Sheet";
 import { Typography } from "@/src/components/ui/Typography";
-import { monthlyBurn } from "@/src/lib/runway";
+import { monthlyBurn, subscriptionCharge } from "@/src/lib/runway";
 import { SurvivalClock } from "./SurvivalClock";
 import { SubscriptionForm } from "./SubscriptionForm";
 
@@ -24,16 +24,23 @@ type SheetContent =
 
 export default function RunwayScreen() {
   const { data, scenario } = useCapital();
+  const list = useRef<FlatList<Subscription>>(null);
   const [previewId, setPreviewId] = useState<string | null>(null);
   const excluding = data.subscriptions.find((item) => item.id === previewId);
   const burn = monthlyBurn(data.subscriptions);
   const largest = data.subscriptions.reduce<Subscription | undefined>(
     (highest, item) =>
-      !highest || item.monthlyCents > highest.monthlyCents ? item : highest,
+      !highest ||
+      subscriptionCharge(item).totalCents >
+        subscriptionCharge(highest).totalCents
+        ? item
+        : highest,
     undefined,
   );
   function togglePreview(id: string) {
-    setPreviewId((current) => (current === id ? null : id));
+    const nextId = previewId === id ? null : id;
+    setPreviewId(nextId);
+    if (nextId) list.current?.scrollToOffset({ offset: 0, animated: false });
   }
   const [sheet, setSheet] = useState<SheetContent>("add");
   const [visible, setVisible] = useState(false);
@@ -68,6 +75,7 @@ export default function RunwayScreen() {
         </View>
       ) : (
         <FlatList
+          ref={list}
           data={data.subscriptions}
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
@@ -78,42 +86,11 @@ export default function RunwayScreen() {
                 capital={data.dailyCapitalCents.at(-1)}
                 excluding={excluding}
                 burn={burn}
+                onClear={() => setPreviewId(null)}
               />
-              {largest && (
-                <View className="px-page">
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`${excluding?.id === largest.id ? "Restore" : "Preview without"} ${largest.name}`}
-                    accessibilityState={{
-                      selected: excluding?.id === largest.id,
-                    }}
-                    onPress={() => togglePreview(largest.id)}
-                    className="gap-gap rounded-outer bg-surface p-4 active:opacity-75"
-                  >
-                    <Typography variant="caption">
-                      Largest commitment
-                    </Typography>
-                    <View className="flex-row items-center gap-gap">
-                      <TransactionIcon name={largest.name} />
-                      <View className="flex-1">
-                        <Typography variant="label">{largest.name}</Typography>
-                        <PriceTag
-                          cents={largest.monthlyCents}
-                          variant="caption"
-                          suffix={` / month · ${Math.round((largest.monthlyCents / burn) * 100)}% of burn`}
-                        />
-                      </View>
-                    </View>
-                    <Typography variant="label">
-                      {excluding?.id === largest.id
-                        ? "Restore in preview"
-                        : `Preview without ${largest.name} →`}
-                    </Typography>
-                  </Pressable>
-                </View>
-              )}
               <View className="px-page py-3">
                 <Button
+                  pill
                   fullWidth
                   label="Add subscription"
                   disabled={!editable}
@@ -125,7 +102,9 @@ export default function RunwayScreen() {
                   Subscriptions · {data.subscriptions.length}
                 </Typography>
                 {!!data.subscriptions.length && (
-                  <Typography variant="caption">Tap to preview</Typography>
+                  <Typography variant="caption">
+                    Tap a service to compare
+                  </Typography>
                 )}
               </View>
             </>
@@ -134,7 +113,8 @@ export default function RunwayScreen() {
             <View className="mx-2 flex-row items-center gap-gap bg-surface px-3 py-1">
               <Pressable
                 accessibilityRole="button"
-                accessibilityHint="Preview runway without this subscription"
+                accessibilityLabel={`${excluding?.id === item.id ? "End preview for" : "Preview without"} ${item.name}`}
+                accessibilityHint="Compare the current plan to one without this subscription"
                 accessibilityState={{ selected: excluding?.id === item.id }}
                 onPress={() => togglePreview(item.id)}
                 disabled={!editable}
@@ -146,6 +126,15 @@ export default function RunwayScreen() {
                 <TransactionIcon name={item.name} />
                 <View className="flex-1">
                   <Typography numberOfLines={2}>{item.name}</Typography>
+                  {excluding?.id === item.id ? (
+                    <Typography variant="caption">
+                      Excluded in preview
+                    </Typography>
+                  ) : largest?.id === item.id ? (
+                    <Typography variant="caption">
+                      Largest commitment
+                    </Typography>
+                  ) : null}
                   {item.schedule && (
                     <Typography variant="caption">
                       Due{" "}
@@ -158,19 +147,25 @@ export default function RunwayScreen() {
                     </Typography>
                   )}
                 </View>
-                <PriceTag cents={item.monthlyCents} variant="label" />
+                <PriceTag
+                  whole
+                  cents={subscriptionCharge(item).totalCents}
+                  variant="label"
+                />
               </Pressable>
               <Button
+                pill
                 isIconOnly
                 secondary
                 icon={CalendarDotsIcon}
-                accessibilityLabel={`Billing day for ${item.name}`}
+                accessibilityLabel={`Billing settings for ${item.name}`}
                 disabled={!editable}
                 onPress={() =>
                   openSheet({ action: "schedule", subscription: item })
                 }
               />
               <Button
+                pill
                 isIconOnly
                 secondary
                 icon={TrashIcon}
@@ -198,7 +193,7 @@ export default function RunwayScreen() {
           removing
             ? "Remove subscription?"
             : scheduling
-              ? `${scheduling.name} billing day`
+              ? `${scheduling.name} billing`
               : "Add subscription"
         }
         onClose={close}
@@ -216,6 +211,7 @@ export default function RunwayScreen() {
               Remove {removing.name} from your monthly commitments?
             </Typography>
             <Button
+              pill
               fullWidth
               label="Remove subscription"
               onPress={() => {
@@ -224,7 +220,7 @@ export default function RunwayScreen() {
                 close();
               }}
             />
-            <Button fullWidth secondary label="Cancel" onPress={close} />
+            <Button pill fullWidth secondary label="Cancel" onPress={close} />
           </>
         )}
       </Sheet>

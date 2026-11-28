@@ -32,8 +32,8 @@
     215104
   ],
   "subscriptions": [
-    { "id": "s1", "name": "OpenAI", "monthlyCents": 20000, "createdAt": 1761955200000 },
-    { "id": "s2", "name": "Claude", "monthlyCents": 20000, "createdAt": 1762128000000 },
+    { "id": "s1", "name": "OpenAI", "monthlyCents": 20000, "taxRate": 20, "createdAt": 1761955200000 },
+    { "id": "s2", "name": "Claude", "monthlyCents": 20000, "taxRate": 20, "createdAt": 1762128000000 },
     { "id": "s3", "name": "Google", "monthlyCents": 4299, "createdAt": 1762214400000 }
   ],
   "presets": [
