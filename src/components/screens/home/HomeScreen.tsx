@@ -55,12 +55,12 @@ export default function HomeScreen() {
               <Stop
                 offset="0"
                 stopColor={primary?.toString()}
-                stopOpacity={theme === "dark" ? 0.4 : 0.17}
+                stopOpacity={theme === "dark" ? 0.4 : 0.66}
               />
               <Stop
                 offset="0.48"
-                stopColor={secondary?.toString()}
-                stopOpacity={theme === "dark" ? 1 : 0.09}
+                stopColor={(theme === "dark" ? secondary : primary)?.toString()}
+                stopOpacity={theme === "dark" ? 1 : 0.26}
               />
               <Stop
                 offset="1"
