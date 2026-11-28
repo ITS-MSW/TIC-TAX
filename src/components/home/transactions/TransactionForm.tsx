@@ -3,6 +3,7 @@ import { Pressable, View } from "react-native";
 import type { TransactionPreset } from "../../data/schema";
 import { capitalInputValue, parseCapital } from "@/src/lib/money";
 import { Button } from "../../ui/Button";
+import { SegmentedChoice } from "../../ui/SegmentedChoice";
 import { Input } from "../../ui/Input";
 import { Typography } from "../../ui/Typography";
 import { Carousel } from "../../ui/Carousel";
@@ -21,6 +22,7 @@ export function TransactionForm({ initial, presets, onSave, onRemove }: Props) {
   const [name, setName] = useState(initial?.name ?? "");
   const [icon, setIcon] = useState(initial?.icon ?? "General");
   const [amount, setAmount] = useState(capitalInputValue(initial?.amountCents));
+  const [isInflow, setIsInflow] = useState(initial?.isInflow ?? false);
   const [error, setError] = useState(false);
   const cents = parseCapital(amount);
   const isEntry = presets !== undefined;
@@ -42,6 +44,14 @@ export function TransactionForm({ initial, presets, onSave, onRemove }: Props) {
             }}
           />
         </View>
+      )}
+      {!isEntry && (
+        <SegmentedChoice
+          label="Preset direction"
+          options={["Inflow", "Outflow"]}
+          value={isInflow ? "Inflow" : "Outflow"}
+          onChange={(value) => setIsInflow(value === "Inflow")}
+        />
       )}
       <Input
         placeholder="e.g. Coffee"
@@ -87,7 +97,9 @@ export function TransactionForm({ initial, presets, onSave, onRemove }: Props) {
         fullWidth
         disabled={!valid}
         onPress={() =>
-          setError(!onSave({ name: name.trim(), icon, amountCents: cents }))
+          setError(
+            !onSave({ name: name.trim(), icon, amountCents: cents, isInflow }),
+          )
         }
       />
       {onRemove && (

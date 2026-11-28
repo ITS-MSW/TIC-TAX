@@ -7,6 +7,7 @@ export type Transaction = {
 
 export type TransactionPreset = Omit<Transaction, "amountCents"> & {
   amountCents: number | null;
+  isInflow: boolean;
 };
 
 export type HomeData = {

@@ -4,6 +4,10 @@ import { ReceiptIcon } from "phosphor-react-native/src/icons/Receipt";
 import { TaxiIcon } from "phosphor-react-native/src/icons/Taxi";
 import { CoffeeIcon } from "phosphor-react-native/src/icons/Coffee";
 import { BriefcaseIcon } from "phosphor-react-native/src/icons/Briefcase";
+import { GoogleLogoIcon } from "phosphor-react-native/src/icons/GoogleLogo";
+import { RobotIcon } from "phosphor-react-native/src/icons/Robot";
+import { TShirtIcon } from "phosphor-react-native/src/icons/TShirt";
+import { ForkKnifeIcon } from "phosphor-react-native/src/icons/ForkKnife";
 import { Icon } from "../../ui/Icon";
 
 const marks: Record<string, { image: ImageSourcePropType } | { glyph: Glyph }> =
@@ -15,6 +19,10 @@ const marks: Record<string, { image: ImageSourcePropType } | { glyph: Glyph }> =
     Taxi: { glyph: TaxiIcon },
     Coffee: { glyph: CoffeeIcon },
     Work: { glyph: BriefcaseIcon },
+    Google: { glyph: GoogleLogoIcon },
+    Bot: { glyph: RobotIcon },
+    Shirt: { glyph: TShirtIcon },
+    Food: { glyph: ForkKnifeIcon },
   };
 export const transactionIcons = Object.keys(marks);
 

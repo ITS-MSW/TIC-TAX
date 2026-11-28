@@ -89,7 +89,13 @@ export function TransactionActions({
           <TransactionForm
             key={action + (initial?.id ?? "")}
             initial={initial}
-            presets={action === "Config" ? undefined : presets}
+            presets={
+              action === "Config"
+                ? undefined
+                : presets.filter(
+                    (preset) => preset.isInflow === (action === "Inflow"),
+                  )
+            }
             onRemove={
               initial
                 ? () => {
@@ -109,7 +115,8 @@ export function TransactionActions({
               if (
                 draft.amountCents === null ||
                 !recordTransaction({
-                  ...draft,
+                  name: draft.name,
+                  icon: draft.icon,
                   amountCents:
                     draft.amountCents * (action === "Outflow" ? -1 : 1),
                 })
