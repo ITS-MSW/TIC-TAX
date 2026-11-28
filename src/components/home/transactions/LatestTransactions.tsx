@@ -1,55 +1,79 @@
-import { FlatList, View } from "react-native";
-import type { ReactElement } from "react";
+import { useState } from "react";
+import { Pressable, useWindowDimensions, View } from "react-native";
+import { LegendList } from "@legendapp/list/react-native";
 import type { Transaction } from "../../data/schema";
 import { formatCapital } from "@/src/lib/money";
 import { Typography } from "../../ui/Typography";
+import { Sheet } from "../../ui/Sheet";
+import { Frost } from "../../ui/Frost";
 import { TransactionIcon } from "./TransactionIcon";
+
+function TransactionRow({ item }: { item: Transaction }) {
+  const inflow = item.amountCents > 0;
+  return (
+    <View className="flex-row items-center gap-gap py-2">
+      <TransactionIcon name={item.icon} />
+      <View className="flex-1">
+        <Typography>{item.name}</Typography>
+      </View>
+      <Typography variant="label" tone={inflow ? "inflow" : "outflow"}>
+        {inflow ? "+" : ""}
+        {formatCapital(item.amountCents)}
+      </Typography>
+    </View>
+  );
+}
 
 export function LatestTransactions({
   transactions,
-  header,
-  ready,
 }: {
   transactions: readonly Transaction[];
-  header: ReactElement;
-  ready: boolean;
 }) {
+  const [open, setOpen] = useState(false);
+  const { height } = useWindowDimensions();
   return (
-    <FlatList
-      data={transactions}
-      keyExtractor={(item) => item.id}
-      contentContainerClassName="pt-gap pb-24"
-      ListHeaderComponent={
-        <View className="gap-gap">
-          {header}
-          {ready && (
-            <View className="mx-page gap-gap rounded-t-outer bg-surface px-4 pt-4 pb-2">
-              <Typography variant="heading">Latest transactions</Typography>
-            </View>
+    <>
+      <View className="mx-2 overflow-hidden rounded-outer px-3 py-2">
+        <Frost />
+        <View className="min-h-control flex-row items-center justify-between gap-gap">
+          <Typography variant="label" accessibilityRole="header">
+            Latest transactions
+          </Typography>
+          {!!transactions.length && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setOpen(true)}
+              hitSlop={4}
+              className="min-h-control justify-center px-1 active:opacity-75"
+            >
+              <Typography variant="label">See all</Typography>
+            </Pressable>
           )}
         </View>
-      }
-      ListEmptyComponent={
-        ready ? (
-          <View className="mx-page rounded-b-outer bg-surface px-4 pb-4">
-            <Typography variant="caption">No transactions yet</Typography>
-          </View>
-        ) : undefined
-      }
-      renderItem={({ item, index }) => (
-        <View
-          className={`mx-page flex-row items-center gap-gap bg-surface px-4 py-2 ${index === transactions.length - 1 ? "rounded-b-outer pb-4" : ""}`}
-        >
-          <TransactionIcon name={item.icon} />
-          <View className="flex-1">
-            <Typography>{item.name}</Typography>
-          </View>
-          <Typography variant="label">
-            {item.amountCents > 0 ? "+" : ""}
-            {formatCapital(item.amountCents)}
-          </Typography>
+        {transactions.length ? (
+          transactions
+            .slice(0, 8)
+            .map((item) => <TransactionRow key={item.id} item={item} />)
+        ) : (
+          <Typography variant="caption">No transactions yet</Typography>
+        )}
+      </View>
+      <Sheet
+        title="All transactions"
+        visible={open}
+        onClose={() => setOpen(false)}
+        scrollable={false}
+      >
+        <View className="shrink px-page" style={{ height: height * 0.6 }}>
+          <LegendList
+            data={transactions}
+            recycleItems
+            estimatedItemSize={52}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => <TransactionRow item={item} />}
+          />
         </View>
-      )}
-    />
+      </Sheet>
+    </>
   );
 }

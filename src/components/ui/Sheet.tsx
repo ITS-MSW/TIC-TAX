@@ -22,6 +22,7 @@ import Animated, {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import { XIcon } from "phosphor-react-native/src/icons/X";
+import { Frost } from "./Frost";
 import { Button } from "./Button";
 import { Typography } from "./Typography";
 import { useOverlayMotion } from "./useOverlayMotion";
@@ -31,9 +32,16 @@ type Props = {
   visible: boolean;
   onClose: () => void;
   children: ReactNode;
+  scrollable?: boolean;
 };
 
-export function Sheet({ title, visible, onClose, children }: Props) {
+export function Sheet({
+  title,
+  visible,
+  onClose,
+  children,
+  scrollable = true,
+}: Props) {
   const [height, setHeight] = useState(0);
   const { mounted, progress } = useOverlayMotion(visible, 240, height > 0);
   const start = useSharedValue(1);
@@ -104,7 +112,8 @@ export function Sheet({ title, visible, onClose, children }: Props) {
             onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
             style={[{ maxHeight: "85%" }, panel]}
           >
-            <View className="shrink rounded-t-outer bg-surface">
+            <View className="shrink overflow-hidden rounded-t-outer">
+              <Frost topOnly />
               <SafeAreaView
                 edges={["bottom", "left", "right"]}
                 style={{ flexShrink: 1 }}
@@ -126,12 +135,16 @@ export function Sheet({ title, visible, onClose, children }: Props) {
                     </View>
                   </View>
                 </GestureDetector>
-                <ScrollView
-                  keyboardShouldPersistTaps="handled"
-                  contentContainerClassName="gap-gap px-page pt-gap pb-page"
-                >
-                  {children}
-                </ScrollView>
+                {scrollable ? (
+                  <ScrollView
+                    keyboardShouldPersistTaps="handled"
+                    contentContainerClassName="gap-gap px-page pt-gap pb-page"
+                  >
+                    {children}
+                  </ScrollView>
+                ) : (
+                  children
+                )}
               </SafeAreaView>
             </View>
           </Animated.View>

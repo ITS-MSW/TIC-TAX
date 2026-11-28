@@ -12,8 +12,8 @@ The icon-only Mirage button opens a popover with a Components shortcut to the de
 
 ## Home transactions
 
-Place Inflow, Outflow, Config and More below the chart. Reserve More as a disabled action. Under the actions, show the latest transactions first in a scrollable list with an icon, name and signed MAD amount.
+Place Inflow, Outflow, Config and More below the chart. Reserve More as a disabled action. Under the actions, show up to eight recent transactions in a frosted card with 8-point side margins. Use a label-sized heading and a top-right See all action that opens the full virtualized history in a sheet. Both views use the same row with icon, name and signed MAD amount. Inflows use the green inflow token and outflows use the red outflow token.
 
-Inflow and Outflow accept a positive amount. Saving adds one signed entry and changes only today's capital by that amount. Config manages frequent transaction presets with a name, icon and optional usual amount. Using a preset copies its details into an editable entry. Editing or removing a preset preserves recorded transactions.
+Inflow and Outflow accept a positive amount. Saving adds one signed entry and changes only today's capital by that amount. Config manages frequent transaction presets with a name, icon and optional usual amount. Browse presets and transaction icons in horizontal carousels. Using a preset copies its details into an editable entry. Editing or removing a preset preserves recorded transactions.
 
 Bundle merchant marks with the app so the picker and ledger work offline. OpenAI and Figma marks come from Hunter's logo endpoint. The Claude symbol comes from LobeHub Icons. Use Phosphor for general choices such as Taxi and Coffee. Mirage reset restores the fixture's transactions and presets together with its capital history.

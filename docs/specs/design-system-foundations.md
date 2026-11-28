@@ -48,6 +48,8 @@ Use two corner tokens. The outer radius is 16 logical pixels, approximately Tail
 
 Every text input requires a visible label and a meaningful placeholder showing the expected value or format.
 
+The transaction card and sheet panels share one frosted background. Use platform glass on supported iOS, backdrop blur on web and the surface color as a fallback. Keep the effect behind the content.
+
 ### Compact controls
 
 Use borderless surfaces and a 36-point minimum visual height for buttons, inputs and select triggers. Keep focus and selection visible with a change of fill, and keep a checkmark beside the selected option. Buttons size to their content by default. Passing `fullWidth` fills the available width at the same height. An `isIconOnly` button requires a Phosphor glyph and an accessible name. It shows the spinner in place of the glyph while loading.

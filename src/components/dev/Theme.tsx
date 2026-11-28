@@ -14,6 +14,8 @@ const colors = [
   "selection",
   "backdrop",
   "tab-active",
+  "inflow",
+  "outflow",
 ];
 const measurements = [
   ["--radius-outer", "h-10 w-14 rounded-tl-outer"],

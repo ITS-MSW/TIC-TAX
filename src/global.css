@@ -18,12 +18,16 @@
 @layer theme {
   :root {
     @variant light {
+      --color-inflow: #14683f;
+      --color-outflow: #aa3044;
       --color-canvas: var(--color-white);
       --color-text: var(--color-black);
       --color-surface: color-mix(in srgb, var(--color-secondary) 4%, var(--color-canvas));
       --color-tab-active: var(--color-primary);
     }
     @variant dark {
+      --color-inflow: #69dc9c;
+      --color-outflow: #ff8a95;
       --color-canvas: var(--color-black);
       --color-text: var(--color-white);
       --color-surface: var(--color-secondary);

@@ -11,17 +11,24 @@ const styles = {
   caption: `${labelSize} opacity-70`,
 };
 
+const colors = {
+  default: "text-text",
+  inflow: "text-inflow",
+  outflow: "text-outflow",
+};
+
 export function Typography({
   variant = "body",
+  tone = "default",
   ...props
-}: TextProps & { variant?: keyof typeof styles }) {
+}: TextProps & { variant?: keyof typeof styles; tone?: keyof typeof colors }) {
   return (
     <Text
       accessibilityRole={
         variant === "title" || variant === "heading" ? "header" : undefined
       }
       {...props}
-      className={`text-text ${styles[variant]}`}
+      className={`${colors[tone]} ${styles[variant]}`}
     />
   );
 }

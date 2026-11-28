@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 import { GearSixIcon } from "phosphor-react-native/src/icons/GearSix";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
@@ -59,48 +59,45 @@ export default function HomeScreen() {
         </Svg>
       </View>
       <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1 }}>
-        <LatestTransactions
-          transactions={data.transactions}
-          ready={scenario !== "Loading" && scenario !== "Error"}
-          header={
-            <>
-              <View className="flex-row justify-end px-page">
-                <Button
-                  secondary
-                  isIconOnly
-                  icon={GearSixIcon}
-                  accessibilityLabel="Settings"
-                  onPress={() => setSettings(true)}
-                />
-              </View>
-              <View className="pt-12">
-                {data.dailyCapitalCents.length ? (
-                  <CapitalChart dailyCapitalCents={data.dailyCapitalCents} />
+        <ScrollView contentContainerClassName="gap-gap pt-gap pb-24">
+          <View className="flex-row justify-end px-page">
+            <Button
+              secondary
+              isIconOnly
+              icon={GearSixIcon}
+              accessibilityLabel="Settings"
+              onPress={() => setSettings(true)}
+            />
+          </View>
+          <View className="pt-12">
+            {data.dailyCapitalCents.length ? (
+              <CapitalChart dailyCapitalCents={data.dailyCapitalCents} />
+            ) : (
+              <View className="items-center gap-gap px-page">
+                <Typography variant="caption">Total capital</Typography>
+                {scenario === "Loading" ? (
+                  <ActivityIndicator
+                    accessibilityLabel="Loading balance"
+                    color={ink?.toString()}
+                  />
                 ) : (
-                  <View className="items-center gap-gap px-page">
-                    <Typography variant="caption">Total capital</Typography>
-                    {scenario === "Loading" ? (
-                      <ActivityIndicator
-                        accessibilityLabel="Loading balance"
-                        color={ink?.toString()}
-                      />
-                    ) : (
-                      <Typography>
-                        {scenario === "Error"
-                          ? "Couldn’t load your balance."
-                          : "No balance yet"}
-                      </Typography>
-                    )}
-                  </View>
+                  <Typography>
+                    {scenario === "Error"
+                      ? "Couldn’t load your balance."
+                      : "No balance yet"}
+                  </Typography>
                 )}
               </View>
-              <TransactionActions
-                presets={data.presets}
-                enabled={canEditCapital(scenario)}
-              />
-            </>
-          }
-        />
+            )}
+          </View>
+          <TransactionActions
+            presets={data.presets}
+            enabled={canEditCapital(scenario)}
+          />
+          {scenario !== "Loading" && scenario !== "Error" && (
+            <LatestTransactions transactions={data.transactions} />
+          )}
+        </ScrollView>
       </SafeAreaView>
       <CapitalSettings
         visible={settings}
