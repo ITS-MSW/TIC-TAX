@@ -1,3 +1,4 @@
+import { historyPath } from "./historyPath";
 import { memo, useLayoutEffect, useRef } from "react";
 import { View } from "react-native";
 import Animated, {
@@ -62,13 +63,7 @@ export const CapitalChart = memo(function CapitalChart({
   }));
   const first = points[0];
   const final = points[points.length - 1];
-  let line = `M ${first.x} ${first.y}`;
-  for (let i = 1; i < points.length; i++) {
-    const previous = points[i - 1];
-    const next = points[i];
-    const middle = (previous.x + next.x) / 2;
-    line += ` C ${middle} ${previous.y}, ${middle} ${next.y}, ${next.x} ${next.y}`;
-  }
+  const line = historyPath(points);
   return (
     <View className="gap-gap">
       <View className="items-center gap-gap px-page">

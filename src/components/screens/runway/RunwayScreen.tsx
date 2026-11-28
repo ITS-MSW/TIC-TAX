@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, View } from "react-native";
-import { PlusIcon } from "phosphor-react-native/src/icons/Plus";
 import { TrashIcon } from "phosphor-react-native/src/icons/Trash";
 import { useCSSVariable } from "uniwind";
 import { TransactionIcon } from "@/src/components/base/transactions/TransactionIcon";
@@ -21,6 +20,8 @@ import { SubscriptionForm } from "./SubscriptionForm";
 
 export default function RunwayScreen() {
   const { data, scenario } = useCapital();
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const excluding = data.subscriptions.find((item) => item.id === previewId);
   const [sheet, setSheet] = useState<"add" | Subscription>("add");
   const [visible, setVisible] = useState(false);
   const ink = useCSSVariable("--color-text");
@@ -52,35 +53,44 @@ export default function RunwayScreen() {
           data={data.subscriptions}
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
-          contentContainerClassName="px-2 pb-page"
+          contentContainerClassName="pb-page"
           ListHeaderComponent={
             <>
               <SurvivalClock
-                capital={data.dailyCapitalCents.at(-1)}
+                balances={data.dailyCapitalCents}
+                excluding={excluding}
                 burn={monthlyBurn(data.subscriptions)}
               />
-              <View className="flex-row items-center justify-between gap-gap rounded-t-outer bg-surface px-3 py-gap">
-                <Typography variant="caption" accessibilityRole="header">
-                  Subscriptions · {data.subscriptions.length}
-                </Typography>
+              <View className="px-page py-3">
                 <Button
-                  isIconOnly
-                  secondary
-                  icon={PlusIcon}
-                  accessibilityLabel="Add subscription"
+                  fullWidth
+                  label="Add subscription"
                   disabled={!editable}
                   onPress={() => openSheet("add")}
                 />
               </View>
+              <View className="mx-2 flex-row items-center justify-between gap-gap rounded-t-outer bg-surface px-3 py-gap">
+                <Typography variant="caption" accessibilityRole="header">
+                  Subscriptions · {data.subscriptions.length}
+                </Typography>
+                {!!data.subscriptions.length && (
+                  <Typography variant="caption">Tap to preview</Typography>
+                )}
+              </View>
             </>
           }
           renderItem={({ item }) => (
-            <View className="flex-row items-center gap-gap bg-surface px-3 py-1">
+            <View className="mx-2 flex-row items-center gap-gap bg-surface px-3 py-1">
               <Pressable
-                accessible={false}
+                accessibilityRole="button"
+                accessibilityHint="Preview runway without this subscription"
+                accessibilityState={{ selected: excluding?.id === item.id }}
+                onPress={() =>
+                  setPreviewId(excluding?.id === item.id ? null : item.id)
+                }
                 disabled={!editable}
                 onLongPress={() => openSheet(item)}
-                className="flex-1 flex-row items-center gap-gap"
+                className={`flex-1 flex-row items-center gap-gap rounded-inner active:opacity-75 ${excluding?.id === item.id ? "bg-selection" : ""}`}
               >
                 <TransactionIcon name={item.name} />
                 <View className="flex-1">
@@ -99,12 +109,12 @@ export default function RunwayScreen() {
             </View>
           )}
           ListEmptyComponent={
-            <View className="bg-surface px-3 py-gap">
+            <View className="mx-2 bg-surface px-3 py-gap">
               <Typography variant="caption">No subscriptions yet</Typography>
             </View>
           }
           ListFooterComponent={
-            <View className="h-gap rounded-b-outer bg-surface" />
+            <View className="mx-2 h-gap rounded-b-outer bg-surface" />
           }
         />
       )}
@@ -123,6 +133,7 @@ export default function RunwayScreen() {
               fullWidth
               label="Remove subscription"
               onPress={() => {
+                if (previewId === removing.id) setPreviewId(null);
                 removeSubscription(removing.id);
                 close();
               }}

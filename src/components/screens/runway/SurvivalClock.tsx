@@ -1,38 +1,37 @@
 import { Text, View } from "react-native";
-import { RunwayCoverage } from "@/src/components/base/charts/RunwayCoverage";
+import { RunwayChart } from "@/src/components/base/charts/RunwayChart";
+import type { Subscription } from "@/src/components/data/schema";
 import { useBalanceVisibility } from "@/src/components/data/currency";
 import { PriceTag } from "@/src/components/ui/PriceTag";
 import { Typography } from "@/src/components/ui/Typography";
 import { runwayForecast } from "@/src/lib/runway";
 
 export function SurvivalClock({
-  capital,
+  balances,
+  excluding,
   burn,
 }: {
-  capital: number | undefined;
+  balances: readonly number[];
+  excluding?: Subscription;
   burn: number;
 }) {
   const [hidden] = useBalanceVisibility();
-  const { months, parts } = runwayForecast(capital, burn);
+  const capital = balances.at(-1);
+  const { months, parts, label } = runwayForecast(capital, burn);
+  const preview = excluding
+    ? runwayForecast(capital, burn - excluding.monthlyCents)
+    : undefined;
   const critical = months !== null && months < 2;
   return (
     <>
       <View className="gap-gap p-page">
-        <View className="items-center gap-gap pb-page">
+        <View className="items-center gap-gap">
           <Typography variant="caption">Survival Clock</Typography>
           <Typography
             variant="amount"
             accessibilityRole="header"
             style={{ textAlign: "center" }}
-            accessibilityLabel={
-              hidden
-                ? "Runway hidden"
-                : months === Infinity
-                  ? "Unlimited runway"
-                  : parts
-                      .map(({ value, unit }) => `${value} ${unit}`)
-                      .join(" ") || "Runway unavailable"
-            }
+            accessibilityLabel={hidden ? "Runway hidden" : label}
           >
             {hidden
               ? "••••"
@@ -48,6 +47,7 @@ export function SurvivalClock({
                       </Text>
                     ))}
           </Typography>
+          <PriceTag cents={burn} variant="caption" suffix=" per month" />
           {!hidden && (critical || months === null || months === Infinity) && (
             <Typography variant="label" tone={critical ? "outflow" : "default"}>
               {critical
@@ -58,28 +58,21 @@ export function SurvivalClock({
             </Typography>
           )}
         </View>
-        {!hidden && months !== null && (
-          <RunwayCoverage months={months} critical={critical} />
-        )}
       </View>
-      <View className="flex-row gap-gap pb-page">
-        <View className="flex-1 gap-gap rounded-outer bg-surface p-4">
-          <Typography variant="caption">Available capital</Typography>
-          {hidden || capital === undefined ? (
-            <Typography
-              accessibilityLabel={hidden ? "Balance hidden" : "No balance yet"}
-            >
-              {hidden ? "••••" : "—"}
-            </Typography>
-          ) : (
-            <PriceTag cents={capital} variant="label" />
-          )}
+      {!hidden && months !== null && (
+        <RunwayChart
+          balances={balances}
+          months={months}
+          comparison={preview?.months ?? undefined}
+        />
+      )}
+      {!hidden && excluding && preview?.months != null && (
+        <View className="items-center px-page py-gap">
+          <Typography accessibilityLiveRegion="polite" variant="label">
+            Without {excluding.name} · {preview.label}
+          </Typography>
         </View>
-        <View className="flex-1 gap-gap rounded-outer bg-surface p-4">
-          <Typography variant="caption">Monthly burn</Typography>
-          <PriceTag cents={burn} variant="label" />
-        </View>
-      </View>
+      )}
     </>
   );
 }

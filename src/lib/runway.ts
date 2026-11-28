@@ -25,5 +25,10 @@ export function runwayForecast(capital: number | undefined, burn: number) {
     if (days || !wholeMonths)
       parts.push({ value: days, unit: days === 1 ? "day" : "days" });
   }
-  return { months, parts };
+  const label =
+    months === Infinity
+      ? "Unlimited runway"
+      : parts.map(({ value, unit }) => `${value} ${unit}`).join(" ") ||
+        "Runway unavailable";
+  return { months, parts, label };
 }
