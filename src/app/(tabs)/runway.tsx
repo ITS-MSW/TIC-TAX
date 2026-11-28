@@ -1,5 +1,1 @@
-import { TabPage } from "@/src/components/layout/TabPage";
-
-export default function RunwayScreen() {
-  return <TabPage title="Runway" />;
-}
+export { default } from "@/src/components/screens/runway/RunwayScreen";

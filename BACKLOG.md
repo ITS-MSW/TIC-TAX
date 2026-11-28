@@ -35,9 +35,9 @@ Baseline code lives in `src/app/(tabs)/index.tsx`, `src/components/finance/Trans
 
 ## 4. Runway
 
-- [ ] **Track recurring commitments.** Add a service name and positive monthly cost. Show active subscriptions with their count and monthly amounts, oldest first, with ID as the ordering tie-breaker. Show the empty state after hydration. Adding a subscription changes the forecast without creating an expense or scheduling a debit.
-- [ ] **Remove a subscription.** Long-press the service and confirm to delete its subscription row. Recalculate the count, monthly burn and runway. Cancelling leaves the subscription and forecast intact.
-- [ ] **Show the Survival Clock.** Monthly Burn sums active subscription costs. Safe Capital comes from Home’s spendable balance. Divide capital by monthly burn, show infinity when burn is zero, and mark runway critical below two months. Fractional months use 30-day months with rounded days. For 150 MAD of capital and 100 MAD/month of burn, show 1 month and 15 days in the critical state.
+- [x] **Track recurring commitments.** Add a service name and positive monthly cost. Show active subscriptions with their count and monthly amounts, oldest first, with ID as the ordering tie-breaker. Show the empty state after hydration. Adding a subscription changes the forecast without creating an expense or scheduling a debit.
+- [x] **Remove a subscription.** Long-press the service and confirm to delete its subscription row. Recalculate the count, monthly burn and runway. Cancelling leaves the subscription and forecast intact.
+- [x] **Show the Survival Clock.** Monthly Burn sums active subscription costs. Safe Capital comes from Home’s spendable balance. Divide capital by monthly burn, show infinity when burn is zero, and mark runway critical below two months. Fractional months use 30-day months with rounded days. For 150 MAD of capital and 100 MAD/month of burn, show 1 month and 15 days in the critical state.
 
 Baseline code lives in `src/app/(tabs)/runway.tsx`, `src/components/finance/SubscriptionSheet.tsx`, `src/components/screens/runway/`, `src/components/lib/format-runway.ts`.
 
