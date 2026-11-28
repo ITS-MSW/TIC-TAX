@@ -13,9 +13,8 @@ const tabs = [
 ] as const;
 
 export default function TabLayout() {
-  const [surface, edge, accent, text] = useCSSVariable([
+  const [surface, accent, text] = useCSSVariable([
     "--color-canvas",
-    "--color-surface",
     "--color-tab-active",
     "--color-text",
   ]);
@@ -30,7 +29,7 @@ export default function TabLayout() {
         headerShown: false,
         tabBarStyle: {
           backgroundColor: surface?.toString(),
-          borderTopColor: edge?.toString(),
+          borderTopWidth: 0,
           height: tabBarHeight,
           paddingBottom: tabBarPaddingBottom,
           paddingTop: 10,
@@ -57,7 +56,7 @@ export default function TabLayout() {
                 glyph={glyph}
                 color={typeof color === "string" ? color : undefined}
                 size={size}
-                weight={focused ? "fill" : "regular"}
+                weight={focused ? "fill" : "duotone"}
               />
             ),
           }}

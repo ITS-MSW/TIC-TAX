@@ -1,13 +1,13 @@
 import { Text, type TextProps } from "react-native";
 
-export const bodySize = "text-[16px]";
+export const labelSize = "text-[14px]";
 
 const styles = {
   title: "text-[30px] font-bold",
   heading: "text-[20px] font-semibold",
-  body: bodySize,
-  label: "text-[14px] font-semibold",
-  caption: "text-[14px] opacity-70",
+  body: "text-[16px]",
+  label: `${labelSize} font-semibold`,
+  caption: `${labelSize} opacity-70`,
 };
 
 export function Typography({

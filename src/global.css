@@ -10,9 +10,9 @@
   --color-backdrop: rgb(0 0 0 / 60%);
   --spacing-gap: 8px;
   --spacing-page: 20px;
-  --spacing-control: 48px;
+  --spacing-control: 36px;
   --radius-outer: 16px;
-  --radius-inner: calc(var(--radius-outer) * 2);
+  --radius-inner: calc(var(--radius-outer) / 2);
 }
 
 @layer theme {

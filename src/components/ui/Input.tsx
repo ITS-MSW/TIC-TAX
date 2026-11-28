@@ -1,23 +1,27 @@
 import { TextInput, type TextInputProps } from "react-native";
-import { useCSSVariable } from "uniwind";
+import { useResolveClassNames } from "uniwind";
 import { Field } from "./Field";
-import { bodySize } from "./Typography";
+import { labelSize } from "./Typography";
 
 export function Input({
   label,
   editable = true,
   ...props
 }: TextInputProps & { label: string }) {
-  const primary = useCSSVariable("--color-primary");
+  const { color, backgroundColor } = useResolveClassNames(
+    "text-primary bg-transparent",
+  );
   return (
     <Field label={label}>
       <TextInput
-        selectionColor={primary?.toString()}
+        selectionColor={color}
+        underlineColorAndroid={backgroundColor}
+        hitSlop={4}
         {...props}
         accessibilityLabel={label}
         editable={editable}
         accessibilityState={{ disabled: !editable }}
-        className={`min-h-control rounded-inner border border-edge bg-surface px-3 py-2 ${bodySize} text-text focus:border-primary ${editable ? "" : "opacity-60"}`}
+        className={`min-h-control rounded-inner bg-text/10 px-3 py-1 ${labelSize} text-text focus:bg-selection ${editable ? "" : "opacity-60"}`}
       />
     </Field>
   );

@@ -21,8 +21,9 @@ export function SegmentedChoice({ label, options, value, onChange }: Props) {
           accessibilityRole="radio"
           accessibilityLabel={option}
           accessibilityState={{ checked: option === value }}
+          hitSlop={4}
           onPress={() => onChange(option)}
-          className={`min-h-control flex-1 items-center justify-center rounded-inner border p-2 active:opacity-75 ${option === value ? "border-primary bg-selection" : "border-edge bg-surface"}`}
+          className={`min-h-control flex-1 items-center justify-center rounded-inner px-2 py-1 active:opacity-75 ${option === value ? "bg-selection" : "bg-text/10"}`}
         >
           <Typography variant="label">{option}</Typography>
         </Pressable>

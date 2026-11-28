@@ -1,14 +1,30 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
   Platform,
   Pressable,
   ScrollView,
+  StyleSheet,
   View,
 } from "react-native";
+import {
+  GestureDetector,
+  GestureHandlerRootView,
+  usePanGesture,
+} from "react-native-gesture-handler";
+import Animated, {
+  cancelAnimation,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { scheduleOnRN } from "react-native-worklets";
+import { XIcon } from "phosphor-react-native/src/icons/X";
+import { Button } from "./Button";
 import { Typography } from "./Typography";
+import { useOverlayMotion } from "./useOverlayMotion";
 
 type Props = {
   title: string;
@@ -18,41 +34,109 @@ type Props = {
 };
 
 export function Sheet({ title, visible, onClose, children }: Props) {
+  const [height, setHeight] = useState(0);
+  const { mounted, progress } = useOverlayMotion(visible, 240, height > 0);
+  const start = useSharedValue(1);
+  const pan = usePanGesture({
+    enabled: visible && height > 0,
+    activeOffsetY: 5,
+    onActivate: () => {
+      "worklet";
+      cancelAnimation(progress);
+      start.set(progress.get());
+    },
+    onUpdate: ({ translationY }) => {
+      "worklet";
+      progress.set(
+        Math.max(0, Math.min(1, start.get() - translationY / height)),
+      );
+    },
+    onDeactivate: ({ translationY, velocityY, canceled }) => {
+      "worklet";
+      if (
+        !canceled &&
+        (translationY > height * 0.3 || (translationY > 10 && velocityY > 800))
+      ) {
+        scheduleOnRN(onClose);
+      } else {
+        progress.set(
+          withSpring(1, {
+            stiffness: 380,
+            damping: 36,
+            velocity: -velocityY / height,
+            overshootClamping: true,
+          }),
+        );
+      }
+    },
+  });
+  const backdrop = useAnimatedStyle(() => ({ opacity: progress.get() }));
+  const panel = useAnimatedStyle(() => ({
+    opacity: height ? 1 : 0,
+    transform: [{ translateY: (1 - progress.get()) * height }],
+  }));
+
+  if (!mounted) return null;
   return (
     <Modal
-      visible={visible}
       transparent
-      animationType="fade"
+      statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={onClose}
     >
-      <KeyboardAvoidingView
-        className="flex-1 justify-end bg-backdrop"
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <Pressable
-          className="absolute inset-0"
-          accessible={false}
-          onPress={onClose}
-        />
-        <View
-          accessibilityViewIsModal
-          onAccessibilityEscape={onClose}
-          className="max-h-[85%] rounded-t-outer bg-surface"
+      <GestureHandlerRootView>
+        <KeyboardAvoidingView
+          className="flex-1 justify-end"
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
-          <SafeAreaView
-            edges={["bottom", "left", "right"]}
-            style={{ flexShrink: 1 }}
+          <Animated.View style={[StyleSheet.absoluteFill, backdrop]}>
+            <Pressable
+              className="flex-1 bg-backdrop"
+              accessible={false}
+              tabIndex={-1}
+              onPress={onClose}
+            />
+          </Animated.View>
+          <Animated.View
+            pointerEvents={visible ? "auto" : "none"}
+            accessibilityViewIsModal
+            onAccessibilityEscape={onClose}
+            onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
+            style={[{ maxHeight: "85%" }, panel]}
           >
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              contentContainerClassName="gap-gap p-page"
-            >
-              <Typography variant="heading">{title}</Typography>
-              {children}
-            </ScrollView>
-          </SafeAreaView>
-        </View>
-      </KeyboardAvoidingView>
+            <View className="shrink rounded-t-outer bg-surface">
+              <SafeAreaView
+                edges={["bottom", "left", "right"]}
+                style={{ flexShrink: 1 }}
+              >
+                <GestureDetector gesture={pan} touchAction="none">
+                  <View collapsable={false} className="gap-gap px-page pt-2">
+                    <View className="h-1 w-9 self-center rounded-inner bg-text/30" />
+                    <View className="flex-row items-center justify-between gap-gap">
+                      <View className="flex-1">
+                        <Typography variant="heading">{title}</Typography>
+                      </View>
+                      <Button
+                        secondary
+                        isIconOnly
+                        icon={XIcon}
+                        accessibilityLabel="Close"
+                        onPress={onClose}
+                      />
+                    </View>
+                  </View>
+                </GestureDetector>
+                <ScrollView
+                  keyboardShouldPersistTaps="handled"
+                  contentContainerClassName="gap-gap px-page pt-gap pb-page"
+                >
+                  {children}
+                </ScrollView>
+              </SafeAreaView>
+            </View>
+          </Animated.View>
+        </KeyboardAvoidingView>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

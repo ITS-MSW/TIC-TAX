@@ -40,11 +40,19 @@ All app UI colors must resolve to `src/global.css`. This includes fills, text, b
 
 Keep both appearance mappings for the existing `--color-canvas` token in `src/global.css`. Screens use `bg-canvas` in both modes. Use `text-text` for default copy and `text-foreground` when the surface needs the opposite color. The shared `Typography` component owns text sizes and title styles.
 
-Tailwind utilities consume the tokens in JSX. Native APIs that need a resolved color use Uniwind’s existing `useCSSVariable` pattern. The tab bar can pass its resolved tint to a Phosphor icon.
+Tailwind utilities consume the tokens in JSX. Native APIs that need a resolved color use Uniwind’s existing `useCSSVariable` pattern. The shared Phosphor icon supports exactly two weights. Duotone is the default and fill marks the active tab.
 
 ### Outer and inner radius
 
-Use two corner tokens. The outer radius is 16 logical pixels, approximately Tailwind’s `2xl`. The inner radius is **twice the outer radius**, initially 32. Derive it from the outer token so changing 16 to 12 would automatically change 32 to 24. Cards and sheet panels use the outer token. Buttons, fields and select triggers use the inner token. A sheet with rounded top corners applies the outer token to those corners only.
+Use two corner tokens. The outer radius is 16 logical pixels, approximately Tailwind’s `2xl`. The inner radius is half the outer radius, currently 8. Cards and sheet panels use the outer token. Buttons, fields and select triggers use the inner token. A sheet with rounded top corners applies the outer token to those corners only.
+
+### Compact controls
+
+Use borderless surfaces and a 36-point minimum visual height for buttons, inputs and select triggers. Keep focus and selection visible with a change of fill, and keep a checkmark beside the selected option. Buttons size to their content by default. Passing `fullWidth` fills the available width at the same height. An `isIconOnly` button requires a Phosphor glyph and an accessible name. It shows the spinner in place of the glyph while loading.
+
+Select options open in a popover anchored to the trigger. Opening it preserves the surrounding layout. Choosing an option updates the value and closes the popover. Dismissing it preserves the current value.
+
+The popover fades and moves from the trigger edge, and the caret rotates to reflect its state. Sheets slide from the bottom as the backdrop fades. Dragging the header moves the sheet with the finger. A short pull settles back, while a longer pull or downward flick dismisses it. Keep the body scrollable and provide a labeled close button. Respect the system’s reduced-motion preference for transitions.
 
 ### One gap
 
