@@ -15,10 +15,18 @@ export type TransactionPreset = Pick<Transaction, "id" | "name" | "icon"> & {
   isInflow: boolean;
 };
 
-export type HomeData = {
+export type Subscription = {
+  id: string;
+  name: string;
+  monthlyCents: number;
+  createdAt: number;
+};
+
+export type LedgerData = {
   /** Daily closes, oldest first. The last entry is today's capital in MAD cents. */
   dailyCapitalCents: readonly number[];
   /** Most recent first. Inflows are positive and outflows are negative. */
   transactions: readonly Transaction[];
+  subscriptions: readonly Subscription[];
   presets: readonly TransactionPreset[];
 };

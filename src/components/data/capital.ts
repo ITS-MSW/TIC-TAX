@@ -1,22 +1,24 @@
+import { monthlyBurn } from "@/src/lib/runway";
 import { releaseInvoice } from "@/src/lib/invoice";
 import { useSyncExternalStore } from "react";
-import type { HomeData, Transaction, TransactionPreset } from "./schema";
+import type { LedgerData, Transaction, TransactionPreset } from "./schema";
 
 export const mirageEnabled =
   __DEV__ && process.env.EXPO_PUBLIC_MIRAGE === "true";
 export const scenarios = ["Populated", "Empty", "Loading", "Error"] as const;
 export type Scenario = (typeof scenarios)[number];
 
-const empty: HomeData = {
+const empty: LedgerData = {
   dailyCapitalCents: [],
   transactions: [],
+  subscriptions: [],
   presets: [],
 };
-const seed: HomeData = mirageEnabled
+const seed: LedgerData = mirageEnabled
   ? (require("./mirage.json") as typeof import("./mirage.json"))
   : empty;
 let populated = seed;
-let current: { scenario: Scenario; data: HomeData } = {
+let current: { scenario: Scenario; data: LedgerData } = {
   scenario: mirageEnabled ? "Populated" : "Empty",
   data: seed,
 };
@@ -59,13 +61,13 @@ function releaseRecordedInvoices() {
   }
 }
 
-function commit(data: HomeData) {
+function commit(data: LedgerData) {
   if (current.scenario === "Empty") releaseRecordedInvoices();
   populated = data;
   showScenario("Populated");
 }
 
-function withBalance(cents: number): HomeData {
+function withBalance(cents: number): LedgerData {
   return {
     ...current.data,
     dailyCapitalCents: [...current.data.dailyCapitalCents.slice(0, -1), cents],
@@ -139,4 +141,36 @@ export function removePreset(id: string) {
       ...current.data,
       presets: current.data.presets.filter((item) => item.id !== id),
     });
+}
+
+export function addSubscription(name: string, monthlyCents: number) {
+  const { data, scenario } = current;
+  if (
+    !canEditCapital(scenario) ||
+    !name.trim() ||
+    monthlyCents <= 0 ||
+    !Number.isSafeInteger(monthlyCents) ||
+    !Number.isSafeInteger(monthlyBurn(data.subscriptions) + monthlyCents)
+  )
+    return false;
+  const item = {
+    id: `sub-${nextId++}`,
+    name: name.trim(),
+    monthlyCents,
+    createdAt: Date.now(),
+  };
+  const subscriptions = [...data.subscriptions, item].sort(
+    (a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id),
+  );
+  commit({ ...data, subscriptions });
+  return true;
+}
+
+export function removeSubscription(id: string) {
+  if (!canEditCapital(current.scenario)) return;
+  const { data } = current;
+  commit({
+    ...data,
+    subscriptions: data.subscriptions.filter((item) => item.id !== id),
+  });
 }

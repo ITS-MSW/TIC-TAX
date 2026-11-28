@@ -16,7 +16,7 @@ import Svg, {
   Stop,
 } from "react-native-svg";
 import { useCSSVariable } from "uniwind";
-import type { HomeData } from "@/src/components/data/schema";
+import type { LedgerData } from "@/src/components/data/schema";
 import { PriceTag, formatPrice } from "@/src/components/ui/PriceTag";
 import { useCurrency } from "@/src/components/data/currency";
 import { Typography } from "@/src/components/ui/Typography";
@@ -25,7 +25,7 @@ export const CapitalChart = memo(function CapitalChart({
   dailyCapitalCents: balances,
   chartHeight,
   hidden,
-}: Pick<HomeData, "dailyCapitalCents"> & {
+}: Pick<LedgerData, "dailyCapitalCents"> & {
   chartHeight: number;
   hidden: boolean;
 }) {
