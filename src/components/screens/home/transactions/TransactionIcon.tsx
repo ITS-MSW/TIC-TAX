@@ -3,7 +3,7 @@ import type { Icon as Glyph } from "phosphor-react-native";
 import { ReceiptIcon } from "phosphor-react-native/src/icons/Receipt";
 import { TaxiIcon } from "phosphor-react-native/src/icons/Taxi";
 import { CoffeeIcon } from "phosphor-react-native/src/icons/Coffee";
-import { BriefcaseIcon } from "phosphor-react-native/src/icons/Briefcase";
+import { ArrowDownLeftIcon } from "phosphor-react-native/src/icons/ArrowDownLeft";
 import { RobotIcon } from "phosphor-react-native/src/icons/Robot";
 import { TShirtIcon } from "phosphor-react-native/src/icons/TShirt";
 import { ForkKnifeIcon } from "phosphor-react-native/src/icons/ForkKnife";
@@ -17,7 +17,6 @@ const marks: Record<string, { image: ImageSourcePropType } | { glyph: Glyph }> =
     Figma: { image: require("@/src/assets/brands/figma.png") },
     Taxi: { glyph: TaxiIcon },
     Coffee: { glyph: CoffeeIcon },
-    Work: { glyph: BriefcaseIcon },
     Google: { image: require("@/src/assets/brands/google.png") },
     OpenBot: { image: require("@/src/assets/brands/openbot.png") },
     GrokBot: { image: require("@/src/assets/brands/grokbot.png") },
@@ -27,8 +26,8 @@ const marks: Record<string, { image: ImageSourcePropType } | { glyph: Glyph }> =
   };
 export const transactionIcons = Object.keys(marks);
 
-export function TransactionIcon({ name }: { name: string }) {
-  const mark = marks[name] ?? marks.General;
+export function TransactionIcon({ name, inflow = false }: { name: string; inflow?: boolean }) {
+  const mark = inflow ? { glyph: ArrowDownLeftIcon } : marks[name] ?? marks.General;
   return (
     <View
       aria-hidden
@@ -41,7 +40,7 @@ export function TransactionIcon({ name }: { name: string }) {
           className="size-6 rounded-inner"
         />
       ) : (
-        <Icon glyph={mark.glyph} size={21} />
+        <Icon glyph={mark.glyph} weight={inflow ? "duotone" : "fill"} size={21} />
       )}
     </View>
   );

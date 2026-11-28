@@ -25,7 +25,7 @@ export function PresetCarousel({
           className="flex-row items-center gap-gap rounded-inner bg-text/10 pr-3 active:opacity-75"
           onPress={() => onPick(item)}
         >
-          <TransactionIcon name={item.icon} />
+          <TransactionIcon name={item.icon} inflow={item.isInflow} />
           <Typography variant="label">{item.name}</Typography>
         </Pressable>
       )}

@@ -23,14 +23,14 @@ export function SheetBlurTarget({ children }: PropsWithChildren) {
   );
 }
 
-export function Frost({ target }: { target?: BlurViewProps["blurTarget"] }) {
+export function Frost() {
   const scene = useContext(SheetTarget);
   const { theme } = useUniwind();
   return (
     <BlurView
       pointerEvents="none"
       aria-hidden
-      blurTarget={target ?? scene}
+      blurTarget={scene}
       blurMethod="dimezisBlurView"
       intensity={85}
       tint={theme === "dark" ? "systemChromeMaterialDark" : "systemThinMaterialLight"}

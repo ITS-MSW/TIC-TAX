@@ -68,7 +68,7 @@ export function TransactionActions({
               className={`flex-1 items-center gap-gap active:opacity-75 ${disabled ? "opacity-50" : ""}`}
             >
               <View className="size-12 items-center justify-center rounded-outer bg-text/10">
-                <Icon glyph={actions[label]} size={22} />
+                <Icon glyph={actions[label]} weight={label === "Outflow" ? "fill" : "duotone"} size={22} />
               </View>
               <Typography variant="label">{label}</Typography>
             </Pressable>
@@ -88,6 +88,7 @@ export function TransactionActions({
         ) : (
           <TransactionForm
             key={action + (initial?.id ?? "")}
+            inflowEntry={action === "Inflow"}
             initial={initial}
             presets={
               action === "Config"

@@ -163,6 +163,126 @@
       "name": "Design work",
       "icon": "Work",
       "amountCents": 20000
+    },
+    {
+      "id": "t11",
+      "name": "Google",
+      "icon": "Google",
+      "amountCents": -4299
+    },
+    {
+      "id": "t12",
+      "name": "Client work · quarterly accessibility review",
+      "icon": "Work",
+      "amountCents": 1750000
+    },
+    {
+      "id": "t13",
+      "name": "Food",
+      "icon": "Food",
+      "amountCents": -8235
+    },
+    {
+      "id": "t14",
+      "name": "Taxi",
+      "icon": "Taxi",
+      "amountCents": -3200
+    },
+    {
+      "id": "t15",
+      "name": "OpenBot",
+      "icon": "OpenBot",
+      "amountCents": -12500
+    },
+    {
+      "id": "t16",
+      "name": "Coffee",
+      "icon": "Coffee",
+      "amountCents": -1200
+    },
+    {
+      "id": "t17",
+      "name": "Cloths",
+      "icon": "Shirt",
+      "amountCents": -39990
+    },
+    {
+      "id": "t18",
+      "name": "GrokBot",
+      "icon": "GrokBot",
+      "amountCents": -9900
+    },
+    {
+      "id": "t19",
+      "name": "Client work · deposit",
+      "icon": "Work",
+      "amountCents": 150000
+    },
+    {
+      "id": "t20",
+      "name": "Food",
+      "icon": "Food",
+      "amountCents": -21350
+    },
+    {
+      "id": "t21",
+      "name": "Taxi",
+      "icon": "Taxi",
+      "amountCents": -875
+    },
+    {
+      "id": "t22",
+      "name": "Figma",
+      "icon": "Figma",
+      "amountCents": -16000
+    },
+    {
+      "id": "t23",
+      "name": "Coffee",
+      "icon": "Coffee",
+      "amountCents": -1850
+    },
+    {
+      "id": "t24",
+      "name": "Claude",
+      "icon": "Claude",
+      "amountCents": -20000
+    },
+    {
+      "id": "t25",
+      "name": "Client work · final invoice",
+      "icon": "Work",
+      "amountCents": 680075
+    },
+    {
+      "id": "t26",
+      "name": "Food",
+      "icon": "Food",
+      "amountCents": -4999
+    },
+    {
+      "id": "t27",
+      "name": "OpenAI",
+      "icon": "OpenAI",
+      "amountCents": -20000
+    },
+    {
+      "id": "t28",
+      "name": "Taxi",
+      "icon": "Taxi",
+      "amountCents": -1350
+    },
+    {
+      "id": "t29",
+      "name": "Domain verification",
+      "icon": "General",
+      "amountCents": -1
+    },
+    {
+      "id": "t30",
+      "name": "Client work · maintenance",
+      "icon": "Work",
+      "amountCents": 30000
     }
   ]
 }

@@ -12,17 +12,18 @@ import { TransactionIcon, transactionIcons } from "./TransactionIcon";
 
 type Draft = Omit<TransactionPreset, "id">;
 type Props = {
+  inflowEntry: boolean;
   initial?: TransactionPreset;
   presets?: readonly TransactionPreset[];
   onSave: (draft: Draft) => boolean;
   onRemove?: () => void;
 };
 
-export function TransactionForm({ initial, presets, onSave, onRemove }: Props) {
-  const [name, setName] = useState(initial?.name ?? "");
-  const [icon, setIcon] = useState(initial?.icon ?? "General");
+export function TransactionForm({ initial, inflowEntry, presets, onSave, onRemove }: Props) {
+  const [name, setName] = useState(initial?.name ?? (inflowEntry ? "Client work" : ""));
+  const [icon, setIcon] = useState(initial?.isInflow ? "General" : initial?.icon ?? "General");
   const [amount, setAmount] = useState(capitalInputValue(initial?.amountCents));
-  const [isInflow, setIsInflow] = useState(initial?.isInflow ?? false);
+  const [isInflow, setIsInflow] = useState(initial?.isInflow ?? inflowEntry);
   const [error, setError] = useState(false);
   const cents = parseCapital(amount);
   const isEntry = presets !== undefined;
@@ -54,7 +55,7 @@ export function TransactionForm({ initial, presets, onSave, onRemove }: Props) {
         />
       )}
       <Input
-        placeholder="e.g. Coffee"
+        placeholder={isInflow ? "e.g. Client work" : "e.g. Coffee"}
         label="Name"
         value={name}
         onChangeText={setName}
@@ -66,7 +67,7 @@ export function TransactionForm({ initial, presets, onSave, onRemove }: Props) {
         value={amount}
         onChangeText={setAmount}
       />
-      <View className="gap-gap">
+      {!isInflow && (<View className="gap-gap">
         <Typography variant="label">Icon</Typography>
         <Carousel
           accessibilityRole="radiogroup"
@@ -86,7 +87,7 @@ export function TransactionForm({ initial, presets, onSave, onRemove }: Props) {
             </Pressable>
           )}
         />
-      </View>
+      </View>)}
       {error && (
         <Typography accessibilityRole="alert">
           Couldn’t save. Check the amount and try again.
@@ -98,7 +99,7 @@ export function TransactionForm({ initial, presets, onSave, onRemove }: Props) {
         disabled={!valid}
         onPress={() =>
           setError(
-            !onSave({ name: name.trim(), icon, amountCents: cents, isInflow }),
+            !onSave({ name: name.trim(), icon: isInflow ? "Work" : icon, amountCents: cents, isInflow }),
           )
         }
       />
