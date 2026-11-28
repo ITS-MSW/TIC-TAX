@@ -19,6 +19,7 @@ export function Carousel<T>(
     <FlatList
       {...props}
       horizontal
+      showsHorizontalScrollIndicator={false}
       className="grow-0"
       initialNumToRender={8}
       windowSize={3}
