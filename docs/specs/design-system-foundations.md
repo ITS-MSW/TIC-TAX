@@ -46,6 +46,8 @@ Tailwind utilities consume the tokens in JSX. Native APIs that need a resolved c
 
 Use two corner tokens. The outer radius is 16 logical pixels, approximately Tailwind’s `2xl`. The inner radius is half the outer radius, currently 8. Cards and sheet panels use the outer token. Buttons, fields and select triggers use the inner token. A sheet with rounded top corners applies the outer token to those corners only.
 
+Every text input requires a visible label and a meaningful placeholder showing the expected value or format.
+
 ### Compact controls
 
 Use borderless surfaces and a 36-point minimum visual height for buttons, inputs and select triggers. Keep focus and selection visible with a change of fill, and keep a checkmark beside the selected option. Buttons size to their content by default. Passing `fullWidth` fills the available width at the same height. An `isIconOnly` button requires a Phosphor glyph and an accessible name. It shows the spinner in place of the glyph while loading.

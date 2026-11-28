@@ -83,6 +83,7 @@ export function Fields() {
     <Card>
       <Input
         label="Amount in MAD"
+        placeholder="0.00"
         value={amount}
         onChangeText={setAmount}
         keyboardType="decimal-pad"
@@ -93,7 +94,7 @@ export function Fields() {
         options={["Food", "Taxi", "SaaS"]}
         onChange={setCategory}
       />
-      <Input label="Currency" value="MAD" editable={false} />
+      <Input placeholder="MAD" label="Currency" value="MAD" editable={false} />
       <Select
         label="Account"
         value="Personal"
@@ -159,6 +160,7 @@ export function Entries() {
         />
         <Input
           label="Amount in MAD"
+          placeholder="0.00"
           value={amount}
           onChangeText={setAmount}
           keyboardType="decimal-pad"

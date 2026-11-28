@@ -50,8 +50,14 @@ export function TransactionForm({ initial, presets, onSave, onRemove }: Props) {
           </View>
         </View>
       )}
-      <Input label="Name" value={name} onChangeText={setName} />
       <Input
+        placeholder="e.g. Coffee"
+        label="Name"
+        value={name}
+        onChangeText={setName}
+      />
+      <Input
+        placeholder="0.00"
         label={isEntry ? "Amount (MAD)" : "Usual amount (optional, MAD)"}
         keyboardType="decimal-pad"
         value={amount}

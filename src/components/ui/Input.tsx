@@ -7,13 +7,15 @@ export function Input({
   label,
   editable = true,
   ...props
-}: TextInputProps & { label: string }) {
+}: TextInputProps & { label: string; placeholder: string }) {
   const { color, backgroundColor } = useResolveClassNames(
     "text-primary bg-transparent",
   );
+  const placeholder = useResolveClassNames("text-edge");
   return (
     <Field label={label}>
       <TextInput
+        placeholderTextColor={placeholder.color}
         selectionColor={color}
         underlineColorAndroid={backgroundColor}
         hitSlop={4}

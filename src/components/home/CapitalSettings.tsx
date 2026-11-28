@@ -29,6 +29,7 @@ export function CapitalSettings({
     <Sheet visible={visible} title="Settings" onClose={close}>
       <Input
         label="Capital balance (MAD)"
+        placeholder="0.00"
         value={value}
         editable={editable}
         onChangeText={setDraft}

@@ -62,7 +62,9 @@ const groups = [
     id: "fields",
     title: "Inputs & selects",
     Preview: Fields,
-    sample: <Input label="Currency" value="MAD" editable={false} />,
+    sample: (
+      <Input placeholder="MAD" label="Currency" value="MAD" editable={false} />
+    ),
   },
   {
     id: "entries",
