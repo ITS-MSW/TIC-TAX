@@ -9,3 +9,11 @@ Center the amount above one edge-to-edge line with a soft area fill. The upper-l
 Mirage runs only in development with `EXPO_PUBLIC_MIRAGE=true`. Its populated, empty, loading and error scenarios share the Home data boundary. Balance edits last for the app session. Reset restores the original fixture. With Mirage off, show the empty state and keep editing unavailable until storage exists.
 
 The icon-only Mirage button opens a popover with a Components shortcut to the development catalog. The popover can temporarily switch the app between light and dark for visual review. Switching appearance preserves the selected scenario and balance.
+
+## Home transactions
+
+Place Inflow, Outflow, Config and More below the chart. Reserve More as a disabled action. Under the actions, show the latest transactions first in a scrollable list with an icon, name and signed MAD amount.
+
+Inflow and Outflow accept a positive amount. Saving adds one signed entry and changes only today's capital by that amount. Config manages frequent transaction presets with a name, icon and optional usual amount. Using a preset copies its details into an editable entry. Editing or removing a preset preserves recorded transactions.
+
+Bundle merchant marks with the app so the picker and ledger work offline. OpenAI and Figma marks come from Hunter's logo endpoint. The Claude symbol comes from LobeHub Icons. Use Phosphor for general choices such as Taxi and Coffee. Mirage reset restores the fixture's transactions and presets together with its capital history.

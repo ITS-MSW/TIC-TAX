@@ -14,7 +14,7 @@ import { Typography } from "../../ui/Typography";
 
 export const CapitalChart = memo(function CapitalChart({
   dailyCapitalCents: balances,
-}: HomeData) {
+}: Pick<HomeData, "dailyCapitalCents">) {
   const ink = useCSSVariable("--color-text")?.toString();
   const last = balances.at(-1);
   if (last === undefined) return null;

@@ -30,5 +30,99 @@
     185010,
     215104,
     215104
+  ],
+  "presets": [
+    {
+      "id": "p1",
+      "name": "OpenAI",
+      "icon": "OpenAI",
+      "amountCents": 20000
+    },
+    {
+      "id": "p2",
+      "name": "Claude",
+      "icon": "Claude",
+      "amountCents": 20000
+    },
+    {
+      "id": "p3",
+      "name": "Figma",
+      "icon": "Figma",
+      "amountCents": 16000
+    },
+    {
+      "id": "p4",
+      "name": "Taxi",
+      "icon": "Taxi",
+      "amountCents": null
+    },
+    {
+      "id": "p5",
+      "name": "Coffee",
+      "icon": "Coffee",
+      "amountCents": 1500
+    }
+  ],
+  "transactions": [
+    {
+      "id": "t1",
+      "name": "Figma",
+      "icon": "Figma",
+      "amountCents": -16000
+    },
+    {
+      "id": "t2",
+      "name": "Client payment",
+      "icon": "Work",
+      "amountCents": 16000
+    },
+    {
+      "id": "t3",
+      "name": "Coffee",
+      "icon": "Coffee",
+      "amountCents": -1500
+    },
+    {
+      "id": "t4",
+      "name": "Project milestone",
+      "icon": "Work",
+      "amountCents": 31594
+    },
+    {
+      "id": "t5",
+      "name": "Taxi",
+      "icon": "Taxi",
+      "amountCents": -2400
+    },
+    {
+      "id": "t6",
+      "name": "Consultation",
+      "icon": "Work",
+      "amountCents": 3848
+    },
+    {
+      "id": "t7",
+      "name": "Claude",
+      "icon": "Claude",
+      "amountCents": -20000
+    },
+    {
+      "id": "t8",
+      "name": "Client payment",
+      "icon": "Work",
+      "amountCents": 20000
+    },
+    {
+      "id": "t9",
+      "name": "OpenAI",
+      "icon": "OpenAI",
+      "amountCents": -20000
+    },
+    {
+      "id": "t10",
+      "name": "Design work",
+      "icon": "Work",
+      "amountCents": 20000
+    }
   ]
 }
