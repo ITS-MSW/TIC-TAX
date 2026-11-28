@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { router } from "expo-router";
 import { Keyboard, Platform } from "react-native";
 import { setCapital } from "../data/capital";
 import { Button } from "../ui/Button";
@@ -48,16 +47,6 @@ export function CapitalSettings({
           close();
         }}
       />
-      {__DEV__ && (
-        <Button
-          label="Components"
-          secondary
-          onPress={() => {
-            close();
-            router.push("/dev");
-          }}
-        />
-      )}
     </Sheet>
   );
 }

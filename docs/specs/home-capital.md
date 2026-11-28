@@ -7,3 +7,5 @@ Home reads thirty daily closing balances in MAD, ordered from 29 days ago throug
 Center the amount above one edge-to-edge line with a soft area fill. The upper-left glow uses the secondary color and fades into the canvas. Place the settings button at the top right. Editing the balance replaces today’s close and preserves preceding days. Saving the first balance starts the history today. Canceling discards the draft.
 
 Mirage runs only in development with `EXPO_PUBLIC_MIRAGE=true`. Its populated, empty, loading and error scenarios share the Home data boundary. Balance edits last for the app session. Reset restores the original fixture. With Mirage off, show the empty state and keep editing unavailable until storage exists.
+
+The icon-only Mirage button opens a popover with a Components shortcut to the development catalog. The popover can temporarily switch the app between light and dark for visual review. Switching appearance preserves the selected scenario and balance.

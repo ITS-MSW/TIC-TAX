@@ -1,5 +1,8 @@
-import { useRef, useState, type ComponentRef } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
+import { router } from "expo-router";
+import { FlaskIcon } from "phosphor-react-native/src/icons/Flask";
 import { View } from "react-native";
+import { Uniwind, useUniwind } from "uniwind";
 import {
   resetCapital,
   scenarios,
@@ -12,16 +15,25 @@ import { Popover } from "../ui/Popover";
 export function MirageControl({ scenario }: { scenario: Scenario }) {
   const anchor = useRef<ComponentRef<typeof View>>(null);
   const [open, setOpen] = useState(false);
+  const { theme } = useUniwind();
+  const nextTheme = theme === "dark" ? "light" : "dark";
+  useEffect(() => () => Uniwind.setTheme("system"), []);
   return (
     <View className="absolute bottom-16 right-page">
       <View ref={anchor} collapsable={false}>
-        <Button secondary label="Mirage" onPress={() => setOpen(true)} />
+        <Button
+          secondary
+          isIconOnly
+          icon={FlaskIcon}
+          accessibilityLabel="Mirage"
+          onPress={() => setOpen(true)}
+        />
       </View>
       <Popover
         anchor={anchor}
         visible={open}
         label="Mirage"
-        estimatedHeight={244}
+        estimatedHeight={332}
         minWidth={160}
         onClose={() => setOpen(false)}
       >
@@ -38,6 +50,24 @@ export function MirageControl({ scenario }: { scenario: Scenario }) {
               }}
             />
           ))}
+          <Button
+            label={`Switch to ${nextTheme}`}
+            secondary
+            fullWidth
+            onPress={() => {
+              Uniwind.setTheme(nextTheme);
+              setOpen(false);
+            }}
+          />
+          <Button
+            label="Components"
+            secondary
+            fullWidth
+            onPress={() => {
+              setOpen(false);
+              router.push("/dev");
+            }}
+          />
           <Button
             label="Reset"
             secondary
