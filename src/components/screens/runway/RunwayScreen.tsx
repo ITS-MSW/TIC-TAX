@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, View } from "react-native";
+import { CalendarDotsIcon } from "phosphor-react-native/src/icons/CalendarDots";
 import { TrashIcon } from "phosphor-react-native/src/icons/Trash";
 import { useCSSVariable } from "uniwind";
 import { TransactionIcon } from "@/src/components/base/transactions/TransactionIcon";
@@ -18,6 +19,9 @@ import { monthlyBurn } from "@/src/lib/runway";
 import { SurvivalClock } from "./SurvivalClock";
 import { SubscriptionForm } from "./SubscriptionForm";
 
+type SheetContent =
+  "add" | { action: "schedule" | "remove"; subscription: Subscription };
+
 export default function RunwayScreen() {
   const { data, scenario } = useCapital();
   const [previewId, setPreviewId] = useState<string | null>(null);
@@ -31,16 +35,21 @@ export default function RunwayScreen() {
   function togglePreview(id: string) {
     setPreviewId((current) => (current === id ? null : id));
   }
-  const [sheet, setSheet] = useState<"add" | Subscription>("add");
+  const [sheet, setSheet] = useState<SheetContent>("add");
   const [visible, setVisible] = useState(false);
   const ink = useCSSVariable("--color-text");
   const editable = canEditCapital(scenario);
   const close = () => setVisible(false);
-  function openSheet(content: "add" | Subscription) {
+  function openSheet(content: SheetContent) {
     setSheet(content);
     setVisible(true);
   }
-  const removing = typeof sheet === "object" ? sheet : null;
+  const removing =
+    sheet !== "add" && sheet.action === "remove" ? sheet.subscription : null;
+  const scheduling =
+    sheet !== "add" && sheet.action === "schedule"
+      ? sheet.subscription
+      : undefined;
 
   return (
     <LedgerPage>
@@ -129,22 +138,47 @@ export default function RunwayScreen() {
                 accessibilityState={{ selected: excluding?.id === item.id }}
                 onPress={() => togglePreview(item.id)}
                 disabled={!editable}
-                onLongPress={() => openSheet(item)}
+                onLongPress={() =>
+                  openSheet({ action: "remove", subscription: item })
+                }
                 className={`flex-1 flex-row items-center gap-gap rounded-inner active:opacity-75 ${excluding?.id === item.id ? "bg-selection" : ""}`}
               >
                 <TransactionIcon name={item.name} />
                 <View className="flex-1">
                   <Typography numberOfLines={2}>{item.name}</Typography>
+                  {item.schedule && (
+                    <Typography variant="caption">
+                      Due{" "}
+                      {new Date(
+                        item.schedule.nextDate + "T12:00:00",
+                      ).toLocaleDateString(undefined, {
+                        month: "short",
+                        day: "numeric",
+                      })}
+                    </Typography>
+                  )}
                 </View>
                 <PriceTag cents={item.monthlyCents} variant="label" />
               </Pressable>
               <Button
                 isIconOnly
                 secondary
+                icon={CalendarDotsIcon}
+                accessibilityLabel={`Billing day for ${item.name}`}
+                disabled={!editable}
+                onPress={() =>
+                  openSheet({ action: "schedule", subscription: item })
+                }
+              />
+              <Button
+                isIconOnly
+                secondary
                 icon={TrashIcon}
                 accessibilityLabel={`Remove ${item.name}`}
                 disabled={!editable}
-                onPress={() => openSheet(item)}
+                onPress={() =>
+                  openSheet({ action: "remove", subscription: item })
+                }
               />
             </View>
           )}
@@ -160,10 +194,22 @@ export default function RunwayScreen() {
       )}
       <Sheet
         visible={visible}
-        title={removing ? "Remove subscription?" : "Add subscription"}
+        title={
+          removing
+            ? "Remove subscription?"
+            : scheduling
+              ? `${scheduling.name} billing day`
+              : "Add subscription"
+        }
         onClose={close}
       >
-        {sheet === "add" && <SubscriptionForm onSaved={close} />}
+        {!removing && (
+          <SubscriptionForm
+            key={scheduling?.id ?? "add"}
+            subscription={scheduling}
+            onSaved={close}
+          />
+        )}
         {removing && (
           <>
             <Typography>
