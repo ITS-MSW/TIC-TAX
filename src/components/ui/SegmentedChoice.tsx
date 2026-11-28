@@ -9,7 +9,13 @@ type Props = {
   onChange: (option: string) => void;
 };
 
-export function SegmentedChoice({ label, options, value, onChange, compact }: Props) {
+export function SegmentedChoice({
+  label,
+  options,
+  value,
+  onChange,
+  compact,
+}: Props) {
   return (
     <View
       accessibilityRole="radiogroup"
@@ -22,9 +28,9 @@ export function SegmentedChoice({ label, options, value, onChange, compact }: Pr
           accessibilityRole="radio"
           accessibilityLabel={option}
           aria-checked={option === value}
-          hitSlop={4}
+          hitSlop={compact ? { top: 9, bottom: 9, left: 4, right: 4 } : 4}
           onPress={() => onChange(option)}
-          className={`${compact ? "py-1" : "min-h-control flex-1 py-1"} items-center justify-center rounded-inner px-2 active:opacity-75 ${option === value ? "bg-selection" : "bg-text/10"}`}
+          className={`${compact ? "" : "min-h-control flex-1"} py-1 items-center justify-center rounded-inner px-2 active:opacity-75 ${option === value ? "bg-selection" : "bg-text/10"}`}
         >
           <Typography variant="label">{option}</Typography>
         </Pressable>
