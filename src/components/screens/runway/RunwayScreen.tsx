@@ -22,6 +22,15 @@ export default function RunwayScreen() {
   const { data, scenario } = useCapital();
   const [previewId, setPreviewId] = useState<string | null>(null);
   const excluding = data.subscriptions.find((item) => item.id === previewId);
+  const burn = monthlyBurn(data.subscriptions);
+  const largest = data.subscriptions.reduce<Subscription | undefined>(
+    (highest, item) =>
+      !highest || item.monthlyCents > highest.monthlyCents ? item : highest,
+    undefined,
+  );
+  function togglePreview(id: string) {
+    setPreviewId((current) => (current === id ? null : id));
+  }
   const [sheet, setSheet] = useState<"add" | Subscription>("add");
   const [visible, setVisible] = useState(false);
   const ink = useCSSVariable("--color-text");
@@ -57,10 +66,43 @@ export default function RunwayScreen() {
           ListHeaderComponent={
             <>
               <SurvivalClock
-                balances={data.dailyCapitalCents}
+                capital={data.dailyCapitalCents.at(-1)}
                 excluding={excluding}
-                burn={monthlyBurn(data.subscriptions)}
+                burn={burn}
               />
+              {largest && (
+                <View className="px-page">
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${excluding?.id === largest.id ? "Restore" : "Preview without"} ${largest.name}`}
+                    accessibilityState={{
+                      selected: excluding?.id === largest.id,
+                    }}
+                    onPress={() => togglePreview(largest.id)}
+                    className="gap-gap rounded-outer bg-surface p-4 active:opacity-75"
+                  >
+                    <Typography variant="caption">
+                      Largest commitment
+                    </Typography>
+                    <View className="flex-row items-center gap-gap">
+                      <TransactionIcon name={largest.name} />
+                      <View className="flex-1">
+                        <Typography variant="label">{largest.name}</Typography>
+                        <PriceTag
+                          cents={largest.monthlyCents}
+                          variant="caption"
+                          suffix={` / month · ${Math.round((largest.monthlyCents / burn) * 100)}% of burn`}
+                        />
+                      </View>
+                    </View>
+                    <Typography variant="label">
+                      {excluding?.id === largest.id
+                        ? "Restore in preview"
+                        : `Preview without ${largest.name} →`}
+                    </Typography>
+                  </Pressable>
+                </View>
+              )}
               <View className="px-page py-3">
                 <Button
                   fullWidth
@@ -85,9 +127,7 @@ export default function RunwayScreen() {
                 accessibilityRole="button"
                 accessibilityHint="Preview runway without this subscription"
                 accessibilityState={{ selected: excluding?.id === item.id }}
-                onPress={() =>
-                  setPreviewId(excluding?.id === item.id ? null : item.id)
-                }
+                onPress={() => togglePreview(item.id)}
                 disabled={!editable}
                 onLongPress={() => openSheet(item)}
                 className={`flex-1 flex-row items-center gap-gap rounded-inner active:opacity-75 ${excluding?.id === item.id ? "bg-selection" : ""}`}

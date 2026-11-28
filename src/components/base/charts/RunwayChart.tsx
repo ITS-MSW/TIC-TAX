@@ -2,118 +2,134 @@ import { View } from "react-native";
 import Svg, {
   Circle,
   Defs,
-  LinearGradient,
   Path,
-  Stop,
+  Pattern,
+  Rect,
+  Text as SvgText,
 } from "react-native-svg";
 import { useCSSVariable } from "uniwind";
-import { useCurrency } from "@/src/components/data/currency";
-import { formatPrice } from "@/src/components/ui/PriceTag";
 import { Typography } from "@/src/components/ui/Typography";
-import { historyPath } from "./historyPath";
+import type { runwayForecast } from "@/src/lib/runway";
 
-type Props = {
-  balances: readonly number[];
-  months: number;
-  comparison?: number;
-};
+type Forecast = ReturnType<typeof runwayForecast>;
 
-export function RunwayChart({ balances, months, comparison }: Props) {
-  const [ink, violet] = useCSSVariable([
+export function RunwayChart({
+  horizon,
+  capital,
+  baseline,
+  preview,
+}: {
+  horizon: number;
+  capital: number;
+  baseline: Forecast;
+  preview?: Forecast;
+}) {
+  const [ink, violet, red] = useCSSVariable([
     "--color-text",
     "--color-tab-active",
-  ]).map(String);
-  const { usdRate } = useCurrency();
-  const capital = balances.at(-1);
-  if (capital === undefined) return null;
-
-  const historyMonths = (balances.length - 1) / 30;
-  const finiteMonths = [months, comparison ?? 0].filter(Number.isFinite);
-  const horizon = Math.max(
-    1,
-    Math.ceil(Math.max(...finiteMonths, months === Infinity ? 6 : 0)),
-  );
-  const x = (month: number) =>
-    5 + ((historyMonths + month) / (historyMonths + horizon)) * 390;
-  const low = Math.min(0, ...balances);
-  const high = Math.max(0, ...balances);
-  const y = (cents: number) => 120 - (108 * (cents - low)) / (high - low || 1);
-  const points = balances.map((value, i) => ({
-    x: x((i + 1 - balances.length) / 30),
-    y: y(value),
-  }));
-  const history = historyPath(points);
-  const today = x(0);
-  const start = y(capital);
-  const end = (duration: number) => ({
-    x: x(Math.min(duration, horizon)),
-    y: y(duration === Infinity ? capital : 0),
-  });
-  const baseline = end(months);
-  const preview = comparison === undefined ? undefined : end(comparison);
-  const forecast = capital > 0 ? ` L ${baseline.x} ${baseline.y}` : "";
+    "--color-outflow",
+  ]);
+  const left = 4,
+    right = 396,
+    top = 12,
+    floor = 112;
+  const startY = capital > 0 ? top : floor;
+  function endpoint({ daysCovered }: Forecast) {
+    const fractionSpent =
+      daysCovered > 0 ? Math.min(1, horizon / daysCovered) : 1;
+    const x = left + (right - left) * Math.min(1, daysCovered / horizon);
+    return { x, y: startY + (floor - startY) * fractionSpent };
+  }
+  const current = endpoint(baseline);
+  const active = preview ? endpoint(preview) : current;
+  const days = (preview ?? baseline).daysCovered;
+  const short = days < horizon;
+  const path = (end: typeof current) =>
+    `M ${left} ${startY} L ${end.x} ${end.y}`;
   return (
     <View
       accessible
       accessibilityRole="image"
-      accessibilityLabel={`Capital history to today, ${formatPrice(capital, usdRate)}. Projection over ${horizon} months at current monthly burn.`}
+      accessibilityLabel={
+        short
+          ? `Cash runs out around day ${Math.round(days)} of ${horizon}.`
+          : `Cash covers the full ${horizon} days.`
+      }
     >
       <Svg
-        height={146}
-        width="100%"
         viewBox="0 0 400 138"
+        height={142}
+        width="100%"
         preserveAspectRatio="none"
         aria-hidden
       >
-        <Defs>
-          <LinearGradient id="runwayFill" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={ink} stopOpacity={0.18} />
-            <Stop offset="1" stopColor={ink} stopOpacity={0} />
-          </LinearGradient>
-        </Defs>
-        <Path
-          d={`${history}${forecast} V 132 H ${points[0].x} Z`}
-          fill="url(#runwayFill)"
-        />
-        <Path
-          d={`M ${today} ${start} V 132`}
-          stroke={ink}
-          strokeOpacity={0.2}
-          strokeDasharray="2 4"
-        />
-        <Path d={history} stroke={ink} strokeWidth={2.4} fill="none" />
-        {capital > 0 && (
+        {short && (
           <>
-            <Path
-              d={`M ${today} ${start}${forecast}`}
-              stroke={ink}
-              strokeWidth={2}
-              strokeDasharray="5 5"
-              fill="none"
-            />
-            <Circle cx={baseline.x} cy={baseline.y} r={3} fill={ink} />
-            {preview && (
-              <>
+            <Defs>
+              <Pattern
+                id="uncoveredDays"
+                width={8}
+                height={8}
+                patternUnits="userSpaceOnUse"
+              >
                 <Path
-                  d={`M ${today} ${start} L ${preview.x} ${preview.y}`}
-                  stroke={violet}
-                  strokeWidth={2.5}
-                  fill="none"
+                  d="M-2 2 L2 -2 M0 8 L8 0 M6 10 L10 6"
+                  stroke={red?.toString()}
+                  opacity={0.35}
                 />
-                <Circle cx={preview.x} cy={preview.y} r={3} fill={violet} />
-              </>
-            )}
+              </Pattern>
+            </Defs>
+            <Rect
+              x={active.x}
+              y={top}
+              width={right - active.x}
+              height={floor - top}
+              fill="url(#uncoveredDays)"
+            />
           </>
         )}
-        <Circle cx={today} cy={start} r={4} fill={ink} />
+        <Path
+          d={`M ${left} ${floor} H ${right}`}
+          stroke={ink?.toString()}
+          opacity={0.15}
+        />
+        <Path
+          d={path(current)}
+          stroke={ink?.toString()}
+          opacity={preview ? 0.55 : 1}
+          strokeWidth={2.5}
+          strokeDasharray={preview ? "5 4" : undefined}
+          fill="none"
+        />
+        {preview && (
+          <Path
+            d={path(active)}
+            stroke={violet?.toString()}
+            strokeWidth={3}
+            fill="none"
+          />
+        )}
+        <Circle
+          cx={active.x}
+          cy={active.y}
+          r={3.5}
+          fill={(short ? red : preview ? violet : ink)?.toString()}
+        />
+        {short && (
+          <SvgText
+            x={active.x > 345 ? active.x - 5 : active.x + 5}
+            y={131}
+            textAnchor={active.x > 345 ? "end" : "start"}
+            fontSize={12}
+            fill={red?.toString()}
+          >
+            Day {Math.round(days)}
+          </SvgText>
+        )}
       </Svg>
-      <View aria-hidden className="flex-row justify-between px-page">
-        <View style={{ marginLeft: `${Math.max(0, today / 4 - 5)}%` }}>
-          <Typography variant="caption">Today</Typography>
-        </View>
-        <Typography variant="caption">
-          +{horizon} {horizon === 1 ? "month" : "months"}
-        </Typography>
+      <View aria-hidden className="flex-row justify-between">
+        <Typography variant="caption">Today</Typography>
+        <Typography variant="caption">Day {horizon}</Typography>
       </View>
     </View>
   );
