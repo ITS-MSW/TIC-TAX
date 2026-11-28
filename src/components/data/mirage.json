@@ -77,14 +77,14 @@
     {
       "id": "p7",
       "name": "OpenBot",
-      "icon": "Bot",
+      "icon": "OpenBot",
       "amountCents": null,
       "isInflow": false
     },
     {
       "id": "p8",
       "name": "GrokBot",
-      "icon": "Bot",
+      "icon": "GrokBot",
       "amountCents": null,
       "isInflow": false
     },
