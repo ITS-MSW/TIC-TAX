@@ -21,10 +21,15 @@ import { SubscriptionForm } from "./SubscriptionForm";
 
 export default function RunwayScreen() {
   const { data, scenario } = useCapital();
-  const [sheet, setSheet] = useState<"add" | Subscription | null>(null);
+  const [sheet, setSheet] = useState<"add" | Subscription>("add");
+  const [visible, setVisible] = useState(false);
   const ink = useCSSVariable("--color-text");
   const editable = canEditCapital(scenario);
-  const close = () => setSheet(null);
+  const close = () => setVisible(false);
+  function openSheet(content: "add" | Subscription) {
+    setSheet(content);
+    setVisible(true);
+  }
   const removing = typeof sheet === "object" ? sheet : null;
 
   return (
@@ -64,7 +69,7 @@ export default function RunwayScreen() {
                   icon={PlusIcon}
                   accessibilityLabel="Add subscription"
                   disabled={!editable}
-                  onPress={() => setSheet("add")}
+                  onPress={() => openSheet("add")}
                 />
               </View>
             </>
@@ -74,7 +79,7 @@ export default function RunwayScreen() {
               <Pressable
                 accessible={false}
                 disabled={!editable}
-                onLongPress={() => setSheet(item)}
+                onLongPress={() => openSheet(item)}
                 className="flex-1 flex-row items-center gap-gap"
               >
                 <TransactionIcon name={item.name} />
@@ -89,7 +94,7 @@ export default function RunwayScreen() {
                 icon={TrashIcon}
                 accessibilityLabel={`Remove ${item.name}`}
                 disabled={!editable}
-                onPress={() => setSheet(item)}
+                onPress={() => openSheet(item)}
               />
             </View>
           )}
@@ -104,7 +109,7 @@ export default function RunwayScreen() {
         />
       )}
       <Sheet
-        visible={sheet !== null}
+        visible={visible}
         title={removing ? "Remove subscription?" : "Add subscription"}
         onClose={close}
       >
