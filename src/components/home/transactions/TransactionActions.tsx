@@ -4,7 +4,6 @@ import { ArrowDownLeftIcon } from "phosphor-react-native/src/icons/ArrowDownLeft
 import { ArrowUpRightIcon } from "phosphor-react-native/src/icons/ArrowUpRight";
 import { SlidersHorizontalIcon } from "phosphor-react-native/src/icons/SlidersHorizontal";
 import { DotsThreeIcon } from "phosphor-react-native/src/icons/DotsThree";
-import { PencilSimpleIcon } from "phosphor-react-native/src/icons/PencilSimple";
 import {
   recordTransaction,
   removePreset,
@@ -16,7 +15,7 @@ import { Icon } from "../../ui/Icon";
 import { Sheet } from "../../ui/Sheet";
 import { Typography } from "../../ui/Typography";
 import { TransactionForm } from "./TransactionForm";
-import { TransactionIcon } from "./TransactionIcon";
+import { PresetCarousel } from "./PresetCarousel";
 
 const actions = {
   Inflow: ArrowDownLeftIcon,
@@ -79,21 +78,7 @@ export function TransactionActions({
       <Sheet title={title} visible={open} onClose={close}>
         {action === "Config" && !edit ? (
           <>
-            {presets.map((preset) => (
-              <Pressable
-                key={preset.id}
-                accessibilityRole="button"
-                accessibilityLabel={`Edit ${preset.name}`}
-                onPress={() => setEdit(preset)}
-                className="flex-row items-center gap-gap rounded-inner py-1 active:opacity-75"
-              >
-                <TransactionIcon name={preset.icon} />
-                <View className="flex-1">
-                  <Typography>{preset.name}</Typography>
-                </View>
-                <Icon glyph={PencilSimpleIcon} size={16} />
-              </Pressable>
-            ))}
+            <PresetCarousel presets={presets} action="Edit" onPick={setEdit} />
             <Button
               fullWidth
               label="Add preset"

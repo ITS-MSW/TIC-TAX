@@ -5,6 +5,8 @@ import { capitalInputValue, parseCapital } from "@/src/lib/money";
 import { Button } from "../../ui/Button";
 import { Input } from "../../ui/Input";
 import { Typography } from "../../ui/Typography";
+import { Carousel } from "../../ui/Carousel";
+import { PresetCarousel } from "./PresetCarousel";
 import { TransactionIcon, transactionIcons } from "./TransactionIcon";
 
 type Draft = Omit<TransactionPreset, "id">;
@@ -29,25 +31,16 @@ export function TransactionForm({ initial, presets, onSave, onRemove }: Props) {
       {!!presets?.length && (
         <View className="gap-gap">
           <Typography variant="label">Use a preset</Typography>
-          <View className="flex-row flex-wrap gap-gap">
-            {presets.map((preset) => (
-              <Pressable
-                key={preset.id}
-                accessibilityRole="button"
-                accessibilityLabel={`Use ${preset.name}`}
-                className="flex-row items-center gap-gap rounded-inner bg-text/10 pr-3 active:opacity-75"
-                onPress={() => {
-                  setName(preset.name);
-                  setIcon(preset.icon);
-                  setAmount(capitalInputValue(preset.amountCents));
-                  setError(false);
-                }}
-              >
-                <TransactionIcon name={preset.icon} />
-                <Typography variant="label">{preset.name}</Typography>
-              </Pressable>
-            ))}
-          </View>
+          <PresetCarousel
+            presets={presets}
+            action="Use"
+            onPick={(preset) => {
+              setName(preset.name);
+              setIcon(preset.icon);
+              setAmount(capitalInputValue(preset.amountCents));
+              setError(false);
+            }}
+          />
         </View>
       )}
       <Input
@@ -65,14 +58,14 @@ export function TransactionForm({ initial, presets, onSave, onRemove }: Props) {
       />
       <View className="gap-gap">
         <Typography variant="label">Icon</Typography>
-        <View
+        <Carousel
           accessibilityRole="radiogroup"
           accessibilityLabel="Transaction icon"
-          className="flex-row flex-wrap gap-gap"
-        >
-          {transactionIcons.map((key) => (
+          data={transactionIcons}
+          keyExtractor={(key) => key}
+          extraData={icon}
+          renderItem={({ item: key }) => (
             <Pressable
-              key={key}
               accessibilityRole="radio"
               accessibilityLabel={key}
               aria-checked={key === icon}
@@ -81,8 +74,8 @@ export function TransactionForm({ initial, presets, onSave, onRemove }: Props) {
             >
               <TransactionIcon name={key} />
             </Pressable>
-          ))}
-        </View>
+          )}
+        />
       </View>
       {error && (
         <Typography accessibilityRole="alert">
