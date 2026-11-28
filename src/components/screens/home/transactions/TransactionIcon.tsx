@@ -14,7 +14,6 @@ const marks: Record<string, { image: ImageSourcePropType } | { glyph: Glyph }> =
     General: { glyph: ReceiptIcon },
     OpenAI: { image: require("@/src/assets/brands/openai.png") },
     Claude: { image: require("@/src/assets/brands/claude.png") },
-    Figma: { image: require("@/src/assets/brands/figma.png") },
     Taxi: { glyph: TaxiIcon },
     Coffee: { glyph: CoffeeIcon },
     Google: { image: require("@/src/assets/brands/google.png") },
