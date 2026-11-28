@@ -1,0 +1,39 @@
+import { Image, View, type ImageSourcePropType } from "react-native";
+import type { Icon as Glyph } from "phosphor-react-native";
+import { ReceiptIcon } from "phosphor-react-native/src/icons/Receipt";
+import { TaxiIcon } from "phosphor-react-native/src/icons/Taxi";
+import { CoffeeIcon } from "phosphor-react-native/src/icons/Coffee";
+import { BriefcaseIcon } from "phosphor-react-native/src/icons/Briefcase";
+import { Icon } from "../../ui/Icon";
+
+const marks: Record<string, { image: ImageSourcePropType } | { glyph: Glyph }> =
+  {
+    General: { glyph: ReceiptIcon },
+    OpenAI: { image: require("@/src/assets/brands/openai.png") },
+    Claude: { image: require("@/src/assets/brands/claude.png") },
+    Figma: { image: require("@/src/assets/brands/figma.png") },
+    Taxi: { glyph: TaxiIcon },
+    Coffee: { glyph: CoffeeIcon },
+    Work: { glyph: BriefcaseIcon },
+  };
+export const transactionIcons = Object.keys(marks);
+
+export function TransactionIcon({ name }: { name: string }) {
+  const mark = marks[name] ?? marks.General;
+  return (
+    <View
+      aria-hidden
+      className="size-control items-center justify-center rounded-inner bg-text/10"
+    >
+      {"image" in mark ? (
+        <Image
+          source={mark.image}
+          resizeMode="contain"
+          className="size-6 rounded-inner"
+        />
+      ) : (
+        <Icon glyph={mark.glyph} size={21} />
+      )}
+    </View>
+  );
+}

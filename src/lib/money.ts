@@ -15,3 +15,7 @@ export function parseCapital(input: string) {
   const cents = Number(sign + whole + fraction.padEnd(2, "0"));
   return Number.isSafeInteger(cents) ? cents : null;
 }
+
+export function capitalInputValue(cents?: number | null) {
+  return cents == null ? "" : (cents / 100).toFixed(2);
+}

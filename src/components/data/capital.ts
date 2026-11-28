@@ -6,7 +6,11 @@ export const mirageEnabled =
 export const scenarios = ["Populated", "Empty", "Loading", "Error"] as const;
 export type Scenario = (typeof scenarios)[number];
 
-const empty: HomeData = { dailyCapitalCents: [], transactions: [], presets: [] };
+const empty: HomeData = {
+  dailyCapitalCents: [],
+  transactions: [],
+  presets: [],
+};
 const seed: HomeData = mirageEnabled
   ? (require("./mirage.json") as typeof import("./mirage.json"))
   : empty;
@@ -53,31 +57,63 @@ function commit(data: HomeData) {
 }
 
 function withBalance(cents: number): HomeData {
-  return { ...current.data, dailyCapitalCents: [...current.data.dailyCapitalCents.slice(0, -1), cents] };
+  return {
+    ...current.data,
+    dailyCapitalCents: [...current.data.dailyCapitalCents.slice(0, -1), cents],
+  };
 }
 
 export function setCapital(cents: number) {
-  if (canEditCapital(current.scenario) && Number.isSafeInteger(cents)) commit(withBalance(cents));
+  if (canEditCapital(current.scenario) && Number.isSafeInteger(cents))
+    commit(withBalance(cents));
 }
 
 let nextId = 1;
 export function recordTransaction(entry: Omit<Transaction, "id">) {
-  const balance = (current.data.dailyCapitalCents.at(-1) ?? 0) + entry.amountCents;
-  if (!canEditCapital(current.scenario) || !entry.name.trim() || !entry.amountCents ||
-      !Number.isSafeInteger(entry.amountCents) || !Number.isSafeInteger(balance)) return false;
-  commit({ ...withBalance(balance), transactions: [{ ...entry, name: entry.name.trim(), id: `entry-${nextId++}` }, ...current.data.transactions] });
+  const balance =
+    (current.data.dailyCapitalCents.at(-1) ?? 0) + entry.amountCents;
+  if (
+    !canEditCapital(current.scenario) ||
+    !entry.name.trim() ||
+    !entry.amountCents ||
+    !Number.isSafeInteger(entry.amountCents) ||
+    !Number.isSafeInteger(balance)
+  )
+    return false;
+  commit({
+    ...withBalance(balance),
+    transactions: [
+      { ...entry, name: entry.name.trim(), id: `entry-${nextId++}` },
+      ...current.data.transactions,
+    ],
+  });
   return true;
 }
 
 export function savePreset(preset: Omit<TransactionPreset, "id">, id?: string) {
-  if (!canEditCapital(current.scenario) || !preset.name.trim() ||
-     (preset.amountCents !== null && (!Number.isSafeInteger(preset.amountCents) || preset.amountCents <= 0))) return false;
-  const saved = { ...preset, name: preset.name.trim(), id: id ?? `preset-${nextId++}` };
-  const presets = id ? current.data.presets.map(item => item.id === id ? saved : item) : [...current.data.presets, saved];
+  if (
+    !canEditCapital(current.scenario) ||
+    !preset.name.trim() ||
+    (preset.amountCents !== null &&
+      (!Number.isSafeInteger(preset.amountCents) || preset.amountCents <= 0))
+  )
+    return false;
+  const saved = {
+    ...preset,
+    name: preset.name.trim(),
+    id: id ?? `preset-${nextId++}`,
+  };
+  const presets = id
+    ? current.data.presets.map((item) => (item.id === id ? saved : item))
+    : [...current.data.presets, saved];
   commit({ ...current.data, presets });
   return true;
 }
 
 export function removePreset(id: string) {
-  if (canEditCapital(current.scenario)) commit({ ...current.data, presets: current.data.presets.filter(item => item.id !== id) });
+  if (canEditCapital(current.scenario))
+    commit({
+      ...current.data,
+      presets: current.data.presets.filter((item) => item.id !== id),
+    });
 }

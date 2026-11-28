@@ -4,7 +4,7 @@ import { setCapital } from "../data/capital";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { Sheet } from "../ui/Sheet";
-import { parseCapital } from "@/src/lib/money";
+import { capitalInputValue, parseCapital } from "@/src/lib/money";
 
 export function CapitalSettings({
   visible,
@@ -18,8 +18,7 @@ export function CapitalSettings({
   onClose: () => void;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
-  const value =
-    draft ?? (balance === undefined ? "" : (balance / 100).toFixed(2));
+  const value = draft ?? capitalInputValue(balance);
   const cents = parseCapital(value);
   function close() {
     Keyboard.dismiss();
