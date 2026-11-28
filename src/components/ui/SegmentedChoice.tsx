@@ -2,13 +2,14 @@ import { Pressable, View } from "react-native";
 import { Typography } from "./Typography";
 
 type Props = {
+  compact?: boolean;
   label: string;
   options: readonly string[];
   value: string;
   onChange: (option: string) => void;
 };
 
-export function SegmentedChoice({ label, options, value, onChange }: Props) {
+export function SegmentedChoice({ label, options, value, onChange, compact }: Props) {
   return (
     <View
       accessibilityRole="radiogroup"
@@ -23,7 +24,7 @@ export function SegmentedChoice({ label, options, value, onChange }: Props) {
           aria-checked={option === value}
           hitSlop={4}
           onPress={() => onChange(option)}
-          className={`min-h-control flex-1 items-center justify-center rounded-inner px-2 py-1 active:opacity-75 ${option === value ? "bg-selection" : "bg-text/10"}`}
+          className={`${compact ? "py-1" : "min-h-control flex-1 py-1"} items-center justify-center rounded-inner px-2 active:opacity-75 ${option === value ? "bg-selection" : "bg-text/10"}`}
         >
           <Typography variant="label">{option}</Typography>
         </Pressable>

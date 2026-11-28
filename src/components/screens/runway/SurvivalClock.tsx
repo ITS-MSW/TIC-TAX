@@ -8,7 +8,7 @@ import { SegmentedChoice } from "@/src/components/ui/SegmentedChoice";
 import { Typography } from "@/src/components/ui/Typography";
 import { daysPerMonth, runwayForecast } from "@/src/lib/runway";
 
-const horizons = ["7 days", "14 days", "30 days"] as const;
+const horizons = ["7d", "14d", "30d"] as const;
 
 export function SurvivalClock({
   capital,
@@ -78,9 +78,10 @@ export function SurvivalClock({
           <Typography variant="caption">Add a balance on Home</Typography>
         ) : (
           <>
-            <View className="gap-gap pt-3">
+            <View className="flex-row flex-wrap items-center justify-between gap-gap pt-3">
               <Typography variant="label">Can I cover</Typography>
               <SegmentedChoice
+                compact
                 label="Planning horizon"
                 options={horizons}
                 value={choice}
