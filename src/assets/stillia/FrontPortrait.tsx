@@ -5,7 +5,11 @@ import Svg, {
   Defs,
   Ellipse,
   G,
+  LinearGradient,
+  Mask,
   Path,
+  Rect,
+  Stop,
 } from "react-native-svg";
 import type { RunwayMood } from "@/src/lib/runway";
 import { Paint, ink, sclera, eyelidCrease } from "./portrait";
@@ -118,16 +122,17 @@ function Hair() {
   );
 }
 
-export function FrontPortrait({ mood }: { mood: RunwayMood }) {
-  return (
-    <Svg
-      width="100%"
-      height="100%"
-      viewBox="0 0 1122 1402"
-      accessibilityRole="image"
-      accessibilityLabel={`Stillia · ${mood}`}
-    >
-      <Paint />
+export function FrontPortrait({
+  mood,
+  fadeBottom = false,
+}: {
+  mood: RunwayMood;
+  fadeBottom?: boolean;
+}) {
+  const fadeId = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const fadeGradientId = `${fadeId}gradient`;
+  const artwork = (
+    <G mask={fadeBottom ? `url(#${fadeId})` : undefined}>
       <Path
         fill="url(#hair)"
         d="M0 1335C40 1274 59 1229 41 1155C40 1103 67 1001 112 917C137 855 150 790 140 715C128 634 172 473 250 352C326 232 457 182 586 185C800 156 954 348 984 531C1003 655 976 732 978 825C990 897 1062 954 1090 1041C1111 1099 1086 1155 1085 1158C1111 1203 1143 1245 1144 1283L1135 1412H-6Z"
@@ -190,9 +195,55 @@ export function FrontPortrait({ mood }: { mood: RunwayMood }) {
         fill="url(#ribbon)"
         d="M385 894C416 996 428 1072 366 1139C319 1171 271 1163 230 1185C270 1149 330 1114 358 1064Q394 998 385 894Z M780 901C754 983 771 1069 824 1168C780 1156 735 1136 719 1101C740 1051 756 954 780 901Z"
       />
-
       <FrontEye mood={mood} />
       <FrontEye mood={mood} right />
+    </G>
+  );
+  return (
+    <Svg
+      width="100%"
+      height="100%"
+      viewBox="0 0 1122 1402"
+      accessibilityRole="image"
+      accessibilityLabel={`Stillia · ${mood}`}
+    >
+      <Paint />
+      {fadeBottom && (
+        <Defs>
+          <LinearGradient
+            id={fadeGradientId}
+            gradientUnits="userSpaceOnUse"
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="1402"
+          >
+            <Stop offset="0" stopColor="white" stopOpacity="1" />
+            <Stop offset="0.72" stopColor="white" stopOpacity="1" />
+            <Stop offset="1" stopColor="white" stopOpacity="0" />
+          </LinearGradient>
+        </Defs>
+      )}
+      {fadeBottom && (
+        <Mask
+          id={fadeId}
+          x="0"
+          y="0"
+          width="1122"
+          height="1402"
+          maskUnits="userSpaceOnUse"
+          maskContentUnits="userSpaceOnUse"
+        >
+          <Rect
+            x="0"
+            y="0"
+            width="1122"
+            height="1402"
+            fill={`url(#${fadeGradientId})`}
+          />
+        </Mask>
+      )}
+      {artwork}
     </Svg>
   );
 }

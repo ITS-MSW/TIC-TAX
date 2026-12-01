@@ -1,13 +1,5 @@
 import { View } from "react-native";
-import Svg, {
-  Circle,
-  Defs,
-  G,
-  Line,
-  LinearGradient,
-  Path,
-  Stop,
-} from "react-native-svg";
+import Svg, { Circle, G, Line, Path } from "react-native-svg";
 import { useCSSVariable } from "uniwind";
 import { FrontPortrait } from "@/src/assets/stillia/FrontPortrait";
 import { Typography } from "@/src/components/ui/Typography";
@@ -31,11 +23,10 @@ const ticks = Array.from({ length: 31 }, (_, i) => {
 });
 
 export function RunwayDial({ days }: { days: number }) {
-  const [outflow, violet, accent, inflow, ink, canvas] = useCSSVariable([
+  const [outflow, inflow, primary, ink, canvas] = useCSSVariable([
     "--color-outflow",
-    "--color-primary",
-    "--color-tab-active",
     "--color-inflow",
+    "--color-primary",
     "--color-text",
     "--color-canvas",
   ]).map((color) => color?.toString());
@@ -46,6 +37,8 @@ export function RunwayDial({ days }: { days: number }) {
       : `${count} ${count === 1 ? "day" : "days"}`;
   const mood = runwayMood(count);
   const marker = point(Math.min(count / happyRunwayDays, 1), 124);
+  const moodColor =
+    mood === "Happy" ? primary : mood === "Indifferent" ? inflow : outflow;
   return (
     <View
       className="w-full items-center"
@@ -55,27 +48,13 @@ export function RunwayDial({ days }: { days: number }) {
     >
       <View
         aria-hidden
-        style={{ width: 282, maxWidth: "100%", aspectRatio: 320 / 236 }}
+        style={{ width: 348, maxWidth: "100%", aspectRatio: 320 / 236 }}
       >
         <Svg width="100%" height="100%" viewBox="0 0 320 236">
-          <Defs>
-            <LinearGradient
-              id="runway-spectrum"
-              x1="0%"
-              y1="0%"
-              x2="100%"
-              y2="0%"
-            >
-              <Stop offset="0" stopColor={outflow} />
-              <Stop offset=".40" stopColor={violet} />
-              <Stop offset=".68" stopColor={accent} />
-              <Stop offset="1" stopColor={inflow} />
-            </LinearGradient>
-          </Defs>
           <Path
             d={arc}
-            stroke="url(#runway-spectrum)"
-            strokeWidth={10}
+            stroke={moodColor}
+            strokeWidth={12}
             strokeLinecap="round"
             fill="none"
           />
@@ -91,21 +70,21 @@ export function RunwayDial({ days }: { days: number }) {
             cx={marker.x}
             cy={marker.y}
             r={8}
-            fill={ink}
+            fill={moodColor}
             stroke={canvas}
-            strokeWidth={3}
+            strokeWidth={4}
           />
         </Svg>
         <View
           style={{
             position: "absolute",
-            width: "46%",
-            height: "65%",
-            left: "27%",
-            top: "17%",
+            width: "58%",
+            height: "80%",
+            left: "21%",
+            top: "12%",
           }}
         >
-          <FrontPortrait mood={mood} />
+          <FrontPortrait mood={mood} fadeBottom />
         </View>
       </View>
       <View className="items-center" style={{ marginTop: -33 }}>
