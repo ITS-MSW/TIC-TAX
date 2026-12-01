@@ -121,11 +121,6 @@ export const expressions = {
   Neutral: { mouth: neutralMouth, brow: 0, gazeX: 0, gazeY: 0 },
   Welcome: { mouth: smile, brow: -5, gazeX: -23, gazeY: 0 },
   Loading: { mouth: neutralMouth, brow: 3, gazeX: -6, gazeY: 17 },
-  Covered: { mouth: smile, brow: -2, gazeX: 0, gazeY: 3 },
-  Shortfall: {
-    mouth: "M781 771C798 752 819 745 836 751C843 754 842 759 835 759C818 757 800 765 785 775C781 777 779 775 781 771Z",
-    brow: -15, gazeX: -23, gazeY: 14,
-  },
 } as const;
 
 export type StilliaPose = keyof typeof expressions;

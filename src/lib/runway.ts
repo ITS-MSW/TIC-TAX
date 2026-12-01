@@ -33,3 +33,14 @@ export function runwayForecast(
   );
   return { daysCovered, remainingCents };
 }
+
+export const runwayMoods = ["Crying", "Mad", "Indifferent", "Happy"] as const;
+export type RunwayMood = (typeof runwayMoods)[number];
+export const happyRunwayDays = 91;
+
+export function runwayMood(wholeDays: number): RunwayMood {
+  if (wholeDays < 10) return "Crying";
+  if (wholeDays <= 30) return "Mad";
+  if (wholeDays < happyRunwayDays) return "Indifferent";
+  return "Happy";
+}

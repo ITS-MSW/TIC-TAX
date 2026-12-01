@@ -4,4 +4,4 @@ Stillia is TIC-TAX’s brand mascot. The supplied *Stillia’s Violet Gaze* port
 
 The user approved the neutral portrait in the development catalog. Its eyes can blink once on request and stay open with reduced motion. Use grouped SVG artwork so the face, eyes, hair and costume can be revised separately. Use this portrait as the master for every pose.
 
-Welcome raises an open hand for a brief wave. Loading looks down and blinks slowly. On Runway, a covered horizon gets a relaxed smile and a projected shortfall gets a concerned glance toward the figures. Use the displayed forecast for that horizon. Keep the mascot out of hidden balances and comparison figures. All poses remain readable with reduced motion.
+Welcome raises an open hand for a brief wave. Loading looks down and blinks slowly. The Runway dial uses a separate, front-facing portrait with a direct gaze. Change her eyelids, brows and mouth for each mood, with visible tears when crying. Keep every expression static and recognizable at dial size.

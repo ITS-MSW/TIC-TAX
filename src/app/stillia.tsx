@@ -22,10 +22,17 @@ import { LedgerPage } from "@/src/components/layout/LedgerPage";
 import { Button } from "@/src/components/ui/Button";
 import { Typography } from "@/src/components/ui/Typography";
 
-const poses = Object.keys(expressions);
+import { FrontPortrait } from "@/src/assets/stillia/FrontPortrait";
+import { runwayMoods, type RunwayMood } from "@/src/lib/runway";
+
+type Pose = StilliaPose | RunwayMood;
+const poses = [...Object.keys(expressions), ...runwayMoods];
+function isRunwayPose(pose: Pose): pose is RunwayMood {
+  return runwayMoods.some((mood) => mood === pose);
+}
 
 export default function StilliaPage() {
-  const [pose, setPose] = useState<StilliaPose>("Neutral");
+  const [pose, setPose] = useState<Pose>("Neutral");
   const [width, setWidth] = useState(0);
   const blink = useSharedValue(0);
   const reduced = useReducedMotion();
@@ -82,7 +89,7 @@ export default function StilliaPage() {
           label="Pose"
           options={poses}
           value={pose}
-          onChange={(value) => setPose(value as StilliaPose)}
+          onChange={(value) => setPose(value as Pose)}
         />
       </View>
       <View
@@ -93,10 +100,14 @@ export default function StilliaPage() {
       >
         {width > 0 && (
           <View style={{ width, aspectRatio: portraitRatio }}>
-            <Stillia
-              pose={pose}
-              blink={pose === "Neutral" ? blink : undefined}
-            />
+            {isRunwayPose(pose) ? (
+              <FrontPortrait mood={pose} />
+            ) : (
+              <Stillia
+                pose={pose}
+                blink={pose === "Neutral" ? blink : undefined}
+              />
+            )}
           </View>
         )}
       </View>
