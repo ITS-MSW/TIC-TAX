@@ -95,7 +95,8 @@ function FittedPrice({
   variant,
   tone,
   animated = false,
-}: TextStyle & { text: string; animated?: boolean }) {
+  centered = animated,
+}: TextStyle & { text: string; animated?: boolean; centered?: boolean }) {
   const reduced = useReducedMotion();
   const [availableWidth, setAvailableWidth] = useState(0);
   const [textWidth, setTextWidth] = useState(0);
@@ -107,7 +108,7 @@ function FittedPrice({
       accessible
       accessibilityLabel={text}
       accessibilityRole={variant === "amount" ? "header" : "text"}
-      className={`w-full flex-row overflow-hidden ${animated ? "justify-center" : ""}`}
+      className={`w-full flex-row overflow-hidden ${centered ? "justify-center" : ""}`}
       onLayout={(event) => setAvailableWidth(event.nativeEvent.layout.width)}
     >
       <View
@@ -119,7 +120,7 @@ function FittedPrice({
         <View
           className="flex-row items-center"
           style={{
-            transformOrigin: animated ? "center" : "left center",
+            transformOrigin: centered ? "center" : "left center",
             transform: [{ scale }],
           }}
         >
@@ -157,6 +158,7 @@ export function PriceTag({
   cents,
   signed,
   animated,
+  centered,
   variant,
   tone,
   whole,
@@ -165,6 +167,7 @@ export function PriceTag({
   cents: number;
   signed?: boolean;
   animated?: boolean;
+  centered?: boolean;
   suffix?: string;
   whole?: boolean;
 }) {
@@ -176,9 +179,14 @@ export function PriceTag({
       variant={variant}
       tone={tone}
       animated={animated}
+      centered={centered}
     />
   ) : (
-    <Typography variant={variant} tone={tone}>
+    <Typography
+      variant={variant}
+      tone={tone}
+      style={centered ? { textAlign: "center" } : undefined}
+    >
       {text}
     </Typography>
   );

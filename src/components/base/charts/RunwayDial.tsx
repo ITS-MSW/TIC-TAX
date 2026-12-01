@@ -48,9 +48,9 @@ export function RunwayDial({ days }: { days: number }) {
     >
       <View
         aria-hidden
-        style={{ width: 348, maxWidth: "100%", aspectRatio: 320 / 236 }}
+        style={{ width: 348, maxWidth: "100%", aspectRatio: 300 / 236 }}
       >
-        <Svg width="100%" height="100%" viewBox="0 0 320 236">
+        <Svg width="100%" height="100%" viewBox="10 0 300 236">
           <Path
             d={arc}
             stroke={moodColor}

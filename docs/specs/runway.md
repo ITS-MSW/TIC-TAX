@@ -10,7 +10,7 @@ Add tax to the monthly base price. Offer 1%, 5%, 10% and 20%, with 20% selected 
 
 Keep the full-width Add subscription button and list subscriptions oldest first, breaking timestamp ties by ID. Add a trimmed service name and positive monthly MAD amount in a sheet. Long-press or use the remove control and confirm before removal. Use the shared Mirage scenarios, fixture, schema and reset. Loading and error states must not display a forecast.
 
-Place a compact 15d, 30d, 60d, 90d pill picker on the same row as “Can I cover”. Default to 30 days. Use full rounding on Runway action buttons, selectors and fields.
+Center the compact 15d, 30d, 60d and 90d tabs across the top edge of the forecast card. Center the large whole-currency amount inside the card with a short balance or shortfall label below it. Default to 30 days. Use full rounding on Runway action buttons, selectors and fields.
 
 A subscription may have a monthly billing day from 1 to 31. Set it when adding a service or via the calendar on an existing service. Leaving it blank disables automatic entries. Scheduling starts today or on the next occurrence. Short months use their last calendar day. Post one outflow per service per billing month, with the service name, amount, icon and actual due date. The transaction and capital deduction take effect together. Editing a schedule never charges an already posted month twice. Removing a service or clearing its day stops future entries and preserves recorded payments.
 
