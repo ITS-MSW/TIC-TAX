@@ -22,9 +22,11 @@ const rateOptions = subscriptionTaxRates.map((rate) => rate + "%");
 export function SubscriptionForm({
   subscription,
   onSaved,
+  onRemove,
 }: {
   subscription?: Subscription;
   onSaved: () => void;
+  onRemove?: () => void;
 }) {
   const [taxRate, setRate] = useState(
     subscription?.taxRate ?? defaultSubscriptionTaxRate,
@@ -108,6 +110,15 @@ export function SubscriptionForm({
           else setError(true);
         }}
       />
+      {subscription && onRemove && (
+        <Button
+          pill
+          fullWidth
+          secondary
+          label="Remove subscription"
+          onPress={onRemove}
+        />
+      )}
     </>
   );
 }

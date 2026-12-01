@@ -1,6 +1,7 @@
 import { RunwayDial } from "@/src/components/base/charts/RunwayDial";
 import { useState } from "react";
 import { View } from "react-native";
+import { XIcon } from "phosphor-react-native/src/icons/X";
 import type { Subscription } from "@/src/components/data/schema";
 import { useBalanceVisibility } from "@/src/components/data/currency";
 import { Card } from "@/src/components/ui/Card";
@@ -16,12 +17,6 @@ import {
 
 const horizons = ["15d", "30d", "60d", "90d"];
 
-function coverage(days: number) {
-  if (days === Infinity) return "Unlimited";
-  const count = Math.round(days);
-  return `${count} ${count === 1 ? "day" : "days"}`;
-}
-
 function Outcome({
   label,
   forecast,
@@ -31,8 +26,10 @@ function Outcome({
 }) {
   const gap = forecast.remainingCents < 0;
   return (
-    <View className="flex-1 gap-gap">
-      <Typography variant="label">{label}</Typography>
+    <View className="flex-row items-center justify-between gap-gap">
+      <View className="flex-1">
+        <Typography variant="caption">{label}</Typography>
+      </View>
       <PriceTag
         whole
         cents={Math.abs(forecast.remainingCents)}
@@ -40,11 +37,6 @@ function Outcome({
         tone={gap ? "outflow" : "inflow"}
         suffix={gap ? " short" : " left"}
       />
-      <Typography variant="caption">
-        {forecast.daysCovered === Infinity
-          ? "Unlimited runway"
-          : coverage(forecast.daysCovered) + " covered"}
-      </Typography>
     </View>
   );
 }
@@ -112,33 +104,29 @@ export function SurvivalClock({
             <Card>
               <View accessibilityLiveRegion="polite" className="gap-gap pt-gap">
                 {preview && excluding ? (
-                  <>
-                    <View className="flex-row items-center justify-between gap-gap">
-                      <View className="flex-1">
-                        <Typography variant="label">
-                          Preview · Day {horizon}
-                        </Typography>
-                      </View>
-                      <Button
-                        pill
-                        secondary
-                        label="End preview"
-                        onPress={onClear}
-                      />
-                    </View>
-                    <View className="flex-row gap-gap">
+                  <View className="flex-row items-center gap-gap">
+                    <View className="flex-1 gap-gap">
                       <Outcome label="Current plan" forecast={current} />
                       <Outcome
                         label={`Without ${excluding.name}`}
                         forecast={preview}
                       />
                     </View>
-                  </>
+                    <Button
+                      pill
+                      isIconOnly
+                      secondary
+                      icon={XIcon}
+                      accessibilityLabel="End preview"
+                      onPress={onClear}
+                    />
+                  </View>
                 ) : (
                   <View className="items-center">
                     <PriceTag
                       whole
                       centered
+                      animated
                       cents={Math.abs(current.remainingCents)}
                       variant="amount"
                       tone={shortfall ? "outflow" : "inflow"}

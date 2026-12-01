@@ -2,7 +2,7 @@ import { portraitRatio } from "@/src/assets/stillia/portrait";
 import { useRef, useState } from "react";
 import { FlatList, Pressable, View } from "react-native";
 import { CalendarDotsIcon } from "phosphor-react-native/src/icons/CalendarDots";
-import { TrashIcon } from "phosphor-react-native/src/icons/Trash";
+import { useCSSVariable } from "uniwind";
 import { Stillia } from "@/src/components/base/mascot/Stillia";
 import { TransactionIcon } from "@/src/components/base/transactions/TransactionIcon";
 import {
@@ -25,6 +25,10 @@ type SheetContent =
 
 export default function RunwayScreen() {
   const { data, scenario } = useCapital();
+  const pageInset =
+    parseFloat(String(useCSSVariable("--spacing-page"))) || 0;
+  const siblingGap =
+    parseFloat(String(useCSSVariable("--spacing-gap"))) || 0;
   const list = useRef<FlatList<Subscription>>(null);
   const [previewId, setPreviewId] = useState<string | null>(null);
   const excluding = data.subscriptions.find((item) => item.id === previewId);
@@ -92,7 +96,10 @@ export default function RunwayScreen() {
                 burn={burn}
                 onClear={() => setPreviewId(null)}
               />
-              <View className="px-page py-3">
+              <View
+                className="px-page"
+                style={{ paddingBottom: siblingGap }}
+              >
                 <Button
                   pill
                   fullWidth
@@ -101,20 +108,21 @@ export default function RunwayScreen() {
                   onPress={() => openSheet("add")}
                 />
               </View>
-              <View className="mx-2 flex-row items-center justify-between gap-gap rounded-t-outer bg-surface px-3 py-gap">
+              <View
+                className="flex-row items-center rounded-t-outer bg-surface px-3 py-gap"
+                style={{ marginHorizontal: pageInset }}
+              >
                 <Typography variant="caption" accessibilityRole="header">
                   Subscriptions · {data.subscriptions.length}
                 </Typography>
-                {!!data.subscriptions.length && (
-                  <Typography variant="caption">
-                    Tap a service to compare
-                  </Typography>
-                )}
               </View>
             </>
           }
           renderItem={({ item }) => (
-            <View className="mx-2 flex-row items-center gap-gap bg-surface px-3 py-1">
+            <View
+              className="flex-row items-center gap-gap bg-surface px-3 py-1"
+              style={{ marginHorizontal: pageInset }}
+            >
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`${excluding?.id === item.id ? "End preview for" : "Preview without"} ${item.name}`}
@@ -168,26 +176,21 @@ export default function RunwayScreen() {
                   openSheet({ action: "schedule", subscription: item })
                 }
               />
-              <Button
-                pill
-                isIconOnly
-                secondary
-                icon={TrashIcon}
-                accessibilityLabel={`Remove ${item.name}`}
-                disabled={!editable}
-                onPress={() =>
-                  openSheet({ action: "remove", subscription: item })
-                }
-              />
             </View>
           )}
           ListEmptyComponent={
-            <View className="mx-2 bg-surface px-3 py-gap">
+            <View
+              className="bg-surface px-3 py-gap"
+              style={{ marginHorizontal: pageInset }}
+            >
               <Typography variant="caption">No subscriptions yet</Typography>
             </View>
           }
           ListFooterComponent={
-            <View className="mx-2 h-gap rounded-b-outer bg-surface" />
+            <View
+              className="h-gap rounded-b-outer bg-surface"
+              style={{ marginHorizontal: pageInset }}
+            />
           }
         />
       )}
@@ -207,6 +210,11 @@ export default function RunwayScreen() {
             key={scheduling?.id ?? "add"}
             subscription={scheduling}
             onSaved={close}
+            onRemove={
+              scheduling
+                ? () => openSheet({ action: "remove", subscription: scheduling })
+                : undefined
+            }
           />
         )}
         {removing && (
