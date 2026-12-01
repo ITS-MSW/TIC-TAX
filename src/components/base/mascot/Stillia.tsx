@@ -13,7 +13,6 @@ import Animated, {
 import { useId } from "react";
 import {
   BackHair,
-  Choker,
   Face,
   FrontHair,
   eyelidCrease,
@@ -99,7 +98,6 @@ export function Stillia({ blink }: { blink: SharedValue<number> }) {
       <Paint />
       <BackHair />
       <Shoulders />
-      <Choker />
       <Face />
       <G id="brows" fill={ink}>
         <Path d="M513 513C535 490 588 463 630 470C643 472 659 479 656 484C652 487 641 486 628 487C581 488 540 501 513 513Z" />

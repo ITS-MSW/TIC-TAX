@@ -73,10 +73,7 @@ export default function StilliaPage() {
         }
       >
         {width > 0 && (
-          <View
-            className="overflow-hidden rounded-outer bg-primary"
-            style={{ width, aspectRatio: 1122 / 1402 }}
-          >
+          <View style={{ width, aspectRatio: 1122 / 1402 }}>
             <Stillia blink={blink} />
           </View>
         )}
