@@ -1,9 +1,8 @@
-import { portraitRatio } from "@/src/assets/stillia/portrait";
+import { RunwayDial } from "@/src/components/base/charts/RunwayDial";
 import { useState } from "react";
 import { View } from "react-native";
 import type { Subscription } from "@/src/components/data/schema";
 import { useBalanceVisibility } from "@/src/components/data/currency";
-import { Stillia } from "@/src/components/base/mascot/Stillia";
 import { Button } from "@/src/components/ui/Button";
 import { PriceTag } from "@/src/components/ui/PriceTag";
 import { SegmentedChoice } from "@/src/components/ui/SegmentedChoice";
@@ -79,13 +78,17 @@ export function SurvivalClock({
     <View className="gap-gap p-page">
       <View className="items-center gap-gap">
         <Typography variant="caption">Current runway</Typography>
-        <Typography
-          variant="amount"
-          accessibilityRole="header"
-          accessibilityLabel={hidden ? "Runway hidden" : undefined}
-        >
-          {hidden ? "••••" : current ? coverage(current.daysCovered) : "—"}
-        </Typography>
+        {!hidden && current ? (
+          <RunwayDial days={current.daysCovered} />
+        ) : (
+          <Typography
+            variant="amount"
+            accessibilityRole="header"
+            accessibilityLabel={hidden ? "Runway hidden" : "Runway unavailable"}
+          >
+            {hidden ? "••••" : "—"}
+          </Typography>
+        )}
         <PriceTag
           whole
           cents={burn / daysPerMonth}
@@ -134,26 +137,18 @@ export function SurvivalClock({
                   </View>
                 </>
               ) : (
-                <View className="flex-row items-end gap-gap">
-                  <View className="flex-1 gap-gap">
-                    <Typography variant="caption">
-                      {shortfall ? "Gap to cover" : "Projected balance on"} day{" "}
-                      {horizon}
-                    </Typography>
-                    <PriceTag
-                      whole
-                      cents={Math.abs(current.remainingCents)}
-                      variant="heading"
-                      tone={shortfall ? "outflow" : "inflow"}
-                    />
-                  </View>
-                  <View
-                    aria-hidden
-                    style={{ width: 72, aspectRatio: portraitRatio }}
-                  >
-                    <Stillia pose={shortfall ? "Shortfall" : "Covered"} />
-                  </View>
-                </View>
+                <>
+                  <Typography variant="caption">
+                    {shortfall ? "Gap to cover" : "Projected balance on"} day{" "}
+                    {horizon}
+                  </Typography>
+                  <PriceTag
+                    whole
+                    cents={Math.abs(current.remainingCents)}
+                    variant="heading"
+                    tone={shortfall ? "outflow" : "inflow"}
+                  />
+                </>
               )}
             </View>
           </>
