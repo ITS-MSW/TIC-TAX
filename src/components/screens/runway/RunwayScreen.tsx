@@ -1,8 +1,9 @@
+import { portraitRatio } from "@/src/assets/stillia/portrait";
 import { useRef, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, View } from "react-native";
+import { FlatList, Pressable, View } from "react-native";
 import { CalendarDotsIcon } from "phosphor-react-native/src/icons/CalendarDots";
 import { TrashIcon } from "phosphor-react-native/src/icons/Trash";
-import { useCSSVariable } from "uniwind";
+import { Stillia } from "@/src/components/base/mascot/Stillia";
 import { TransactionIcon } from "@/src/components/base/transactions/TransactionIcon";
 import {
   canEditCapital,
@@ -44,7 +45,6 @@ export default function RunwayScreen() {
   }
   const [sheet, setSheet] = useState<SheetContent>("add");
   const [visible, setVisible] = useState(false);
-  const ink = useCSSVariable("--color-text");
   const editable = canEditCapital(scenario);
   const close = () => setVisible(false);
   function openSheet(content: SheetContent) {
@@ -63,10 +63,14 @@ export default function RunwayScreen() {
       {scenario === "Loading" || scenario === "Error" ? (
         <View className="flex-1 items-center justify-center px-page">
           {scenario === "Loading" ? (
-            <ActivityIndicator
+            <View
+              accessible
               accessibilityLabel="Loading runway"
-              color={ink?.toString()}
-            />
+              accessibilityRole="progressbar"
+              style={{ width: 140, aspectRatio: portraitRatio }}
+            >
+              <Stillia pose="Loading" />
+            </View>
           ) : (
             <Typography accessibilityRole="alert">
               Couldn’t load your runway.

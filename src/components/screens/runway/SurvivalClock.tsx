@@ -1,7 +1,9 @@
+import { portraitRatio } from "@/src/assets/stillia/portrait";
 import { useState } from "react";
 import { View } from "react-native";
 import type { Subscription } from "@/src/components/data/schema";
 import { useBalanceVisibility } from "@/src/components/data/currency";
+import { Stillia } from "@/src/components/base/mascot/Stillia";
 import { Button } from "@/src/components/ui/Button";
 import { PriceTag } from "@/src/components/ui/PriceTag";
 import { SegmentedChoice } from "@/src/components/ui/SegmentedChoice";
@@ -64,6 +66,7 @@ export function SurvivalClock({
   const horizon = parseInt(choice, 10);
   const current =
     capital === undefined ? undefined : runwayForecast(capital, burn, horizon);
+  const shortfall = current !== undefined && current.remainingCents < 0;
   const preview =
     excluding && capital !== undefined
       ? runwayForecast(
@@ -131,20 +134,26 @@ export function SurvivalClock({
                   </View>
                 </>
               ) : (
-                <>
-                  <Typography variant="caption">
-                    {current.remainingCents < 0
-                      ? "Gap to cover"
-                      : "Projected balance on"}{" "}
-                    day {horizon}
-                  </Typography>
-                  <PriceTag
-                    whole
-                    cents={Math.abs(current.remainingCents)}
-                    variant="heading"
-                    tone={current.remainingCents < 0 ? "outflow" : "inflow"}
-                  />
-                </>
+                <View className="flex-row items-end gap-gap">
+                  <View className="flex-1 gap-gap">
+                    <Typography variant="caption">
+                      {shortfall ? "Gap to cover" : "Projected balance on"} day{" "}
+                      {horizon}
+                    </Typography>
+                    <PriceTag
+                      whole
+                      cents={Math.abs(current.remainingCents)}
+                      variant="heading"
+                      tone={shortfall ? "outflow" : "inflow"}
+                    />
+                  </View>
+                  <View
+                    aria-hidden
+                    style={{ width: 72, aspectRatio: portraitRatio }}
+                  >
+                    <Stillia pose={shortfall ? "Shortfall" : "Covered"} />
+                  </View>
+                </View>
               )}
             </View>
           </>
