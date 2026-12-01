@@ -7,6 +7,9 @@ import { ArrowDownLeftIcon } from "phosphor-react-native/src/icons/ArrowDownLeft
 import { RobotIcon } from "phosphor-react-native/src/icons/Robot";
 import { TShirtIcon } from "phosphor-react-native/src/icons/TShirt";
 import { ForkKnifeIcon } from "phosphor-react-native/src/icons/ForkKnife";
+import { XLogoIcon } from "phosphor-react-native/src/icons/XLogo";
+import { PhoneIcon } from "phosphor-react-native/src/icons/Phone";
+import { GraduationCapIcon } from "phosphor-react-native/src/icons/GraduationCap";
 import { Icon } from "@/src/components/ui/Icon";
 
 const marks: Record<string, { image: ImageSourcePropType } | { glyph: Glyph }> =
@@ -18,7 +21,9 @@ const marks: Record<string, { image: ImageSourcePropType } | { glyph: Glyph }> =
     Coffee: { glyph: CoffeeIcon },
     Google: { image: require("@/src/assets/brands/google.png") },
     OpenBot: { image: require("@/src/assets/brands/openbot.png") },
-    GrokBot: { image: require("@/src/assets/brands/grokbot.png") },
+    GrokBot: { glyph: XLogoIcon },
+    "Phone bill": { glyph: PhoneIcon },
+    "School fee": { glyph: GraduationCapIcon },
     Bot: { glyph: RobotIcon },
     Shirt: { glyph: TShirtIcon },
     Food: { glyph: ForkKnifeIcon },
