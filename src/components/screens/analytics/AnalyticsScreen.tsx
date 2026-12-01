@@ -36,7 +36,7 @@ export default function AnalyticsScreen() {
           onPress={() => router.dismissTo("/")}
         />
         <View className="flex-1">
-          <Typography variant="heading">Analytics</Typography>
+          <Typography variant="pageHeading">Analytics</Typography>
         </View>
         <Button
           pill

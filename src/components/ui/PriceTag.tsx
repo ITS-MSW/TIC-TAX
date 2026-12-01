@@ -90,75 +90,65 @@ const Digit = memo(function Digit({
   );
 });
 
-function RollingPrice({ text, variant, tone }: TextStyle & { text: string }) {
+function FittedPrice({
+  text,
+  variant,
+  tone,
+  animated = false,
+}: TextStyle & { text: string; animated?: boolean }) {
   const reduced = useReducedMotion();
   const [availableWidth, setAvailableWidth] = useState(0);
   const [textWidth, setTextWidth] = useState(0);
-  const tooWide = availableWidth > 0 && textWidth > availableWidth;
-  const role = variant === "amount" ? "header" : "text";
-  if (reduced) {
-    return (
-      <Typography
-        accessibilityRole={role}
-        variant={variant}
-        tone={tone}
-        numberOfLines={1}
-        adjustsFontSizeToFit
-      >
-        {text}
-      </Typography>
-    );
-  }
+  const scale =
+    availableWidth && textWidth ? Math.min(1, availableWidth / textWidth) : 1;
   let place = (text.match(/\d/g) ?? []).length;
   return (
     <View
       accessible
       accessibilityLabel={text}
-      accessibilityRole={role}
-      className="w-full flex-row justify-center overflow-hidden"
+      accessibilityRole={variant === "amount" ? "header" : "text"}
+      className={`w-full flex-row overflow-hidden ${animated ? "justify-center" : ""}`}
       onLayout={(event) => setAvailableWidth(event.nativeEvent.layout.width)}
     >
       <View
         aria-hidden
         importantForAccessibility="no-hide-descendants"
-        className="shrink-0 flex-row items-center"
-        style={{ opacity: tooWide ? 0 : 1 }}
+        className="shrink-0"
         onLayout={(event) => setTextWidth(event.nativeEvent.layout.width)}
       >
-        {Array.from(text).map((char, i) =>
-          /\d/.test(char) ? (
-            <Digit
-              key={`digit-${--place}`}
-              digit={char}
-              variant={variant}
-              tone={tone}
-            />
-          ) : (
-            <Typography
-              key={`mark-${place}-${i}`}
-              variant={variant}
-              tone={tone}
-            >
-              {char}
-            </Typography>
-          ),
-        )}
-      </View>
-      {tooWide && (
         <View
-          aria-hidden
-          className="absolute inset-0 items-center justify-center"
+          className="flex-row items-center"
+          style={{
+            transformOrigin: animated ? "center" : "left center",
+            transform: [{ scale }],
+          }}
         >
-          <Typography
-            variant={variant}
-            tone={tone}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-          >
-            {text}
-          </Typography>
+          {animated && !reduced ? (
+            Array.from(text).map((char, i) =>
+              /\d/.test(char) ? (
+                <Digit
+                  key={`digit-${--place}`}
+                  digit={char}
+                  variant={variant}
+                  tone={tone}
+                />
+              ) : (
+                <Typography
+                  key={`mark-${place}-${i}`}
+                  variant={variant}
+                  tone={tone}
+                >
+                  {char}
+                </Typography>
+              ),
+            )
+          ) : (
+            <Typography variant={variant} tone={tone}>
+              {text}
+            </Typography>
+          )}
         </View>
-      )}
+      </View>
     </View>
   );
 }
@@ -180,8 +170,13 @@ export function PriceTag({
 }) {
   const { usdRate } = useCurrency();
   const text = formatPrice(cents, usdRate, signed, whole) + suffix;
-  return animated ? (
-    <RollingPrice text={text} variant={variant} tone={tone} />
+  return animated || variant === "amount" ? (
+    <FittedPrice
+      text={text}
+      variant={variant}
+      tone={tone}
+      animated={animated}
+    />
   ) : (
     <Typography variant={variant} tone={tone}>
       {text}

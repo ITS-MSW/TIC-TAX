@@ -4,6 +4,7 @@ import { startSubscriptionClock } from "@/src/components/data/capital";
 import { Stack } from "expo-router";
 import { useCSSVariable } from "uniwind";
 import { SheetBlurTarget } from "@/src/components/ui/Frost";
+import { TypographyProvider } from "@/src/components/ui/Typography";
 import { CurrencyProvider } from "@/src/components/data/currency";
 import { StatusBar } from "expo-status-bar";
 
@@ -13,21 +14,23 @@ export default function RootLayout() {
   useEffect(startSubscriptionClock, []);
   const canvas = useCSSVariable("--color-canvas");
   return (
-    <CurrencyProvider>
-      <SheetBlurTarget>
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: canvas?.toString() },
-          }}
-        >
-          <Stack.Screen name="(tabs)" />
-          <Stack.Protected guard={__DEV__}>
-            <Stack.Screen name="dev" />
-          </Stack.Protected>
-        </Stack>
-        <StatusBar style="auto" />
-      </SheetBlurTarget>
-    </CurrencyProvider>
+    <TypographyProvider>
+      <CurrencyProvider>
+        <SheetBlurTarget>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: canvas?.toString() },
+            }}
+          >
+            <Stack.Screen name="(tabs)" />
+            <Stack.Protected guard={__DEV__}>
+              <Stack.Screen name="dev" />
+            </Stack.Protected>
+          </Stack>
+          <StatusBar style="auto" />
+        </SheetBlurTarget>
+      </CurrencyProvider>
+    </TypographyProvider>
   );
 }

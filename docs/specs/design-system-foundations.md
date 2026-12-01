@@ -42,7 +42,7 @@ Consume the existing tokens. Editing `src/global.css` requires the user’s expl
 
 All app UI colors must resolve to `src/global.css`. This includes fills, text, borders, overlays, focus and selection treatments, icons, spinners and navigation tints. A literal color in a component or a built-in palette utility such as `bg-black/60` breaks the rule. Define the backdrop treatment once in the stylesheet.
 
-Keep both appearance mappings for the existing `--color-canvas` token in `src/global.css`. Screens use `bg-canvas` in both modes. Use `text-text` for default copy and `text-foreground` when the surface needs the opposite color. The shared `Typography` component owns text sizes and title styles.
+Keep both appearance mappings for the existing `--color-canvas` token in `src/global.css`. Screens use `bg-canvas` in both modes. Use `text-text` for default copy and `text-foreground` when the surface needs the opposite color. The shared `Typography` component owns text sizes and title styles. Use bundled Space Mono Regular for prominent balances, the Runway day count and page titles. Preserve the existing type sizes. Dates, transaction rows, chart labels, sheet headings and controls use the system sans.
 
 Tailwind utilities consume the tokens in JSX. Native APIs that need a resolved color use Uniwind’s existing `useCSSVariable` pattern. The shared Phosphor icon supports exactly two weights. Duotone is the default and fill marks the active tab.
 
