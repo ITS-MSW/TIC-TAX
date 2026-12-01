@@ -4,7 +4,7 @@ Runway answers whether Home’s current capital will cover a chosen horizon. Use
 
 Keep the forecast compact. Show the balance or gap at the chosen horizon and a single comparable result when previewing a service. Label both scenarios, identify the excluded subscription and provide an explicit exit. Selecting a preview never changes the ledger. Hide both outcomes when Home’s balance is masked.
 
-Add tax to the monthly base price. Offer 1%, 5%, 10% and 20%, with 20% selected for new subscriptions. Use the total including tax for burn, preview and scheduled payments. Record the rate and tax amount at posting so future reporting can use the amounts actually paid even after a rate edit. Existing ledger transactions are historical. Leave the tax summary for a later page.
+Add tax to the monthly base price. Offer 1%, 5%, 10% and 20%, with 20% selected for new subscriptions. In billing, show the rate picker and monthly total. Omit explanatory subtitles under the tax and billing-day controls. Use the total including tax for burn, preview and scheduled payments. Record the rate and tax amount at posting so future reporting can use the amounts actually paid even after a rate edit. Existing ledger transactions are historical. Leave the tax summary for a later page.
 
 Keep the full-width Add subscription button and list subscriptions oldest first, breaking timestamp ties by ID. Add a trimmed service name and positive monthly MAD amount in a sheet. Long-press or use the remove control and confirm before removal. Use the shared Mirage scenarios, fixture, schema and reset. Loading and error states must not display a forecast.
 

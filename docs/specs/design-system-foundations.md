@@ -22,6 +22,10 @@ Give every design token one owner in `src/global.css`. Organize shared component
 
 When consumers repeat a UI pattern, extend its existing owner or extract a shared component in the folder that owns its purpose. Basic controls such as sheets belong in `src/components/ui/`. Charts belong in `src/components/base/charts/`. Add folders as components are introduced. Apply the same single-owner rule to duplicated non-UI logic in its owning module. Screens own their content, state and composition. Keep Home and its screen-specific components in `src/components/screens/home/`; its Expo Router entry re-exports the screen. Use the existing `@/` alias for cross-folder imports. For example, the catalog can make a card navigable while sharing the surface and shape with `Card`. Both consumers should pick up the next card restyle from one edit.
 
+### Interface copy
+
+Keep visible copy to the minimum needed to identify a value, make a choice or recover from an error. Omit explanatory subtitles for familiar controls. Give icon-only controls accessible names.
+
 ### Stylesheet ownership
 
 Consume the existing tokens. Editing `src/global.css` requires the user’s explicit request or approval for that specific change. This includes temporary edits during verification.

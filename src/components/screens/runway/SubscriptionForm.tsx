@@ -77,20 +77,7 @@ export function SubscriptionForm({
         }
       />
       {charge && (
-        <>
-          <PriceTag
-            whole
-            cents={charge.taxCents}
-            variant="caption"
-            suffix=" tax"
-          />
-          <PriceTag
-            whole
-            cents={charge.totalCents}
-            variant="label"
-            suffix=" / month including tax"
-          />
-        </>
+        <PriceTag whole cents={charge.totalCents} variant="label" suffix=" / month" />
       )}
       <Input
         pill
@@ -100,9 +87,6 @@ export function SubscriptionForm({
         onChangeText={setDay}
         keyboardType="number-pad"
       />
-      <Typography variant="caption">
-        Records an outflow on this day each month. Leave blank to turn it off.
-      </Typography>
       {error && (
         <Typography accessibilityRole="alert">
           Couldn’t save this subscription. Check the details and try again.
