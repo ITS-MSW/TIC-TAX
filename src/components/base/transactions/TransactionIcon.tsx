@@ -1,5 +1,6 @@
 import { Image, View, type ImageSourcePropType } from "react-native";
 import type { Icon as Glyph } from "phosphor-react-native";
+import { OpenAiLogoIcon } from "phosphor-react-native/src/icons/OpenAiLogo";
 import { ReceiptIcon } from "phosphor-react-native/src/icons/Receipt";
 import { TaxiIcon } from "phosphor-react-native/src/icons/Taxi";
 import { CoffeeIcon } from "phosphor-react-native/src/icons/Coffee";
@@ -15,7 +16,7 @@ import { Icon } from "@/src/components/ui/Icon";
 const marks: Record<string, { image: ImageSourcePropType } | { glyph: Glyph }> =
   {
     General: { glyph: ReceiptIcon },
-    OpenAI: { image: require("@/src/assets/brands/openai.png") },
+    OpenAI: { glyph: OpenAiLogoIcon },
     Claude: { image: require("@/src/assets/brands/claude.png") },
     Taxi: { glyph: TaxiIcon },
     Coffee: { glyph: CoffeeIcon },
@@ -41,15 +42,12 @@ export function TransactionIcon({
     ? { glyph: ArrowDownLeftIcon }
     : (Object.hasOwn(marks, name) ? marks[name] : marks.General);
   return (
-    <View
-      aria-hidden
-      className="size-control items-center justify-center rounded-inner bg-text/10"
-    >
+    <View aria-hidden className="size-control items-center justify-center">
       {"image" in mark ? (
         <Image
           source={mark.image}
           resizeMode="contain"
-          className="size-6 rounded-inner"
+          className="size-6"
         />
       ) : (
         <Icon
