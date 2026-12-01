@@ -26,8 +26,8 @@ function Outcome({
 }) {
   const gap = forecast.remainingCents < 0;
   return (
-    <View className="flex-row items-center justify-between gap-gap">
-      <View className="flex-1">
+    <View className="flex-row flex-wrap items-center justify-between gap-x-gap">
+      <View style={{ flexGrow: 1, flexBasis: 96 }}>
         <Typography variant="caption">{label}</Typography>
       </View>
       <PriceTag
