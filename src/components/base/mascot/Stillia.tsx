@@ -7,12 +7,25 @@ import Svg, {
   type PathProps,
 } from "react-native-svg";
 import Animated, {
+  cancelAnimation,
   useAnimatedProps,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withTiming,
   type SharedValue,
 } from "react-native-reanimated";
-import { useId } from "react";
+import { useCallback, useId } from "react";
+import { View } from "react-native";
+import { useFocusEffect } from "expo-router";
 import {
   BackHair,
+  expressions,
+  type StilliaPose,
+  WavingHand,
   Face,
   FrontHair,
   eyelidCrease,
@@ -29,10 +42,14 @@ const opening =
 
 function Eye({
   blink,
+  gazeX,
+  gazeY,
   far = false,
 }: {
   blink: SharedValue<number>;
   far?: boolean;
+  gazeX: number;
+  gazeY: number;
 }) {
   const clip = useId().replace(/[^a-zA-Z0-9]/g, "");
   // The lid crosses a fixed iris. Squashing the eye would also flatten the iris.
@@ -61,8 +78,8 @@ function Eye({
       <Path fill={sclera} d={opening} />
       <G clipPath={`url(#${clip})`}>
         <Circle
-          cx={far ? 78 : 137}
-          cy={-24}
+          cx={far ? 78 - gazeX : 137 + gazeX}
+          cy={-24 + gazeY}
           r={far ? 60 : 54}
           fill="url(#iris)"
         />
@@ -86,26 +103,118 @@ function Eye({
   );
 }
 
-export function Stillia({ blink }: { blink: SharedValue<number> }) {
+function Wave() {
+  const angle = useSharedValue(0);
+  const reduced = useReducedMotion();
+  useFocusEffect(
+    useCallback(() => {
+      if (reduced) return;
+      angle.set(
+        withSequence(
+          withTiming(-8, { duration: 200 }),
+          withRepeat(withTiming(6, { duration: 260 }), 3, true),
+          withTiming(0, { duration: 200 }),
+        ),
+      );
+      return () => {
+        cancelAnimation(angle);
+        angle.set(0);
+      };
+    }, [angle, reduced]),
+  );
+  const style = useAnimatedStyle(() => ({
+    transform: [{ rotate: angle.value + "deg" }],
+  }));
   return (
-    <Svg
-      viewBox="0 0 1122 1402"
-      width="100%"
-      height="100%"
-      accessibilityLabel="Stillia, looking to the right"
-      accessibilityRole="image"
+    <Animated.View
+      pointerEvents="none"
+      aria-hidden
+      style={[
+        {
+          position: "absolute",
+          left: "7%",
+          bottom: 0,
+          width: "22%",
+          height: "40%",
+          transformOrigin: "50% 100%",
+        },
+        style,
+      ]}
     >
-      <Paint />
-      <BackHair />
-      <Shoulders />
-      <Face />
-      <G id="brows" fill={ink}>
-        <Path d="M513 513C535 490 588 463 630 470C643 472 659 479 656 484C652 487 641 486 628 487C581 488 540 501 513 513Z" />
-        <Path d="M785 454C794 437 821 424 846 425C859 425 869 427 871 434C872 439 863 441 855 441C829 443 809 452 791 460C785 463 781 461 785 454Z" />
-      </G>
-      <FrontHair />
-      <Eye blink={blink} />
-      <Eye blink={blink} far />
-    </Svg>
+      <Svg
+        width="100%"
+        height="100%"
+        viewBox="0 0 220 500"
+        preserveAspectRatio="none"
+      >
+        <WavingHand />
+      </Svg>
+    </Animated.View>
+  );
+}
+
+export function Stillia({
+  pose = "Neutral",
+  blink: manualBlink,
+}: {
+  pose?: StilliaPose;
+  blink?: SharedValue<number>;
+}) {
+  const idleBlink = useSharedValue(0);
+  const blink = manualBlink ?? idleBlink;
+  const reduced = useReducedMotion();
+  useFocusEffect(
+    useCallback(() => {
+      if (pose !== "Loading" || reduced) return;
+      blink.set(
+        withRepeat(
+          withSequence(
+            withDelay(1950, withTiming(1, { duration: 140 })),
+            withTiming(0, { duration: 240 }),
+          ),
+          -1,
+          false,
+        ),
+      );
+      return () => {
+        cancelAnimation(blink);
+        blink.set(0);
+      };
+    }, [blink, pose, reduced]),
+  );
+  const { mouth, brow, gazeX, gazeY } = expressions[pose];
+  return (
+    <View style={{ flex: 1, overflow: "hidden" }}>
+      <Svg
+        viewBox="0 0 1122 1402"
+        width="100%"
+        height="100%"
+        accessibilityLabel={
+          pose === "Neutral"
+            ? "Stillia, looking to the right"
+            : `Stillia · ${pose}`
+        }
+        accessibilityRole="image"
+      >
+        <Paint />
+        <BackHair />
+        <Shoulders />
+        <Face mouth={mouth} />
+        <G id="brows" fill={ink}>
+          <Path
+            transform={`rotate(${brow} 578 486)`}
+            d="M513 513C535 490 588 463 630 470C643 472 659 479 656 484C652 487 641 486 628 487C581 488 540 501 513 513Z"
+          />
+          <Path
+            transform={`rotate(${-brow} 825 441)`}
+            d="M785 454C794 437 821 424 846 425C859 425 869 427 871 434C872 439 863 441 855 441C829 443 809 452 791 460C785 463 781 461 785 454Z"
+          />
+        </G>
+        <FrontHair />
+        <Eye blink={blink} gazeX={gazeX} gazeY={gazeY} />
+        <Eye blink={blink} gazeX={gazeX} gazeY={gazeY} far />
+      </Svg>
+      {pose === "Welcome" && <Wave />}
+    </View>
   );
 }

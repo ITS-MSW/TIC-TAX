@@ -9,6 +9,7 @@ import {
 } from "react-native-svg";
 
 // Illustration coordinates match the supplied 1122 × 1402 portrait.
+export const portraitRatio = 1122 / 1402;
 export const ink = "#251b2e";
 export const skin = "#fbd9d4";
 export const sclera = "#fff0e8";
@@ -113,7 +114,23 @@ export function Shoulders() {
   );
 }
 
-export function Face() {
+const neutralMouth = "M789 771C800 762 822 751 834 753C841 753 842 759 836 762C821 766 800 774 789 774Z";
+const smile = "M775 764C792 769 822 764 843 744C841 757 823 776 802 778C791 779 781 774 775 764Z";
+
+export const expressions = {
+  Neutral: { mouth: neutralMouth, brow: 0, gazeX: 0, gazeY: 0 },
+  Welcome: { mouth: smile, brow: -5, gazeX: -23, gazeY: 0 },
+  Loading: { mouth: neutralMouth, brow: 3, gazeX: -6, gazeY: 17 },
+  Covered: { mouth: smile, brow: -2, gazeX: 0, gazeY: 3 },
+  Shortfall: {
+    mouth: "M781 771C798 752 819 745 836 751C843 754 842 759 835 759C818 757 800 765 785 775C781 777 779 775 781 771Z",
+    brow: -15, gazeX: -23, gazeY: 14,
+  },
+} as const;
+
+export type StilliaPose = keyof typeof expressions;
+
+export function Face({ mouth }: { mouth: string }) {
   return (
     <G id="face">
       <Path
@@ -128,7 +145,7 @@ export function Face() {
       />
       <Path
         fill="#cb7d94"
-        d="M789 771C800 762 822 751 834 753C841 753 842 759 836 762C821 766 800 774 789 774Z"
+        d={mouth}
       />
       <G id="ear">
         <Path
@@ -191,6 +208,18 @@ export function FrontHair() {
         fill="url(#ribbon)"
         d="M791 923C777 1041 797 1153 860 1222C796 1191 749 1155 721 1110C684 1048 746 991 791 923Z"
       />
+    </G>
+  );
+}
+
+
+// Palm facing the viewer, with the forearm continuing into the portrait crop.
+export function WavingHand() {
+  return (
+    <G>
+      <Path fill={skin} d="M58 508C75 406 95 314 88 264C85 245 67 229 52 206L15 145C7 130 15 119 28 130L69 178L34 87C27 69 40 62 49 76L95 157L69 51C65 34 80 29 87 47L120 148L109 44C107 28 122 25 126 43L150 169Q159 185 170 180C177 170 183 152 187 139C192 121 208 123 205 141C199 181 201 214 184 245C172 267 167 280 166 306L178 508Z"/>
+      <Path fill={eyelidCrease} opacity={0.22} d="M97 195C115 178 137 176 152 183C132 182 113 191 101 202ZM162 191C147 208 148 230 150 242C140 224 142 203 162 191Z"/>
+      <Path fill={ink} d="M69 407Q115 432 173 410L184 510H50Z"/>
     </G>
   );
 }

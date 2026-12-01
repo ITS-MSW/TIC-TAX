@@ -11,12 +11,21 @@ import {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
+import {
+  expressions,
+  portraitRatio,
+  type StilliaPose,
+} from "@/src/assets/stillia/portrait";
+import { Select } from "@/src/components/ui/Select";
 import { Stillia } from "@/src/components/base/mascot/Stillia";
 import { LedgerPage } from "@/src/components/layout/LedgerPage";
 import { Button } from "@/src/components/ui/Button";
 import { Typography } from "@/src/components/ui/Typography";
 
+const poses = Object.keys(expressions);
+
 export default function StilliaPage() {
+  const [pose, setPose] = useState<StilliaPose>("Neutral");
   const [width, setWidth] = useState(0);
   const blink = useSharedValue(0);
   const reduced = useReducedMotion();
@@ -43,38 +52,51 @@ export default function StilliaPage() {
         <View className="flex-1">
           <Typography variant="pageHeading">Stillia</Typography>
         </View>
-        <Button
-          pill
-          secondary
-          isIconOnly
-          icon={EyeIcon}
-          accessibilityLabel="Blink"
-          disabled={reduced}
-          onPress={() => {
-            blink.set(
-              withSequence(
-                withTiming(1, {
-                  duration: 100,
-                  easing: Easing.in(Easing.quad),
-                }),
-                withTiming(0, {
-                  duration: 180,
-                  easing: Easing.out(Easing.quad),
-                }),
-              ),
-            );
-          }}
+        {pose === "Neutral" && (
+          <Button
+            pill
+            secondary
+            isIconOnly
+            icon={EyeIcon}
+            accessibilityLabel="Blink"
+            disabled={reduced}
+            onPress={() => {
+              blink.set(
+                withSequence(
+                  withTiming(1, {
+                    duration: 100,
+                    easing: Easing.in(Easing.quad),
+                  }),
+                  withTiming(0, {
+                    duration: 180,
+                    easing: Easing.out(Easing.quad),
+                  }),
+                ),
+              );
+            }}
+          />
+        )}
+      </View>
+      <View className="px-page">
+        <Select
+          label="Pose"
+          options={poses}
+          value={pose}
+          onChange={(value) => setPose(value as StilliaPose)}
         />
       </View>
       <View
         className="flex-1 items-center justify-center mx-page my-gap"
         onLayout={({ nativeEvent: { layout } }) =>
-          setWidth(Math.min(layout.width, (layout.height * 1122) / 1402, 520))
+          setWidth(Math.min(layout.width, layout.height * portraitRatio, 520))
         }
       >
         {width > 0 && (
-          <View style={{ width, aspectRatio: 1122 / 1402 }}>
-            <Stillia blink={blink} />
+          <View style={{ width, aspectRatio: portraitRatio }}>
+            <Stillia
+              pose={pose}
+              blink={pose === "Neutral" ? blink : undefined}
+            />
           </View>
         )}
       </View>
