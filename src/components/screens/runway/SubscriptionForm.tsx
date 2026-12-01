@@ -29,10 +29,10 @@ export function SubscriptionForm({
   onRemove?: () => void;
 }) {
   const [taxRate, setRate] = useState(
-    subscription?.taxRate ?? defaultSubscriptionTaxRate,
+    subscription ? subscription.taxRate : defaultSubscriptionTaxRate,
   );
   const [name, setName] = useState("");
-  const [amount, setAmount] = useState("");
+  const [amount, setAmount] = useState<string>();
   const [billingDay, setDay] = useState(
     subscription?.schedule?.day.toString() ?? "",
   );
@@ -40,9 +40,13 @@ export function SubscriptionForm({
   const validDay =
     day === undefined || (/^\d{1,2}$/.test(billingDay) && validBillingDay(day));
   const [error, setError] = useState(false);
-  const cents =
-    subscription?.monthlyCents ??
-    (/^\d+$/.test(amount.trim()) ? parseCapital(amount) : null);
+  const initialAmount = subscription
+    ? String(Math.round(subscription.monthlyCents / 100))
+    : "";
+  // Keep fractional legacy prices exact until the user replaces the amount.
+  const cents = amount === undefined
+    ? subscription?.monthlyCents ?? null
+    : /^\d+$/.test(amount.trim()) ? parseCapital(amount) : null;
   const charge =
     cents === null
       ? null
@@ -50,30 +54,28 @@ export function SubscriptionForm({
   return (
     <>
       {!subscription && (
-        <>
-          <Input
-            pill
-            label="Service name"
-            placeholder="e.g. Claude"
-            value={name}
-            onChangeText={setName}
-          />
-          <Input
-            pill
-            label="Monthly price before tax (MAD)"
-            placeholder="e.g. 200"
-            keyboardType="number-pad"
-            value={amount}
-            onChangeText={setAmount}
-          />
-        </>
+        <Input
+          pill
+          label="Service name"
+          placeholder="e.g. Claude"
+          value={name}
+          onChangeText={setName}
+        />
       )}
+      <Input
+        pill
+        label="Monthly price before tax (MAD)"
+        placeholder="e.g. 200"
+        keyboardType="number-pad"
+        value={amount ?? initialAmount}
+        onChangeText={setAmount}
+      />
       <Typography variant="label">Subscription tax</Typography>
       <SegmentedChoice
         compact
         label="Subscription tax"
         options={rateOptions}
-        value={taxRate + "%"}
+        value={taxRate === undefined ? "" : taxRate + "%"}
         onChange={(value) =>
           setRate(subscriptionTaxRates[rateOptions.indexOf(value)])
         }
@@ -99,13 +101,13 @@ export function SubscriptionForm({
         fullWidth
         label={subscription ? "Save billing" : "Add subscription"}
         disabled={
-          !validDay ||
-          (!subscription && (!name.trim() || cents === null || cents <= 0))
+          !validDay || cents === null || cents <= 0 || (!subscription && !name.trim())
         }
         onPress={() => {
+          if (cents === null) return;
           const saved = subscription
-            ? setSubscriptionBilling(subscription.id, day, taxRate)
-            : cents !== null && addSubscription(name, cents, day, taxRate);
+            ? setSubscriptionBilling(subscription.id, cents, day, taxRate)
+            : addSubscription(name, cents, day, taxRate);
           if (saved) onSaved();
           else setError(true);
         }}

@@ -205,6 +205,10 @@ export function removePreset(id: string) {
     });
 }
 
+function validMonthlyPrice(cents: number) {
+  return Number.isSafeInteger(cents) && cents > 0 && cents % 100 === 0;
+}
+
 export function addSubscription(
   name: string,
   monthlyCents: number,
@@ -217,9 +221,7 @@ export function addSubscription(
     !canEditCapital(scenario) ||
     !name.trim() ||
     (day !== undefined && !validBillingDay(day)) ||
-    monthlyCents <= 0 ||
-    monthlyCents % 100 !== 0 ||
-    !Number.isSafeInteger(monthlyCents) ||
+    !validMonthlyPrice(monthlyCents) ||
     !subscriptionTaxRates.includes(taxRate) ||
     !Number.isSafeInteger(
       monthlyBurn(data.subscriptions) +
@@ -249,8 +251,9 @@ export function addSubscription(
 
 export function setSubscriptionBilling(
   id: string,
+  monthlyCents: number,
   day: number | undefined,
-  taxRate: SubscriptionTaxRate,
+  taxRate: SubscriptionTaxRate | undefined,
 ) {
   refreshLedger();
   if (
@@ -260,24 +263,31 @@ export function setSubscriptionBilling(
     return false;
   const { data } = current;
   const item = data.subscriptions.find((sub) => sub.id === id);
-  if (!item || !subscriptionTaxRates.includes(taxRate)) return false;
+  if (
+    !item ||
+    (monthlyCents !== item.monthlyCents && !validMonthlyPrice(monthlyCents)) ||
+    (taxRate !== undefined && !subscriptionTaxRates.includes(taxRate))
+  ) return false;
   if (
     !Number.isSafeInteger(
       monthlyBurn(data.subscriptions) -
         subscriptionCharge(item).totalCents +
-        subscriptionCharge({ ...item, taxRate }).totalCents,
+        subscriptionCharge({ monthlyCents, taxRate }).totalCents,
     )
   )
     return false;
-  if (item.schedule?.day === day && item.taxRate === taxRate) return true;
-  const schedule =
-    day === undefined
+  let schedule = item.schedule;
+  if (schedule?.day !== day) {
+    schedule = day === undefined
       ? undefined
       : subscriptionSchedule(id, day, localDay(new Date()), data.transactions);
+  } else if (item.monthlyCents === monthlyCents && item.taxRate === taxRate) {
+    return true;
+  }
   commit({
     ...data,
     subscriptions: data.subscriptions.map((sub) =>
-      sub.id === id ? { ...sub, schedule, taxRate } : sub,
+      sub.id === id ? { ...sub, monthlyCents, schedule, taxRate } : sub,
     ),
   });
   return true;

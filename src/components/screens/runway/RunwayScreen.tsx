@@ -1,7 +1,7 @@
 import { portraitRatio } from "@/src/assets/stillia/portrait";
 import { useRef, useState } from "react";
 import { FlatList, Pressable, View } from "react-native";
-import { CalendarDotsIcon } from "phosphor-react-native/src/icons/CalendarDots";
+import { PencilSimpleIcon } from "phosphor-react-native/src/icons/PencilSimple";
 import { useCSSVariable } from "uniwind";
 import { Stillia } from "@/src/components/base/mascot/Stillia";
 import { TransactionIcon } from "@/src/components/base/transactions/TransactionIcon";
@@ -21,7 +21,7 @@ import { SurvivalClock } from "./SurvivalClock";
 import { SubscriptionForm } from "./SubscriptionForm";
 
 type SheetContent =
-  "add" | { action: "schedule" | "remove"; subscription: Subscription };
+  "add" | { action: "edit" | "remove"; subscription: Subscription };
 
 export default function RunwayScreen() {
   const { data, scenario } = useCapital();
@@ -57,8 +57,8 @@ export default function RunwayScreen() {
   }
   const removing =
     sheet !== "add" && sheet.action === "remove" ? sheet.subscription : null;
-  const scheduling =
-    sheet !== "add" && sheet.action === "schedule"
+  const editing =
+    sheet !== "add" && sheet.action === "edit"
       ? sheet.subscription
       : undefined;
 
@@ -169,11 +169,11 @@ export default function RunwayScreen() {
                 pill
                 isIconOnly
                 secondary
-                icon={CalendarDotsIcon}
-                accessibilityLabel={`Billing settings for ${item.name}`}
+                icon={PencilSimpleIcon}
+                accessibilityLabel={`Edit ${item.name} subscription`}
                 disabled={!editable}
                 onPress={() =>
-                  openSheet({ action: "schedule", subscription: item })
+                  openSheet({ action: "edit", subscription: item })
                 }
               />
             </View>
@@ -199,20 +199,20 @@ export default function RunwayScreen() {
         title={
           removing
             ? "Remove subscription?"
-            : scheduling
-              ? `${scheduling.name} billing`
+            : editing
+              ? `${editing.name} billing`
               : "Add subscription"
         }
         onClose={close}
       >
         {!removing && (
           <SubscriptionForm
-            key={scheduling?.id ?? "add"}
-            subscription={scheduling}
+            key={editing?.id ?? "add"}
+            subscription={editing}
             onSaved={close}
             onRemove={
-              scheduling
-                ? () => openSheet({ action: "remove", subscription: scheduling })
+              editing
+                ? () => openSheet({ action: "remove", subscription: editing })
                 : undefined
             }
           />
