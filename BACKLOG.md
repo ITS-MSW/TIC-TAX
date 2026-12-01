@@ -49,6 +49,10 @@ Baseline code lives in `src/app/(tabs)/runway.tsx`, `src/components/finance/Subs
 
 Baseline code lives in `src/app/(tabs)/sandbox.tsx`, `src/components/screens/sandbox/OpportunityCost.tsx`, `src/components/screens/sandbox/SandboxInput.tsx`.
 
+## 6. Analytics
+
+- [x] **Explore recorded spending.** Filter daily totals and spending by transaction name from Home. See the [Analytics spec](docs/specs/analytics.md).
+
 ## Finance discrepancies to review before rebuilding those features
 
 | Feature | What the baseline does | Rebuild question or correction |
