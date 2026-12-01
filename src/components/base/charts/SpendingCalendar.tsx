@@ -1,10 +1,9 @@
 import { useMemo, useRef, useState } from "react";
-import { FlatList, Pressable, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, View } from "react-native";
 import { CaretLeftIcon } from "phosphor-react-native/src/icons/CaretLeft";
 import { CaretRightIcon } from "phosphor-react-native/src/icons/CaretRight";
 import { useCurrency } from "@/src/components/data/currency";
 import { Button } from "@/src/components/ui/Button";
-import { Card } from "@/src/components/ui/Card";
 import { PriceTag, formatPrice } from "@/src/components/ui/PriceTag";
 import { Typography } from "@/src/components/ui/Typography";
 import {
@@ -17,13 +16,7 @@ import {
 } from "@/src/lib/spending";
 
 const monthLabel = dayFormatter({ month: "short" });
-const fills = [
-  "bg-text/10",
-  "bg-outflow/25",
-  "bg-outflow/45",
-  "bg-outflow/70",
-  "bg-outflow",
-];
+const intensity = [0, 0.28, 0.5, 0.74, 1];
 
 export function SpendingCalendar({
   range,
@@ -76,8 +69,14 @@ export function SpendingCalendar({
         className="active:opacity-75"
       >
         <View
-          className={`flex-1 items-center justify-center rounded-[4px] ${fills[level]}`}
+          className={`flex-1 items-center justify-center overflow-hidden rounded-[4px] ${level ? "" : "bg-text/10"}`}
         >
+          {level > 0 && (
+            <View
+              className="bg-primary"
+              style={[StyleSheet.absoluteFill, { opacity: intensity[level] }]}
+            />
+          )}
           {day === picked && <View className="size-2 rounded-full bg-text" />}
         </View>
       </Pressable>
@@ -85,8 +84,7 @@ export function SpendingCalendar({
   }
   const length = range.end - range.start + 1;
   return (
-    <Card>
-      <Typography variant="heading">Daily spending</Typography>
+    <View className="gap-gap">
       {length <= 7 ? (
         <View className="flex-row">
           {Array.from({ length }, (_, i) => {
@@ -188,6 +186,6 @@ export function SpendingCalendar({
           onPress={() => step(picked + 1)}
         />
       </View>
-    </Card>
+    </View>
   );
 }
