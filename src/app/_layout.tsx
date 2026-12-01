@@ -26,6 +26,7 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" />
             <Stack.Protected guard={__DEV__}>
               <Stack.Screen name="dev" />
+              <Stack.Screen name="stillia" />
             </Stack.Protected>
           </Stack>
           <StatusBar style="auto" />

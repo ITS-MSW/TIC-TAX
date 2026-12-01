@@ -130,6 +130,9 @@ export default function ComponentPage() {
           <Typography variant="title">
             {section?.title ?? "Components"}
           </Typography>
+          {!section && (
+            <Button secondary label="Stillia" onPress={() => router.push("/stillia")} />
+          )}
           {section ? (
             <section.Preview />
           ) : (
