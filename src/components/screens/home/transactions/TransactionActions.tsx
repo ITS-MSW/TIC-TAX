@@ -26,7 +26,7 @@ const actions = {
 type Action = keyof typeof actions;
 
 export function TransactionActions({
-  presets,
+  presets, 
   enabled,
 }: {
   presets: readonly TransactionPreset[];
