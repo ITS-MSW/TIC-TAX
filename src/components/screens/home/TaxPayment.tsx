@@ -35,7 +35,23 @@ export function PaymentForm({
       <Typography variant="caption">
         Remaining · {formatPrice(q.outstanding, null)}
       </Typography>
-      {review ? (
+      {review &&
+      (q.assessed !== review.payment.assessed ||
+        q.paid !== review.payment.paid) ? (
+        <>
+          <Typography accessibilityRole="alert">
+            The quarter changed. Review the remaining balance before confirming.
+          </Typography>
+          <Button
+            label="Review revised balance"
+            onPress={() => {
+              setReview(undefined);
+              setError("");
+              setAmount(capitalInputValue(q.outstanding));
+            }}
+          />
+        </>
+      ) : review ? (
         <>
           <Typography>
             Was {formatPrice(review.payment.cents, null)} paid for{" "}
@@ -47,13 +63,6 @@ export function PaymentForm({
               const issue = recordPayment(review.payment, review.key);
               if (!issue) return onDone();
               setError(issue);
-              if (
-                q.assessed !== review.payment.assessed ||
-                q.paid !== review.payment.paid
-              ) {
-                setReview(undefined);
-                setAmount(capitalInputValue(q.outstanding));
-              }
             }}
           />
         </>

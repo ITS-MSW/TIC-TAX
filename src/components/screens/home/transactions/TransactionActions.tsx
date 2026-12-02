@@ -26,7 +26,7 @@ const actions = {
 type Action = keyof typeof actions;
 
 export function TransactionActions({
-  presets, 
+  presets,
   enabled,
 }: {
   presets: readonly TransactionPreset[];
@@ -104,9 +104,10 @@ export function TransactionActions({
             onRemove={
               initial
                 ? () => {
-                    removePreset(initial.id);
+                    if (!removePreset(initial.id)) return false;
                     Keyboard.dismiss();
                     setEdit(null);
+                    return true;
                   }
                 : undefined
             }
@@ -119,13 +120,16 @@ export function TransactionActions({
               }
               if (
                 draft.amountCents === null ||
-                !recordTransaction({
-                  ...details,
-                  name: draft.name,
-                  icon: draft.icon,
-                  amountCents:
-                    draft.amountCents * (action === "Outflow" ? -1 : 1),
-                }, key)
+                !recordTransaction(
+                  {
+                    ...details,
+                    name: draft.name,
+                    icon: draft.icon,
+                    amountCents:
+                      draft.amountCents * (action === "Outflow" ? -1 : 1),
+                  },
+                  key,
+                )
               )
                 return false;
               close();

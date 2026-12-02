@@ -39,7 +39,7 @@ type Props = {
       rate?: SubscriptionTaxRate;
     },
   ) => boolean;
-  onRemove?: () => void;
+  onRemove?: () => boolean;
 };
 
 export function TransactionForm({
@@ -211,7 +211,12 @@ export function TransactionForm({
         }}
       />
       {onRemove && (
-        <Button label="Remove preset" secondary fullWidth onPress={onRemove} />
+        <Button
+          label="Remove preset"
+          secondary
+          fullWidth
+          onPress={() => setError(!onRemove())}
+        />
       )}
     </>
   );

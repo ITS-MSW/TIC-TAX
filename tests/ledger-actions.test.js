@@ -1,30 +1,5 @@
 import { expect, test } from "bun:test";
-import { sqlite } from "./ledger-store.test";
-import {
-  effects,
-  nextBill,
-  validate,
-} from "../src/components/data/ledger/actions";
-
-export function profile(opening = 0, start = "2026-01-01") {
-  const ledger = sqlite();
-  ledger.open(opening, start);
-  const act = (key, action, day = start) =>
-    ledger.write(
-      key,
-      JSON.stringify(action),
-      day,
-      (data) => effects(action, data, key, day),
-      validate,
-    );
-  function catchUp(day) {
-    let data = ledger.read(day),
-      bill;
-    while ((bill = nextBill(data, day))) data = act(bill.key, bill.action, day);
-    return data;
-  }
-  return { ledger, act, catchUp };
-}
+import { profile } from "./ledgerHarness";
 
 test("monthly claims keep clamped dates, prior terms and durable cursors beyond the chart", () => {
   const { act, catchUp, ledger } = profile(50000);

@@ -1,19 +1,8 @@
 import { expect, test } from "bun:test";
-import { Database } from "bun:sqlite";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Ledger } from "../src/components/data/ledger/store";
-
-export function sqlite(path = ":memory:") {
-  const db = new Database(path);
-  return new Ledger({
-    execSync: (sql) => db.exec(sql),
-    runSync: (sql, ...args) => db.query(sql).run(...args),
-    getAllSync: (sql, ...args) => db.query(sql).all(...args),
-    closeSync: () => db.close(),
-  });
-}
+import { sqlite } from "./ledgerHarness";
 
 test("SQLite opens once, replays acknowledged operations and rolls back every failed effect", () => {
   const dir = mkdtempSync(join(tmpdir(), "tic-tax-"));

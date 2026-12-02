@@ -15,6 +15,8 @@ import { PurchaseImpact } from "./PurchaseImpact";
 import { PurchaseItems } from "./PurchaseItems";
 import {
   executeDraft,
+  invoiceNeeded,
+  getAssumedRate,
   getDraft,
   removeItem,
   subscribeDraft,
@@ -35,7 +37,16 @@ export function PurchaseSheet({
   const [adding, setAdding] = useState(false);
   const editing = adding || items.length === 0;
   const unavailable = scenario === "Loading" || scenario === "Error";
-  const canRecord = !unavailable && canEditCapital(scenario) && !editing;
+  const rate = useSyncExternalStore(
+    subscribeDraft,
+    getAssumedRate,
+    getAssumedRate,
+  );
+  const canRecord =
+    !unavailable &&
+    canEditCapital(scenario) &&
+    !editing &&
+    Number.isSafeInteger(invoiceNeeded(total, rate));
   function close() {
     Keyboard.dismiss();
     setAdding(false);

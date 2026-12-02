@@ -11,6 +11,7 @@ export interface Database {
   execSync(sql: string): void;
   runSync(sql: string, ...params: (string | number)[]): unknown;
   getAllSync<T>(sql: string, ...params: (string | number)[]): T[];
+  isInTransactionSync(): boolean;
   closeSync(): void;
 }
 
@@ -43,7 +44,7 @@ export class Ledger {
       this.db.execSync("COMMIT");
       return result;
     } catch (error) {
-      this.db.execSync("ROLLBACK");
+      if (this.db.isInTransactionSync()) this.db.execSync("ROLLBACK");
       throw error;
     }
   }
@@ -144,7 +145,9 @@ export class Ledger {
       dailyCapitalCents: balances,
       transactions,
       goals,
-      subscriptions,
+      subscriptions: subscriptions.sort(
+        (a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id),
+      ),
       presets,
     };
   }

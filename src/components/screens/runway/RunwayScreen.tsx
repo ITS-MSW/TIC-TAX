@@ -57,8 +57,10 @@ export default function RunwayScreen() {
     if (preview === "purchase") router.setParams({ preview: undefined });
   }
   const editable = canEditCapital(scenario);
+  const [removeError, setRemoveError] = useState(false);
   const close = () => setVisible(false);
   function openSheet(content: SheetContent) {
+    setRemoveError(false);
     setSheet(content);
     setVisible(true);
   }
@@ -225,13 +227,21 @@ export default function RunwayScreen() {
             <Typography>
               Remove {removing.name} from your monthly commitments?
             </Typography>
+            {removeError && (
+              <Typography accessibilityRole="alert">
+                Couldn’t remove this subscription. Try again.
+              </Typography>
+            )}
             <Button
               pill
               fullWidth
               label="Remove subscription"
               onPress={() => {
+                if (!removeSubscription(removing.id)) {
+                  setRemoveError(true);
+                  return;
+                }
                 if (previewId === removing.id) setPreviewId(null);
-                removeSubscription(removing.id);
                 close();
               }}
             />
