@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { operationKey } from "@/src/components/data/capital";
 import { View } from "react-native";
 import { Button } from "@/src/components/ui/Button";
 import { Input } from "@/src/components/ui/Input";
@@ -53,7 +54,7 @@ export function PurchaseItemForm({
         disabled={!valid}
         onPress={() => {
           if (!valid) return;
-          addItem(name.trim(), cents);
+          addItem(name.trim(), cents, operationKey());
           onAdded();
         }}
       />

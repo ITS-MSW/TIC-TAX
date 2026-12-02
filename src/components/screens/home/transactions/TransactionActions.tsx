@@ -110,9 +110,9 @@ export function TransactionActions({
                   }
                 : undefined
             }
-            onSave={(draft, details) => {
+            onSave={(draft, key, details) => {
               if (action === "Config") {
-                if (!savePreset(draft, initial?.id)) return false;
+                if (!savePreset(draft, initial?.id, key)) return false;
                 Keyboard.dismiss();
                 setEdit(null);
                 return true;
@@ -125,7 +125,7 @@ export function TransactionActions({
                   icon: draft.icon,
                   amountCents:
                     draft.amountCents * (action === "Outflow" ? -1 : 1),
-                })
+                }, key)
               )
                 return false;
               close();

@@ -6,7 +6,7 @@ import {
 } from "@/src/components/data/schema";
 import { validBillingDay } from "@/src/components/data/subscriptionSchedule";
 import {
-  addSubscription,
+  addSubscription, operationKey,
   setSubscriptionBilling,
 } from "@/src/components/data/capital";
 import { SegmentedChoice } from "@/src/components/ui/SegmentedChoice";
@@ -28,6 +28,8 @@ export function SubscriptionForm({
   onSaved: () => void;
   onRemove?: () => void;
 }) {
+  const [key] = useState(operationKey);
+  const [createdAt] = useState(Date.now);
   const [taxRate, setRate] = useState(
     subscription ? subscription.taxRate : defaultSubscriptionTaxRate,
   );
@@ -106,8 +108,8 @@ export function SubscriptionForm({
         onPress={() => {
           if (cents === null) return;
           const saved = subscription
-            ? setSubscriptionBilling(subscription.id, cents, day, taxRate)
-            : addSubscription(name, cents, day, taxRate);
+            ? setSubscriptionBilling(subscription.id, cents, day, taxRate, key)
+            : addSubscription(name, cents, day, taxRate, key, createdAt);
           if (saved) onSaved();
           else setError(true);
         }}

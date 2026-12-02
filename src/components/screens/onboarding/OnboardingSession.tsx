@@ -23,7 +23,7 @@ import {
   saveOpeningBalance,
   verifyPin,
 } from "@/src/components/data/appLock";
-import { applyOpeningBalance } from "@/src/components/data/capital";
+import { applyOpeningBalance, lockLedger } from "@/src/components/data/capital";
 import { LedgerPage } from "@/src/components/layout/LedgerPage";
 import { Button } from "@/src/components/ui/Button";
 import { OnboardingPoster } from "./OnboardingPoster";
@@ -75,6 +75,7 @@ export function OnboardingSession({ children }: PropsWithChildren) {
     return () => {
       active = false;
       alive.current = false;
+      lockLedger();
       firstPin.current = "";
       setupVerifier.current = null;
     };

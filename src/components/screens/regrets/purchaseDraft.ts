@@ -1,4 +1,4 @@
-export type PurchaseItem = { id: number; name: string; cents: number };
+export type PurchaseItem = { id: number; key?: string; name: string; cents: number };
 
 export function invoiceNeeded(total: number) {
   return total + Math.floor(total / 99) + Number(total % 99 !== 0);
@@ -21,8 +21,8 @@ function update(next: PurchaseItem[]) {
   listeners.forEach((notify) => notify());
 }
 
-export function addItem(name: string, cents: number) {
-  update([...items, { id: nextId++, name, cents }]);
+export function addItem(name: string, cents: number, key?:string) {
+  update([...items, { id: nextId++, key, name, cents }]);
 }
 
 export function removeItem(id: number) {

@@ -1,22 +1,26 @@
+import { uuid } from "expo";
 import { AppState } from "react-native";
-import {
-  localDay,
-  settleSubscriptions,
-  subscriptionSchedule,
-  validBillingDay,
-} from "./subscriptionSchedule";
+import { useSyncExternalStore } from "react";
+import { localDay } from "./subscriptionSchedule";
 import {
   defaultSubscriptionTaxRate,
   subscriptionTaxRates,
   type SubscriptionTaxRate,
-  type Goal,
   type LedgerData,
   type Transaction,
   type TransactionPreset,
 } from "./schema";
-import { monthlyBurn, subscriptionCharge } from "@/src/lib/runway";
-import { releaseInvoice } from "@/src/lib/invoice";
-import { useSyncExternalStore } from "react";
+import { openNativeLedger } from "./ledger/database";
+import type { Ledger } from "./ledger/store";
+import { effects, nextBill, validate, type Action } from "./ledger/actions";
+import { applySession } from "./ledger/mirage";
+import {
+  releaseInvoice,
+  collectInvoices,
+  verifyInvoice,
+} from "@/src/lib/invoice";
+export { availableForGoals } from "./ledger/actions";
+export const operationKey = () => uuid.v4();
 
 export const mirageEnabled =
   __DEV__ && process.env.EXPO_PUBLIC_MIRAGE === "true";
@@ -64,35 +68,74 @@ export function useCapital() {
   );
 }
 
-function settleToday() {
-  const today = localDay(new Date());
-  const next = settleSubscriptions(populated, closingDay, today);
-  if (today > closingDay) closingDay = today;
-  const changed = next !== populated;
-  populated = next;
-  return changed;
+let ledger: Ledger | undefined;
+const claims = new Map<string, string>();
+
+function publish(scenario: Scenario, data: LedgerData) {
+  current = { scenario, data };
+  listeners.forEach((notify) => notify());
 }
 
-function refreshLedger() {
-  if (settleToday() && current.scenario === "Populated") {
-    current = { ...current, data: populated };
-    listeners.forEach((notify) => notify());
+function write(action: Action, key: string, today: string) {
+  const request = JSON.stringify(action);
+  const build = (data: LedgerData) => {
+    if (ledger && action.type === "entry" && action.entry.invoice)
+      verifyInvoice(action.entry.invoice);
+    return effects(action, data, key, today);
+  };
+  if (ledger) return ledger.write(key, request, today, build, validate);
+  if (!mirageEnabled) throw Error("Ledger locked.");
+  const source = current.scenario === "Empty" ? empty : populated;
+  if (claims.has(key)) {
+    if (claims.get(key) !== request) throw Error("Conflicting retry.");
+    return source;
   }
+  const next = applySession(source, build(source), today);
+  validate(next);
+  claims.set(key, request);
+  return next;
+}
+
+function reconcile(today: string) {
+  if (!ledger && !mirageEnabled) return;
+  if (ledger) populated = ledger.read(today);
+  else if (today > closingDay && populated.dailyCapitalCents.length) {
+    const elapsed = Math.min(
+      30,
+      (Date.parse(today) - Date.parse(closingDay)) / 86400000,
+    );
+    populated = {
+      ...populated,
+      dailyCapitalCents: [
+        ...populated.dailyCapitalCents,
+        ...Array(elapsed).fill(populated.dailyCapitalCents.at(-1)),
+      ].slice(-30),
+    };
+  }
+  closingDay = today;
+  let due;
+  while ((due = nextBill(populated, today)))
+    populated = write(due.action, due.key, today);
 }
 
 export function startSubscriptionClock() {
-  if (!mirageEnabled) return;
   let timer: ReturnType<typeof setTimeout>;
   function check() {
     clearTimeout(timer);
-    refreshLedger();
+    if ((ledger || mirageEnabled) && current.scenario === "Populated") {
+      try {
+        reconcile(localDay(new Date()));
+        publish("Populated", populated);
+      } catch {
+        publish("Error", empty);
+      }
+    }
     const now = new Date();
-    const midnight = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate() + 1,
+    timer = setTimeout(
+      check,
+      new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() -
+        now.getTime(),
     );
-    timer = setTimeout(check, midnight.getTime() - now.getTime());
   }
   check();
   const listener = AppState.addEventListener("change", (state) => {
@@ -104,291 +147,139 @@ export function startSubscriptionClock() {
   };
 }
 
-export function showScenario(scenario: Scenario) {
-  if (!mirageEnabled) return;
-  if (scenario === "Populated") settleToday();
-  current = { scenario, data: scenario === "Populated" ? populated : empty };
-  listeners.forEach((notify) => notify());
+export function lockLedger() {
+  if (mirageEnabled) return;
+  const closing = ledger;
+  ledger = undefined;
+  populated = empty;
+  publish("Empty", empty);
+  closing?.db.closeSync();
 }
 
+export function applyOpeningBalance(cents: number) {
+  if (mirageEnabled) throw Error("Real ledger unavailable.");
+  const today = localDay(new Date());
+  try {
+    ledger = openNativeLedger();
+    populated = ledger
+      ? ledger.open(cents, today)
+      : { ...empty, dailyCapitalCents: [cents] };
+    reconcile(today);
+    validate(populated);
+    if (ledger) collectInvoices(populated.transactions);
+    publish("Populated", populated);
+  } catch (error) {
+    lockLedger();
+    throw error;
+  }
+}
+
+export function showScenario(scenario: Scenario) {
+  if (mirageEnabled)
+    publish(scenario, scenario === "Populated" ? populated : empty);
+}
 export function resetCapital() {
-  releaseRecordedInvoices();
+  if (!mirageEnabled) return;
+  for (const row of populated.transactions)
+    if (row.invoice) releaseInvoice(row.invoice);
+  claims.clear();
   populated = seed;
   closingDay = localDay(new Date());
   showScenario("Populated");
 }
-
 export function canEditCapital(scenario: Scenario) {
-  return mirageEnabled && (scenario === "Populated" || scenario === "Empty");
+  return (
+    (!!ledger || mirageEnabled) &&
+    (scenario === "Empty" || scenario === "Populated")
+  );
 }
-
-function releaseRecordedInvoices() {
-  for (const transaction of populated.transactions) {
-    if (transaction.invoice) releaseInvoice(transaction.invoice);
+function submit(action: Action, key: string) {
+  if (!canEditCapital(current.scenario)) return "Ledger unavailable.";
+  const today = localDay(new Date());
+  try {
+    if (current.scenario !== "Empty") reconcile(today);
+    populated = write(action, key, today);
+    publish("Populated", populated);
+    if (action.type === "service") {
+      reconcile(today);
+      publish("Populated", populated);
+    }
+  } catch (error) {
+    if (ledger) {
+      try {
+        populated = ledger.read(today);
+        publish("Populated", populated);
+      } catch {
+        publish("Error", empty);
+      }
+    }
+    return error instanceof Error ? error.message : "Couldn’t save. Try again.";
   }
 }
-
-function commit(data: LedgerData) {
-  if (current.scenario === "Empty") releaseRecordedInvoices();
-  populated = data;
-  showScenario("Populated");
-}
-
-function withBalance(cents: number): LedgerData {
-  return {
-    ...current.data,
-    dailyCapitalCents: [...current.data.dailyCapitalCents.slice(0, -1), cents],
-  };
-}
-
-let openingBalanceApplied = false;
-
-export function applyOpeningBalance(cents: number) {
-  if (mirageEnabled || openingBalanceApplied || !Number.isSafeInteger(cents)) return;
-  openingBalanceApplied = true;
-  populated = {
-    ...populated,
-    dailyCapitalCents: [...populated.dailyCapitalCents.slice(0, -1), cents],
-  };
-  current = { scenario: "Populated", data: populated };
-  listeners.forEach((notify) => notify());
-}
-
-export function setCapital(cents: number) {
-  refreshLedger();
-  if (canEditCapital(current.scenario) && Number.isSafeInteger(cents))
-    commit(withBalance(cents));
-}
-
-let nextId = 1;
-export function recordTransaction(entry: Omit<Transaction, "id" | "date">) {
-  refreshLedger();
-  const balance =
-    (current.data.dailyCapitalCents.at(-1) ?? 0) + entry.amountCents;
-  if (
-    !canEditCapital(current.scenario) ||
-    !entry.name.trim() ||
-    !entry.amountCents ||
-    !Number.isSafeInteger(entry.amountCents) ||
-    !Number.isSafeInteger(balance)
-  )
-    return false;
-  const date = localDay(new Date());
-  const clientName =
-    entry.amountCents > 0 ? entry.clientName?.trim() || undefined : undefined;
-  commit({
-    ...withBalance(balance),
-    transactions: [
-      {
-        ...entry,
-        date,
-        clientName,
-        name: entry.name.trim(),
-        id: `entry-${nextId++}`,
-      },
-      ...current.data.transactions,
-    ],
-  });
-  return true;
-}
-
-export function savePreset(preset: Omit<TransactionPreset, "id">, id?: string) {
-  if (
-    !canEditCapital(current.scenario) ||
-    !preset.name.trim() ||
-    (preset.amountCents !== null &&
-      (!Number.isSafeInteger(preset.amountCents) || preset.amountCents <= 0))
-  )
-    return false;
-  const saved = {
-    ...preset,
-    name: preset.name.trim(),
-    id: id ?? `preset-${nextId++}`,
-  };
-  const presets = id
-    ? current.data.presets.map((item) => (item.id === id ? saved : item))
-    : [...current.data.presets, saved];
-  commit({ ...current.data, presets });
-  return true;
-}
-
-export function removePreset(id: string) {
-  if (canEditCapital(current.scenario))
-    commit({
-      ...current.data,
-      presets: current.data.presets.filter((item) => item.id !== id),
-    });
-}
-
-function validMonthlyPrice(cents: number) {
-  return Number.isSafeInteger(cents) && cents > 0 && cents % 100 === 0;
-}
-
-export function addSubscription(
+export const recordTransaction = (
+  entry: Omit<Transaction, "id" | "date">,
+  key = operationKey(),
+) => !submit({ type: "entry", entry }, key);
+export const setCapital = (
+  cents: number,
+  expected = current.data.dailyCapitalCents.at(-1),
+  key = operationKey(),
+) => !submit({ type: "balance", cents, expected }, key);
+export const savePreset = (
+  preset: Omit<TransactionPreset, "id">,
+  id?: string,
+  key = operationKey(),
+) => !submit({ type: "preset", preset, id }, key);
+export const removePreset = (id: string) =>
+  !submit({ type: "remove", collection: "preset", id }, operationKey());
+export const addSubscription = (
   name: string,
   monthlyCents: number,
   day?: number,
-  taxRate: SubscriptionTaxRate = defaultSubscriptionTaxRate,
-) {
-  refreshLedger();
-  const { data, scenario } = current;
-  if (
-    !canEditCapital(scenario) ||
-    !name.trim() ||
-    (day !== undefined && !validBillingDay(day)) ||
-    !validMonthlyPrice(monthlyCents) ||
-    !subscriptionTaxRates.includes(taxRate) ||
-    !Number.isSafeInteger(
-      monthlyBurn(data.subscriptions) +
-        subscriptionCharge({ monthlyCents, taxRate }).totalCents,
-    )
-  )
-    return false;
-  const id = `sub-${nextId++}`;
-  const now = new Date();
-  const item = {
-    id,
-    schedule:
-      day === undefined
-        ? undefined
-        : subscriptionSchedule(id, day, localDay(now), data.transactions),
-    name: name.trim(),
-    monthlyCents,
-    taxRate,
-    createdAt: now.getTime(),
-  };
-  const subscriptions = [...data.subscriptions, item].sort(
-    (a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id),
+  taxRate = defaultSubscriptionTaxRate,
+  key = operationKey(),
+  createdAt = Date.now(),
+) =>
+  !submit(
+    { type: "service", name, monthlyCents, day, taxRate, createdAt },
+    key,
   );
-  commit({ ...data, subscriptions });
-  return true;
-}
-
 export function setSubscriptionBilling(
   id: string,
   monthlyCents: number,
   day: number | undefined,
   taxRate: SubscriptionTaxRate | undefined,
+  key = operationKey(),
 ) {
-  refreshLedger();
-  if (
-    !canEditCapital(current.scenario) ||
-    (day !== undefined && !validBillingDay(day))
-  )
-    return false;
-  const { data } = current;
-  const item = data.subscriptions.find((sub) => sub.id === id);
-  if (
-    !item ||
-    (monthlyCents !== item.monthlyCents && !validMonthlyPrice(monthlyCents)) ||
-    (taxRate !== undefined && !subscriptionTaxRates.includes(taxRate))
-  ) return false;
-  if (
-    !Number.isSafeInteger(
-      monthlyBurn(data.subscriptions) -
-        subscriptionCharge(item).totalCents +
-        subscriptionCharge({ monthlyCents, taxRate }).totalCents,
-    )
-  )
-    return false;
-  let schedule = item.schedule;
-  if (schedule?.day !== day) {
-    schedule = day === undefined
-      ? undefined
-      : subscriptionSchedule(id, day, localDay(new Date()), data.transactions);
-  } else if (item.monthlyCents === monthlyCents && item.taxRate === taxRate) {
-    return true;
-  }
-  commit({
-    ...data,
-    subscriptions: data.subscriptions.map((sub) =>
-      sub.id === id ? { ...sub, monthlyCents, schedule, taxRate } : sub,
-    ),
-  });
-  return true;
-}
-
-export function removeSubscription(id: string) {
-  refreshLedger();
-  if (!canEditCapital(current.scenario)) return;
-  const { data } = current;
-  commit({
-    ...data,
-    subscriptions: data.subscriptions.filter((item) => item.id !== id),
-  });
-}
-
-export function availableForGoals(data: LedgerData) {
+  const old = current.data.subscriptions.find((s) => s.id === id);
   return (
-    (data.dailyCapitalCents.at(-1) ?? 0) -
-    data.goals.reduce((sum, goal) => sum + goal.allocatedCents, 0)
+    !!old &&
+    !submit(
+      {
+        type: "service",
+        id,
+        name: old.name,
+        createdAt: old.createdAt,
+        monthlyCents,
+        day,
+        taxRate,
+      },
+      key,
+    )
   );
 }
-
-export function saveGoal(
+export const removeSubscription = (id: string) =>
+  !submit({ type: "remove", collection: "service", id }, operationKey());
+export const saveGoal = (
   name: string,
   targetCents: number | null,
   deadline?: string,
   id?: string,
-) {
-  refreshLedger();
-  const { data, scenario } = current;
-  if (!canEditCapital(scenario)) return "Goals are unavailable.";
-  if (!name.trim()) return "Enter a goal name.";
-  if (
-    targetCents === null ||
-    !Number.isSafeInteger(targetCents) ||
-    targetCents <= 0
-  )
-    return "Enter a positive target in MAD.";
-  if (deadline !== undefined) {
-    const time = Date.parse(deadline);
-    if (
-      !/^\d{4}-\d{2}-\d{2}$/.test(deadline) ||
-      !Number.isFinite(time) ||
-      new Date(time).toISOString().slice(0, 10) !== deadline
-    )
-      return "Choose a valid deadline.";
-  }
-  const previous = data.goals.find((goal) => goal.id === id);
-  if (id !== undefined && !previous) return "This goal is unavailable.";
-  const allocatedCents = previous?.allocatedCents ?? 0;
-  if (targetCents < allocatedCents)
-    return "Release funds before lowering the target below its allocation.";
-  const goal: Goal = {
-    id: id ?? `goal-${nextId++}`,
-    name: name.trim(),
-    targetCents,
-    deadline,
-    allocatedCents,
-  };
-  commit({
-    ...data,
-    goals: previous
-      ? data.goals.map((item) => (item.id === id ? goal : item))
-      : [...data.goals, goal],
-  });
-}
-
-export function adjustGoalFunding(id: string, delta: number) {
-  refreshLedger();
-  const { data, scenario } = current;
-  const goal = data.goals.find((item) => item.id === id);
-  if (!canEditCapital(scenario) || !goal) return "This goal is unavailable.";
-  if (!Number.isSafeInteger(delta) || !delta)
-    return "Enter a positive amount in MAD.";
-  if (delta > goal.targetCents - goal.allocatedCents)
-    return "That amount exceeds the goal target.";
-  if (delta > 0 && delta > availableForGoals(data))
-    return "That amount exceeds your available balance.";
-  if (-delta > goal.allocatedCents)
-    return "That amount exceeds the funds in this goal.";
-  commit({
-    ...data,
-    goals: data.goals.map((item) =>
-      item.id === id
-        ? { ...item, allocatedCents: item.allocatedCents + delta }
-        : item,
-    ),
-  });
-}
+  key = operationKey(),
+) => submit({ type: "goal", name, targetCents, deadline, id }, key);
+export const adjustGoalFunding = (
+  id: string,
+  delta: number,
+  expected: number,
+  key = operationKey(),
+) => submit({ type: "fund", id, delta, expected }, key);

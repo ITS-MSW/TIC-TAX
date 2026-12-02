@@ -1,6 +1,11 @@
 import type { Invoice } from "@/src/components/data/schema";
 import { invoiceTypes } from "./invoiceTypes";
 
+export function finishInvoice(_invoice: Invoice) {}
+export function verifyInvoice(_invoice: Invoice) {
+  throw Error("Native ledger required.");
+}
+export function collectInvoices() {}
 export function pickInvoice(): Promise<Invoice | null> {
   return new Promise((resolve, reject) => {
     const input = document.createElement("input");

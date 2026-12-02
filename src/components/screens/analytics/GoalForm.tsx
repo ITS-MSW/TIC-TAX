@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Keyboard, View } from "react-native";
 import { XIcon } from "phosphor-react-native/src/icons/X";
-import { saveGoal } from "@/src/components/data/capital";
+import { saveGoal, operationKey } from "@/src/components/data/capital";
 import type { Goal } from "@/src/components/data/schema";
 import { localDay } from "@/src/components/data/subscriptionSchedule";
 import { Button } from "@/src/components/ui/Button";
@@ -27,6 +27,7 @@ export function GoalForm({
     monthStart(dayOf(deadline ?? localDay(new Date()))),
   );
   const [error, setError] = useState("");
+  const [key] = useState(operationKey);
   return (
     <>
       <Input
@@ -101,6 +102,7 @@ export function GoalForm({
             parseCapital(target),
             deadline,
             goal?.id,
+            key,
           );
           if (issue) setError(issue);
           else {

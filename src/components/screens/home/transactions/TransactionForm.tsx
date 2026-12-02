@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { operationKey } from "@/src/components/data/capital";
 import { PaperclipIcon } from "phosphor-react-native/src/icons/Paperclip";
 import { XIcon } from "phosphor-react-native/src/icons/X";
 import { Pressable, View } from "react-native";
@@ -23,6 +24,7 @@ type Props = {
   presets?: readonly TransactionPreset[];
   onSave: (
     draft: Draft,
+    key: string,
     details?: { clientName?: string; invoice?: Invoice },
   ) => boolean;
   onRemove?: () => void;
@@ -35,6 +37,7 @@ export function TransactionForm({
   onSave,
   onRemove,
 }: Props) {
+  const [key] = useState(operationKey);
   const [name, setName] = useState(
     initial?.name ?? (inflowEntry ? "Client work" : ""),
   );
@@ -171,6 +174,7 @@ export function TransactionForm({
               amountCents: cents,
               isInflow,
             },
+            key,
             isEntry
               ? { clientName, invoice: attachment.invoice ?? undefined }
               : undefined,

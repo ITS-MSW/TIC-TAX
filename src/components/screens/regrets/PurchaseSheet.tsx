@@ -49,7 +49,7 @@ export function PurchaseSheet({
         amountCents: -item.cents,
         category: "Sandbox",
         icon: "General",
-      }),
+      }, item.key),
     );
     if (!result) return;
     if (result.failedItem)

@@ -11,6 +11,7 @@ export type Transaction = {
   amountCents: number;
   date?: string;
   category?: "Sandbox";
+  service?: { id: string; baseCents: number };
   clientName?: string;
   invoice?: Invoice;
   tax?: { rate: SubscriptionTaxRate; cents: number };

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Invoice } from "@/src/components/data/schema";
-import { pickInvoice, releaseInvoice } from "@/src/lib/invoice";
+import { pickInvoice, releaseInvoice, finishInvoice } from "@/src/lib/invoice";
+import { mirageEnabled } from "@/src/components/data/capital";
 
 export function useInvoiceDraft() {
   const owned = useRef<Invoice | null>(null);
@@ -29,7 +30,7 @@ export function useInvoiceDraft() {
     setPicking(true);
     setError(false);
     try {
-      const next = await pickInvoice();
+      const next = await pickInvoice(!mirageEnabled);
       if (next && mounted.current) replace(next);
       else if (next) releaseInvoice(next);
     } catch {
@@ -46,6 +47,7 @@ export function useInvoiceDraft() {
     choose,
     remove: () => replace(null),
     transfer: () => {
+      if (owned.current) finishInvoice(owned.current);
       owned.current = null;
     },
   };

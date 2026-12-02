@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Keyboard, View } from "react-native";
-import { adjustGoalFunding } from "@/src/components/data/capital";
+import { adjustGoalFunding, operationKey } from "@/src/components/data/capital";
 import {
   useBalanceVisibility,
   useCurrency,
@@ -33,6 +33,7 @@ export function GoalFunding({
   );
   const [amount, setAmount] = useState("");
   const [error, setError] = useState("");
+  const [key] = useState(operationKey);
   const { usdRate } = useCurrency();
   const [hidden] = useBalanceVisibility();
   const release = mode === "Release";
@@ -97,7 +98,7 @@ export function GoalFunding({
             setError("Enter a positive amount in MAD.");
             return;
           }
-          const issue = adjustGoalFunding(goal.id, release ? -cents : cents);
+          const issue = adjustGoalFunding(goal.id, release ? -cents : cents, goal.allocatedCents, key);
           if (issue) setError(issue);
           else {
             Keyboard.dismiss();
