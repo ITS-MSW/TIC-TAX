@@ -3,30 +3,21 @@ import { useBalanceVisibility } from "@/src/components/data/currency";
 import { Typography } from "@/src/components/ui/Typography";
 import { PriceTag } from "@/src/components/ui/PriceTag";
 import { runwayDays } from "@/src/lib/runway";
-import {
-  getAssumedRate,
-  setAssumedRate,
-  subscribeDraft,
-  invoiceNeeded,
-} from "./purchaseDraft";
-import { useSyncExternalStore } from "react";
-import { TaxRateChoice } from "@/src/components/ui/TaxRateChoice";
+import { invoiceNeeded } from "./purchaseDraft";
+import type { SubscriptionTaxRate } from "@/src/components/data/schema";
 
 export function PurchaseImpact({
   capital,
   burn,
   total,
+  rate,
 }: {
   capital?: number;
   burn: number;
   total: number;
+  rate: SubscriptionTaxRate;
 }) {
   const [hidden] = useBalanceVisibility();
-  const rate = useSyncExternalStore(
-    subscribeDraft,
-    getAssumedRate,
-    getAssumedRate,
-  );
   const estimate = invoiceNeeded(total, rate);
   const remaining = capital === undefined ? undefined : capital - total;
   const days =
@@ -88,7 +79,7 @@ export function PurchaseImpact({
           )}
         </View>
         <View className="min-w-0 grow basis-32 gap-gap rounded-inner bg-surface p-3">
-          <Typography variant="caption">Invoice needed</Typography>
+          <Typography variant="caption">Invoice needed · {rate}%</Typography>
           {Number.isSafeInteger(estimate) ? (
             <PriceTag cents={estimate} variant="label" />
           ) : (
@@ -96,11 +87,6 @@ export function PurchaseImpact({
           )}
         </View>
       </View>
-      <TaxRateChoice
-        label="Assumed future inflow rate"
-        value={rate}
-        onChange={setAssumedRate}
-      />
     </View>
   );
 }

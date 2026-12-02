@@ -226,7 +226,7 @@ export const reverseTransaction = (id: string) =>
   submit({ type: "reverse", id }, "reverse/" + id);
 export const recordPayment = (payment: Payment, key: string) =>
   submit(payment, key);
-export const recordTransaction = (entry: Entry, key = operationKey()) =>
+export const recordTransaction = (entry: Entry, key: string) =>
   !submit({ type: "entry", entry }, key);
 export const setCapital = (
   cents: number,
@@ -239,7 +239,7 @@ export const savePreset = (
   key = operationKey(),
 ) => !submit({ type: "preset", preset, id }, key);
 export const removePreset = (id: string) =>
-  !submit({ type: "remove", collection: "preset", id }, operationKey());
+  !submit({ type: "remove", collection: "preset", id }, "remove/preset/" + id);
 export const addSubscription = (
   name: string,
   monthlyCents: number,
@@ -277,7 +277,10 @@ export function setSubscriptionBilling(
   );
 }
 export const removeSubscription = (id: string) =>
-  !submit({ type: "remove", collection: "service", id }, operationKey());
+  !submit(
+    { type: "remove", collection: "service", id },
+    "remove/service/" + id,
+  );
 export const saveGoal = (
   name: string,
   targetCents: number | null,

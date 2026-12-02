@@ -1,7 +1,7 @@
 import type { SubscriptionTaxRate } from "@/src/components/data/schema";
 export type PurchaseItem = {
   id: number;
-  key?: string;
+  key: string;
   name: string;
   cents: number;
 };
@@ -41,7 +41,7 @@ function update(next: PurchaseItem[]) {
   listeners.forEach((notify) => notify());
 }
 
-export function addItem(name: string, cents: number, key?: string) {
+export function addItem(name: string, cents: number, key: string) {
   update([...items, { id: nextId++, key, name, cents }]);
 }
 

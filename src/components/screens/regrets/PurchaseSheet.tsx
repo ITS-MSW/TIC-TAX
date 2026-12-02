@@ -13,10 +13,12 @@ import { monthlyBurn } from "@/src/lib/runway";
 import { spendable } from "@/src/components/data/ledger/taxes";
 import { PurchaseImpact } from "./PurchaseImpact";
 import { PurchaseItems } from "./PurchaseItems";
+import { TaxRateChoice } from "@/src/components/ui/TaxRateChoice";
 import {
   executeDraft,
   invoiceNeeded,
   getAssumedRate,
+  setAssumedRate,
   getDraft,
   removeItem,
   subscribeDraft,
@@ -113,6 +115,7 @@ export function PurchaseSheet({
               capital={spendable(data)}
               burn={monthlyBurn(data.subscriptions)}
               total={total}
+              rate={rate}
             />
           )}
           <PurchaseItems
@@ -130,6 +133,13 @@ export function PurchaseSheet({
               setError("");
             }}
           />
+          {!editing && (
+            <TaxRateChoice
+              label="Assumed future inflow rate"
+              value={rate}
+              onChange={setAssumedRate}
+            />
+          )}
         </>
       )}
     </Sheet>
