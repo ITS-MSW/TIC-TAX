@@ -1,6 +1,6 @@
 # Runway
 
-Runway sits between Home and Analytics in the dock. Directly under Stillia’s dial and daily burn, one row pairs “Preview purchase” on the left with “Add sub” on the right. Give both buttons matching leading icons and heights, allow their labels to wrap at larger text sizes, and announce “Add subscription” in full. Preview purchase opens the full-screen Regrets receipt. Back returns here without posting the draft.
+Runway sits between Home and Analytics in the dock. Directly under Stillia’s dial and daily burn, one row pairs “Preview purchase” on the left with “Add sub” on the right. Use the full page content width: each pressable fills half the row after the shared gap. Align their top and bottom edges, center each icon and label group on the same baseline, use matching leading icons, allow their labels to wrap at larger text sizes, and announce “Add subscription” in full. Preview purchase opens the full-screen Regrets receipt. Back returns here without posting the draft.
 
 Runway answers whether Home’s current capital will cover a chosen horizon. Use 15, 30, 60 or 90 days, initially 30. Spread active monthly subscriptions evenly across 30 days and assume no new income. Show rounded days covered and the daily burn. Enter monthly base prices in whole MAD and display whole currency amounts on Runway. Retain cents for tax, posted transactions and forecast calculations. An unknown balance prompts entry on Home. With no commitments, a nonnegative balance has unlimited coverage. Existing debt counts toward the funding gap.
 

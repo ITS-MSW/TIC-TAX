@@ -1,8 +1,5 @@
 import { portraitRatio } from "@/src/assets/stillia/portrait";
 import { useRef, useState } from "react";
-import { router } from "expo-router";
-import { PlusIcon } from "phosphor-react-native/src/icons/Plus";
-import { ReceiptIcon } from "phosphor-react-native/src/icons/Receipt";
 import { FlatList, Pressable, View } from "react-native";
 import { PencilSimpleIcon } from "phosphor-react-native/src/icons/PencilSimple";
 import { useCSSVariable } from "uniwind";
@@ -21,6 +18,7 @@ import { Sheet } from "@/src/components/ui/Sheet";
 import { Typography } from "@/src/components/ui/Typography";
 import { monthlyBurn, subscriptionCharge } from "@/src/lib/runway";
 import { SurvivalClock } from "./SurvivalClock";
+import { RunwayActions } from "./RunwayActions";
 import { SubscriptionForm } from "./SubscriptionForm";
 
 type SheetContent =
@@ -97,23 +95,7 @@ export default function RunwayScreen() {
                 burn={burn}
                 onClear={() => setPreviewId(null)}
               >
-                <Button.Row>
-                  <Button
-                    pill
-                    secondary
-                    leadingIcon={ReceiptIcon}
-                    label="Preview purchase"
-                    onPress={() => router.navigate("/sandbox")}
-                  />
-                  <Button
-                    pill
-                    leadingIcon={PlusIcon}
-                    label="Add sub"
-                    accessibilityLabel="Add subscription"
-                    disabled={!editable}
-                    onPress={() => openSheet("add")}
-                  />
-                </Button.Row>
+                <RunwayActions editable={editable} onAdd={() => openSheet("add")} />
               </SurvivalClock>
               <View
                 className="flex-row items-center rounded-t-outer bg-surface px-3 py-gap"
