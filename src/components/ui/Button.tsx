@@ -1,5 +1,6 @@
 import type { Icon as PhosphorIcon } from "phosphor-react-native";
-import { ActivityIndicator, Pressable, Text } from "react-native";
+import { createContext, useContext, type PropsWithChildren } from "react";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { useResolveClassNames } from "uniwind";
 import { Icon } from "./Icon";
 import { labelSize } from "./Typography";
@@ -16,13 +17,17 @@ type Props = {
   | {
       isIconOnly?: false;
       label: string;
+      leadingIcon?: PhosphorIcon;
       trailingIcon?: PhosphorIcon;
       accessibilityLabel?: string;
     }
   | { isIconOnly: true; icon: PhosphorIcon; accessibilityLabel: string }
 );
 
+const InButtonRow = createContext(false);
+
 export function Button(props: Props) {
+  const inRow = useContext(InButtonRow);
   const { secondary, disabled, loading, fullWidth, onPress } = props;
   const labelColor = secondary ? "text-text" : "text-foreground dark:text-text";
   const { color } = useResolveClassNames(labelColor);
@@ -42,15 +47,20 @@ export function Button(props: Props) {
       hitSlop={4}
       onPress={onPress}
       style={props.large ? { minHeight: 52, paddingHorizontal: 24 } : undefined}
-      className={`min-h-control self-start flex-row items-center justify-center gap-gap ${props.pill ? "rounded-full" : "rounded-inner"} active:opacity-75 ${width} ${props.isIconOnly || props.large ? "" : "px-3 py-1"} ${secondary ? "bg-text/10" : "bg-primary"} ${unavailable ? "opacity-60" : ""}`}
+      className={`min-h-control ${inRow ? "grow shrink self-stretch" : "self-start"} flex-row items-center justify-center gap-gap ${props.pill ? "rounded-full" : "rounded-inner"} active:opacity-75 ${width} ${props.isIconOnly || props.large ? "" : "px-3 py-1"} ${secondary ? "bg-text/10" : "bg-primary"} ${unavailable ? "opacity-60" : ""}`}
     >
       {loading && <ActivityIndicator size="small" color={color} />}
+      {!props.isIconOnly && props.leadingIcon && !loading && (
+        <Icon glyph={props.leadingIcon} color={color?.toString()} size={18} />
+      )}
       {props.isIconOnly ? (
         !loading && (
           <Icon glyph={props.icon} color={color?.toString()} size={18} />
         )
       ) : (
-        <Text className={`${labelSize} font-semibold ${labelColor}`}>
+        <Text
+          className={`${labelSize} font-semibold ${labelColor} ${inRow ? "shrink text-center" : ""}`}
+        >
           {props.label}
         </Text>
       )}
@@ -60,3 +70,11 @@ export function Button(props: Props) {
     </Pressable>
   );
 }
+
+Button.Row = function ButtonRow({ children }: PropsWithChildren) {
+  return (
+    <InButtonRow.Provider value={true}>
+      <View className="flex-row gap-gap">{children}</View>
+    </InButtonRow.Provider>
+  );
+};

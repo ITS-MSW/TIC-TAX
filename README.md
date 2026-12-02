@@ -1,6 +1,6 @@
 # TIC-TAX
 
-TIC-TAX is rebuilding its offline freelance ledger in the existing Expo app. Home, Runway and Regrets are accessible from the tab bar. The feature inventory and the reference commit for the working ledger are in [the rebuild backlog](BACKLOG.md).
+TIC-TAX is rebuilding its offline freelance ledger in the existing Expo app. The dock opens Home, Runway and Analytics. Runway → Preview purchase opens the Regrets receipt. The feature inventory and the reference commit for the working ledger are in [the rebuild backlog](BACKLOG.md).
 
 ## Development
 

@@ -1,7 +1,5 @@
 import { useState } from "react";
 import { ActivityIndicator, useWindowDimensions, View } from "react-native";
-import { router } from "expo-router";
-import { ChartBarIcon } from "phosphor-react-native/src/icons/ChartBar";
 import { EyeIcon } from "phosphor-react-native/src/icons/Eye";
 import { EyeSlashIcon } from "phosphor-react-native/src/icons/EyeSlash";
 import {
@@ -37,13 +35,6 @@ export default function HomeScreen() {
       <View className="flex-1 gap-gap py-gap">
         <View className="flex-row justify-end gap-gap px-page">
           {mirageEnabled && <MirageControl scenario={scenario} />}
-          <Button
-            secondary
-            isIconOnly
-            icon={ChartBarIcon}
-            accessibilityLabel="Analytics"
-            onPress={() => router.push("/analytics")}
-          />
           <Button
             secondary
             label={currency.usdRate === null ? "MAD" : "$"}

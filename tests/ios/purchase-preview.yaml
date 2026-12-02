@@ -1,0 +1,59 @@
+appId: com.purple-orca.TIC-TAX
+---
+- stopApp
+- openLink: ${MIRAGE_BUNDLE}
+- tapOn:
+    text: "Close"
+    optional: true
+- extendedWaitUntil:
+    visible: "Total capital"
+    timeout: 60000
+- assertVisible: "2.151,04.MAD"
+- tapOn: "Analytics, tab, 3 of 3"
+- assertVisible: "Total spent"
+- takeScreenshot: analytics
+- tapOn: "Runway, tab, 2 of 3"
+- assertVisible: "Current runway, 123 days.*"
+- takeScreenshot: runway
+- tapOn: "Add subscription"
+- assertVisible: "e.g. Claude"
+- tapOn: "Close"
+- assertVisible: "Preview purchase"
+- tapOn: "Preview purchase"
+- assertVisible: "No items yet"
+- assertNotVisible: "Home, tab, 1 of 3"
+- tapOn: "Add item"
+- tapOn: "e.g. Headphones"
+- inputText: "Headphones"
+- tapOn: "e.g. 500.00"
+- inputText: "400"
+- tapOn: "Add to receipt"
+- tapOn: "Add item"
+- tapOn: "e.g. Headphones"
+- inputText: "Case"
+- tapOn: "e.g. 500.00"
+- inputText: "100"
+- tapOn: "Add to receipt"
+- assertVisible: "2 items"
+- assertVisible: "1.651,04.MAD"
+- takeScreenshot: receipt
+- tapOn: "Back to Runway"
+- assertVisible: "Current runway, 123 days.*"
+- tapOn: "Home, tab, 1 of 3"
+- assertVisible: "2.151,04.MAD"
+- assertNotVisible: "Headphones, -.*"
+- tapOn: "Runway, tab, 2 of 3"
+- tapOn: "Preview purchase"
+- assertVisible: "2 items"
+- tapOn: "Execute Trade"
+- assertVisible: "Current runway, 95 days.*"
+- tapOn: "Home, tab, 1 of 3"
+- assertVisible: "1.651,04.MAD"
+- assertVisible: "Headphones, -400,00.MAD"
+- assertVisible: "Case, -100,00.MAD"
+- openLink: tictax://analytics
+- assertVisible: "Total spent"
+- openLink: tictax://sandbox
+- assertVisible: "No items yet"
+- tapOn: "Back to Runway"
+- assertVisible: "Current runway, 95 days.*"

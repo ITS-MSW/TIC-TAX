@@ -1,15 +1,15 @@
 import { Icon } from "@/src/components/ui/Icon";
 import { useCSSVariable, useResolveClassNames } from "uniwind";
-import { Tabs } from "expo-router";
+import { Tabs, useSegments } from "expo-router";
 import { HouseIcon } from "phosphor-react-native/src/icons/House";
 import { AirplaneTakeoffIcon } from "phosphor-react-native/src/icons/AirplaneTakeoff";
-import { NotepadIcon } from "phosphor-react-native/src/icons/Notepad";
+import { ChartBarIcon } from "phosphor-react-native/src/icons/ChartBar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const tabs = [
   { name: "index", title: "Home", Icon: HouseIcon },
-  { name: "runway", title: "Runway", Icon: AirplaneTakeoffIcon },
-  { name: "sandbox", title: "Regrets", Icon: NotepadIcon },
+  { name: "(runway)", title: "Runway", Icon: AirplaneTakeoffIcon },
+  { name: "analytics", title: "Analytics", Icon: ChartBarIcon },
 ] as const;
 
 export default function TabLayout() {
@@ -18,6 +18,7 @@ export default function TabLayout() {
     "--color-tab-active",
     "--color-text",
   ]);
+  const receiptOpen = useSegments().at(-1) === "sandbox";
   const labelSpacing = useResolveClassNames("mt-gap");
   const { bottom } = useSafeAreaInsets();
   const tabBarPaddingBottom = Math.max(bottom, 12);
@@ -29,6 +30,7 @@ export default function TabLayout() {
         headerShown: false,
         tabBarStyle: {
           backgroundColor: surface?.toString(),
+          display: receiptOpen ? "none" : "flex",
           borderTopWidth: 0,
           height: tabBarHeight,
           paddingBottom: tabBarPaddingBottom,

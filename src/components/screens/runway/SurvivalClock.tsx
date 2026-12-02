@@ -1,5 +1,4 @@
-import { RunwayDial } from "@/src/components/base/charts/RunwayDial";
-import { useState } from "react";
+import { useState, type PropsWithChildren } from "react";
 import { View } from "react-native";
 import { XIcon } from "phosphor-react-native/src/icons/X";
 import type { Subscription } from "@/src/components/data/schema";
@@ -9,49 +8,24 @@ import { Button } from "@/src/components/ui/Button";
 import { PriceTag } from "@/src/components/ui/PriceTag";
 import { SegmentedChoice } from "@/src/components/ui/SegmentedChoice";
 import { Typography } from "@/src/components/ui/Typography";
-import {
-  daysPerMonth,
-  runwayForecast,
-  subscriptionCharge,
-} from "@/src/lib/runway";
+import { runwayForecast, subscriptionCharge } from "@/src/lib/runway";
+import { ForecastOutcome } from "./ForecastOutcome";
+import { RunwayReadout } from "./RunwayReadout";
 
 const horizons = ["15d", "30d", "60d", "90d"];
-
-function Outcome({
-  label,
-  forecast,
-}: {
-  label: string;
-  forecast: ReturnType<typeof runwayForecast>;
-}) {
-  const gap = forecast.remainingCents < 0;
-  return (
-    <View className="flex-row flex-wrap items-center justify-between gap-x-gap">
-      <View style={{ flexGrow: 1, flexBasis: 96 }}>
-        <Typography variant="caption">{label}</Typography>
-      </View>
-      <PriceTag
-        whole
-        cents={Math.abs(forecast.remainingCents)}
-        variant="heading"
-        tone={gap ? "outflow" : "inflow"}
-        suffix={gap ? " short" : " left"}
-      />
-    </View>
-  );
-}
 
 export function SurvivalClock({
   capital,
   burn,
   excluding,
   onClear,
-}: {
+  children,
+}: PropsWithChildren<{
   capital?: number;
   burn: number;
   excluding?: Subscription;
   onClear: () => void;
-}) {
+}>) {
   const [picked, setChoice] = useState("30d");
   const [hidden] = useBalanceVisibility();
   const choice = horizons.includes(picked) ? picked : "30d";
@@ -69,26 +43,8 @@ export function SurvivalClock({
       : undefined;
   return (
     <View className="gap-gap p-page">
-      <View className="items-center gap-gap">
-        <Typography variant="caption">Current runway</Typography>
-        {!hidden && current ? (
-          <RunwayDial days={current.daysCovered} />
-        ) : (
-          <Typography
-            variant="amount"
-            accessibilityRole="header"
-            accessibilityLabel={hidden ? "Runway hidden" : "Runway unavailable"}
-          >
-            {hidden ? "••••" : "—"}
-          </Typography>
-        )}
-        <PriceTag
-          whole
-          cents={burn / daysPerMonth}
-          variant="caption"
-          suffix=" / day including tax"
-        />
-      </View>
+      <RunwayReadout days={current?.daysCovered} burn={burn} hidden={hidden} />
+      {children}
       {!hidden &&
         (current ? (
           <View className="pt-gap">
@@ -106,8 +62,8 @@ export function SurvivalClock({
                 {preview && excluding ? (
                   <View className="flex-row items-center gap-gap">
                     <View className="flex-1 gap-gap">
-                      <Outcome label="Current plan" forecast={current} />
-                      <Outcome
+                      <ForecastOutcome label="Current plan" forecast={current} />
+                      <ForecastOutcome
                         label={`Without ${excluding.name}`}
                         forecast={preview}
                       />

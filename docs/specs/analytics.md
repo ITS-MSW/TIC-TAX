@@ -1,6 +1,6 @@
 # Spending analytics
 
-Open Analytics from the chart button in Home’s top bar. Both charts use the same inclusive range of local ledger dates. Start with the current calendar month and the preceding two months, ending today. Offer this month, the last two or three calendar months, and a custom start and end chosen on a calendar.
+Open Analytics from the third dock tab or directly at `/analytics`. Both charts use the same inclusive range of local ledger dates. Start with the current calendar month and the preceding two months, ending today. Offer this month, the last two or three calendar months, and a custom start and end chosen on a calendar.
 
 Count recorded outflows once at their posted amount, including tax. Exclude income, undated entries and unposted commitments. Keep calculations in integer cents and use the shared price formatter and currency preference.
 

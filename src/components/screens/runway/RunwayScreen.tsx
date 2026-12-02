@@ -1,5 +1,8 @@
 import { portraitRatio } from "@/src/assets/stillia/portrait";
 import { useRef, useState } from "react";
+import { router } from "expo-router";
+import { PlusIcon } from "phosphor-react-native/src/icons/Plus";
+import { ReceiptIcon } from "phosphor-react-native/src/icons/Receipt";
 import { FlatList, Pressable, View } from "react-native";
 import { PencilSimpleIcon } from "phosphor-react-native/src/icons/PencilSimple";
 import { useCSSVariable } from "uniwind";
@@ -27,8 +30,6 @@ export default function RunwayScreen() {
   const { data, scenario } = useCapital();
   const pageInset =
     parseFloat(String(useCSSVariable("--spacing-page"))) || 0;
-  const siblingGap =
-    parseFloat(String(useCSSVariable("--spacing-gap"))) || 0;
   const list = useRef<FlatList<Subscription>>(null);
   const [previewId, setPreviewId] = useState<string | null>(null);
   const excluding = data.subscriptions.find((item) => item.id === previewId);
@@ -95,19 +96,25 @@ export default function RunwayScreen() {
                 excluding={excluding}
                 burn={burn}
                 onClear={() => setPreviewId(null)}
-              />
-              <View
-                className="px-page"
-                style={{ paddingBottom: siblingGap }}
               >
-                <Button
-                  pill
-                  fullWidth
-                  label="Add subscription"
-                  disabled={!editable}
-                  onPress={() => openSheet("add")}
-                />
-              </View>
+                <Button.Row>
+                  <Button
+                    pill
+                    secondary
+                    leadingIcon={ReceiptIcon}
+                    label="Preview purchase"
+                    onPress={() => router.navigate("/sandbox")}
+                  />
+                  <Button
+                    pill
+                    leadingIcon={PlusIcon}
+                    label="Add sub"
+                    accessibilityLabel="Add subscription"
+                    disabled={!editable}
+                    onPress={() => openSheet("add")}
+                  />
+                </Button.Row>
+              </SurvivalClock>
               <View
                 className="flex-row items-center rounded-t-outer bg-surface px-3 py-gap"
                 style={{ marginHorizontal: pageInset }}

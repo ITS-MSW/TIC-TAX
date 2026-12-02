@@ -1,7 +1,5 @@
 import { useMemo, useState } from "react";
-import { router } from "expo-router";
 import { ActivityIndicator, useWindowDimensions, View } from "react-native";
-import { ArrowLeftIcon } from "phosphor-react-native/src/icons/ArrowLeft";
 import { SpendingBreakdown } from "@/src/components/base/charts/SpendingBreakdown";
 import { SpendingCalendar } from "@/src/components/base/charts/SpendingCalendar";
 import { useCapital } from "@/src/components/data/capital";
@@ -31,14 +29,6 @@ export default function AnalyticsScreen() {
       <View
         className={`flex-row flex-wrap items-center gap-gap py-gap ${width < 360 ? "px-3" : "px-page"}`}
       >
-        <Button
-          pill
-          secondary
-          isIconOnly
-          icon={ArrowLeftIcon}
-          accessibilityLabel="Back to Home"
-          onPress={() => router.dismissTo("/")}
-        />
         <View style={{ flexGrow: 1 }}>
           <Typography variant="pageHeading">Analytics</Typography>
         </View>

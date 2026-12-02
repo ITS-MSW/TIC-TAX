@@ -10,7 +10,7 @@ With an empty list, show a short receipt with “No items yet” and the Add ite
 
 ## Draft and preview
 
-Add item opens the shared sheet with a name and a price in MAD. Accept a trimmed, nonempty name and a positive price with up to two decimal places. After adding, clear the fields and close the sheet. Keep the draft in the Regrets screen across tab switches while mounted. Support long-press removal and an equivalent labeled accessibility action. Adding and removing items only changes the preview.
+Add item opens the shared sheet with a name and a price in MAD. Accept a trimmed, nonempty name and a positive price with up to two decimal places. After adding, clear the fields and close the sheet. Keep added items in memory for the app session. Back returns to Runway without posting; reopening the receipt restores those items. Support long-press removal and an equivalent labeled accessibility action. Adding and removing items only changes the preview.
 
 Calculate in integer MAD cents and use PriceTag for currency display. Cash after purchase is today's Home capital minus the draft total, including a negative result. Invoice needed is the draft total divided by 0.99 and rounded up to the next cent when necessary.
 
@@ -24,6 +24,6 @@ Execute Trade records one outflow per item using the current ledger's recordTran
 
 ## Ownership and verification
 
-The existing sandbox route opens RegretsScreen under src/components/screens/regrets/. The screen owns the draft and receipt. LedgerPage owns the canvas, src/lib/runway.ts owns the shared forecast, and src/components/data/capital.ts owns writes. Use the existing sheet, fields, buttons, typography and theme tokens.
+Runway’s Preview purchase button and the existing `/sandbox` link open the same full-screen receipt with no dock. Real sessions require setup or unlock before either route displays. The receipt owns presentation; the session draft holds outstanding items and clears after a successful execution. LedgerPage owns the canvas, src/lib/runway.ts owns the shared forecast, and src/components/data/capital.ts owns writes. Use the existing sheet, fields, buttons, typography and theme tokens.
 
-Verify the receipt in light and dark appearances, a tab switch with a draft, removal, a balance shortfall, zero burn and balance privacy. Follow a recorded purchase through Runway and Home and check that a retry only records outstanding items.
+Verify the receipt in light and dark appearances, Back, a dock switch and re-entry with a draft, removal, a balance shortfall, zero burn and balance privacy. Follow a recorded purchase through Runway and Home and check that a retry only records outstanding items.
