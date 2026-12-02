@@ -122,15 +122,69 @@ function Hair() {
   );
 }
 
+export const stilliaShirt = "#392548";
+
+function Sunglasses({ lifted }: { lifted: boolean }) {
+  return (
+    <G transform={lifted ? "translate(18 -340) rotate(-6 588 640)" : undefined}>
+      <Defs>
+        <LinearGradient id="stillia-lens" x1="0%" y1="0%" x2="85%" y2="100%">
+          <Stop stopColor="#533b67" />
+          <Stop offset=".42" stopColor="#302637" />
+          <Stop offset="1" stopColor="#211a2b" />
+        </LinearGradient>
+      </Defs>
+      <Path
+        d="M276 610L330 632 M548 627Q586 594 626 627 M844 632L892 606"
+        stroke={ink}
+        strokeWidth={17}
+        strokeLinecap="round"
+        fill="none"
+      />
+      {[441, 733].map((cx) => (
+        <G key={cx}>
+          <Circle
+            cx={cx}
+            cy={638}
+            r={113}
+            fill="url(#stillia-lens)"
+            stroke={ink}
+            strokeWidth={15}
+          />
+          <Path
+            d={`M${cx - 82} 599Q${cx - 57} 551 ${cx - 13} 549`}
+            fill="none"
+            stroke="#a790b7"
+            strokeOpacity={0.64}
+            strokeWidth={8}
+            strokeLinecap="round"
+          />
+        </G>
+      ))}
+    </G>
+  );
+}
+
 export function FrontPortrait({
   mood,
   fadeBottom = false,
+  poster,
 }: {
   mood: RunwayMood;
   fadeBottom?: boolean;
+  poster?: { width: number; height: number; lifted: boolean };
 }) {
   const fadeId = useId().replace(/[^a-zA-Z0-9]/g, "");
   const fadeGradientId = `${fadeId}gradient`;
+  // Keep the neckline at the bottom and let both shoulders reach the screen edges.
+  const frameWidth = poster
+    ? Math.max(1380, (1550 * poster.width) / poster.height)
+    : 1122;
+  const frameHeight = poster
+    ? (frameWidth * poster.height) / poster.width
+    : 1402;
+  const left = (1122 - frameWidth) / 2;
+  const right = 1122 - left;
   const artwork = (
     <G mask={fadeBottom ? `url(#${fadeId})` : undefined}>
       <Path
@@ -197,15 +251,36 @@ export function FrontPortrait({
       />
       <FrontEye mood={mood} />
       <FrontEye mood={mood} right />
+      {poster && (
+        <>
+          <Path
+            fill={stilliaShirt}
+            d={`M420 1098Q562 1182 712 1098C770 1150 835 1150 967 1186Q${right - 80} 1240 ${right + 2} 1454V1530H${left - 2}V1454Q${left + 80} 1240 173 1186C306 1150 372 1150 420 1098Z`}
+          />
+          <Path
+            d="M420 1098Q562 1182 712 1098L728 1110Q564 1212 405 1110Z"
+            fill="#50365f"
+          />
+          <Sunglasses lifted={poster.lifted} />
+        </>
+      )}
     </G>
   );
   return (
     <Svg
       width="100%"
       height="100%"
-      viewBox="0 0 1122 1402"
+      viewBox={
+        poster
+          ? `${left} ${1500 - frameHeight} ${frameWidth} ${frameHeight}`
+          : "0 0 1122 1402"
+      }
       accessibilityRole="image"
-      accessibilityLabel={`Stillia · ${mood}`}
+      accessibilityLabel={
+        poster
+          ? "Stillia in round sunglasses and a plum crewneck"
+          : `Stillia · ${mood}`
+      }
     >
       <Paint />
       {fadeBottom && (
