@@ -1,7 +1,7 @@
 {
   "name": "tic-tax",
   "main": "expo-router/entry",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "scripts": {
     "start": "EXPO_UNSTABLE_MCP_SERVER=1 expo start --dev-client",
     "dev": "EXPO_UNSTABLE_MCP_SERVER=1 expo start --dev-client --clear",
