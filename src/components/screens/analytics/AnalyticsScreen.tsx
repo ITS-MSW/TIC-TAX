@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { router } from "expo-router";
-import { ActivityIndicator, ScrollView, View } from "react-native";
+import { ActivityIndicator, useWindowDimensions, View } from "react-native";
 import { ArrowLeftIcon } from "phosphor-react-native/src/icons/ArrowLeft";
 import { SpendingBreakdown } from "@/src/components/base/charts/SpendingBreakdown";
 import { SpendingCalendar } from "@/src/components/base/charts/SpendingCalendar";
@@ -12,10 +12,12 @@ import { PriceTag } from "@/src/components/ui/PriceTag";
 import { Sheet } from "@/src/components/ui/Sheet";
 import { Typography } from "@/src/components/ui/Typography";
 import { dayOf, dayLabel, spendingInRange } from "@/src/lib/spending";
+import { GoalsList } from "./GoalsList";
 import { RangePicker, rangeFor, type Period } from "./RangePicker";
 
 export default function AnalyticsScreen() {
   const { data, scenario } = useCapital();
+  const { width } = useWindowDimensions();
   const [period, setPeriod] = useState<Period>("Last 3 months");
   const [open, setOpen] = useState(false);
   const today = dayOf(localDay(new Date()));
@@ -26,7 +28,9 @@ export default function AnalyticsScreen() {
   );
   return (
     <LedgerPage>
-      <View className="flex-row items-center gap-gap px-page py-gap">
+      <View
+        className={`flex-row flex-wrap items-center gap-gap py-gap ${width < 360 ? "px-3" : "px-page"}`}
+      >
         <Button
           pill
           secondary
@@ -35,7 +39,7 @@ export default function AnalyticsScreen() {
           accessibilityLabel="Back to Home"
           onPress={() => router.dismissTo("/")}
         />
-        <View className="flex-1">
+        <View style={{ flexGrow: 1 }}>
           <Typography variant="pageHeading">Analytics</Typography>
         </View>
         <Button
@@ -53,11 +57,11 @@ export default function AnalyticsScreen() {
       ) : scenario === "Error" ? (
         <View className="p-page">
           <Typography accessibilityRole="alert">
-            Couldn’t load spending.
+            Couldn’t load analytics.
           </Typography>
         </View>
       ) : (
-        <ScrollView contentContainerClassName="gap-gap px-page pt-4 pb-12">
+        <GoalsList>
           <View className="gap-gap pb-3">
             <Typography variant="caption">Total spent</Typography>
             <PriceTag cents={spending.total} variant="amount" />
@@ -74,7 +78,7 @@ export default function AnalyticsScreen() {
             peak={spending.peak}
           />
           <SpendingBreakdown groups={spending.groups} total={spending.total} />
-        </ScrollView>
+        </GoalsList>
       )}
       <Sheet visible={open} title="Date range" onClose={() => setOpen(false)}>
         <RangePicker

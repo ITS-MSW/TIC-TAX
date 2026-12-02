@@ -9,6 +9,7 @@ import {
   defaultSubscriptionTaxRate,
   subscriptionTaxRates,
   type SubscriptionTaxRate,
+  type Goal,
   type LedgerData,
   type Transaction,
   type TransactionPreset,
@@ -23,6 +24,7 @@ export const scenarios = ["Populated", "Empty", "Loading", "Error"] as const;
 export type Scenario = (typeof scenarios)[number];
 
 const empty: LedgerData = {
+  goals: [],
   dailyCapitalCents: [],
   transactions: [],
   subscriptions: [],
@@ -300,5 +302,80 @@ export function removeSubscription(id: string) {
   commit({
     ...data,
     subscriptions: data.subscriptions.filter((item) => item.id !== id),
+  });
+}
+
+export function availableForGoals(data: LedgerData) {
+  return (
+    (data.dailyCapitalCents.at(-1) ?? 0) -
+    data.goals.reduce((sum, goal) => sum + goal.allocatedCents, 0)
+  );
+}
+
+export function saveGoal(
+  name: string,
+  targetCents: number | null,
+  deadline?: string,
+  id?: string,
+) {
+  refreshLedger();
+  const { data, scenario } = current;
+  if (!canEditCapital(scenario)) return "Goals are unavailable.";
+  if (!name.trim()) return "Enter a goal name.";
+  if (
+    targetCents === null ||
+    !Number.isSafeInteger(targetCents) ||
+    targetCents <= 0
+  )
+    return "Enter a positive target in MAD.";
+  if (deadline !== undefined) {
+    const time = Date.parse(deadline);
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(deadline) ||
+      !Number.isFinite(time) ||
+      new Date(time).toISOString().slice(0, 10) !== deadline
+    )
+      return "Choose a valid deadline.";
+  }
+  const previous = data.goals.find((goal) => goal.id === id);
+  if (id !== undefined && !previous) return "This goal is unavailable.";
+  const allocatedCents = previous?.allocatedCents ?? 0;
+  if (targetCents < allocatedCents)
+    return "Release funds before lowering the target below its allocation.";
+  const goal: Goal = {
+    id: id ?? `goal-${nextId++}`,
+    name: name.trim(),
+    targetCents,
+    deadline,
+    allocatedCents,
+  };
+  commit({
+    ...data,
+    goals: previous
+      ? data.goals.map((item) => (item.id === id ? goal : item))
+      : [...data.goals, goal],
+  });
+}
+
+export function adjustGoalFunding(id: string, delta: number) {
+  refreshLedger();
+  const { data, scenario } = current;
+  const goal = data.goals.find((item) => item.id === id);
+  if (!canEditCapital(scenario) || !goal) return "This goal is unavailable.";
+  if (!Number.isSafeInteger(delta) || !delta)
+    return "Enter a positive amount in MAD.";
+  if (delta > goal.targetCents - goal.allocatedCents)
+    return "That amount exceeds the goal target.";
+  if (delta > 0 && delta > availableForGoals(data))
+    return "That amount exceeds your available balance.";
+  if (-delta > goal.allocatedCents)
+    return "That amount exceeds the funds in this goal.";
+  commit({
+    ...data,
+    goals: data.goals.map((item) =>
+      item.id === id
+        ? { ...item, allocatedCents: item.allocatedCents + delta }
+        : item,
+    ),
   });
 }

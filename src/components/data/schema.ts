@@ -29,7 +29,16 @@ export type Subscription = {
   schedule?: { day: number; nextDate: string };
 };
 
+export type Goal = {
+  id: string;
+  name: string;
+  targetCents: number;
+  allocatedCents: number;
+  deadline?: string;
+};
+
 export type LedgerData = {
+  goals: readonly Goal[];
   /** Daily closes, oldest first. The last entry is today's capital in MAD cents. */
   dailyCapitalCents: readonly number[];
   /** Most recent first. Inflows are positive and outflows are negative. */
