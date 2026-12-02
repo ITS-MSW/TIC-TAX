@@ -1,0 +1,27 @@
+appId: com.purple-orca.TIC-TAX
+---
+- stopApp
+- openLink: ${REAL_BUNDLE}
+- extendedWaitUntil:
+    visible: "Enter your PIN"
+    timeout: 60000
+- stopApp
+- openLink: ${MIRAGE_BUNDLE}
+- extendedWaitUntil:
+    visible: "Total capital"
+    timeout: 60000
+- openLink: tictax://sandbox
+- assertVisible: "No items yet"
+- pressKey: Home
+- openLink: tictax://sandbox
+- assertVisible: "No items yet"
+- stopApp
+- openLink: ${MIRAGE_BUNDLE}
+- extendedWaitUntil:
+    visible: "Total capital"
+    timeout: 60000
+- stopApp
+- openLink: ${REAL_BUNDLE}
+- extendedWaitUntil:
+    visible: "Enter your PIN"
+    timeout: 60000

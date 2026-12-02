@@ -15,10 +15,11 @@
     },
     "android": {
       "versionCode": 2,
+      "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./src/assets/images/android-icon.png",
-        "backgroundImage": "./src/assets/images/android-icon.png",
-        "monochromeImage": "./src/assets/images/android-icon.png"
+        "backgroundColor": "#340554",
+        "monochromeImage": "./src/assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.purpleorca.TICTAX"
@@ -42,17 +43,18 @@
         {
           "image": "./src/assets/images/splash-icon.png",
           "imageWidth": 200,
+          "android": {
+            "imageWidth": 188
+          },
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff",
+          "backgroundColor": "#340554",
           "dark": {
-            "backgroundColor": "#000000"
+            "backgroundColor": "#340554"
           }
         }
       ],
-      "expo-font",
-      "expo-image",
-      "expo-web-browser",
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

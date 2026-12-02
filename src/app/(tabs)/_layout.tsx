@@ -1,8 +1,24 @@
+import { Icon } from "@/src/components/ui/Icon";
+import { useCSSVariable, useResolveClassNames } from "uniwind";
 import { Tabs } from "expo-router";
-import { Activity, PlaneTakeoff } from "lucide-react-native";
+import { HouseIcon } from "phosphor-react-native/src/icons/House";
+import { AirplaneTakeoffIcon } from "phosphor-react-native/src/icons/AirplaneTakeoff";
+import { ChartBarIcon } from "phosphor-react-native/src/icons/ChartBar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+const tabs = [
+  { name: "index", title: "Home", Icon: HouseIcon },
+  { name: "runway", title: "Runway", Icon: AirplaneTakeoffIcon },
+  { name: "analytics", title: "Analytics", Icon: ChartBarIcon },
+] as const;
+
 export default function TabLayout() {
+  const [surface, accent, text] = useCSSVariable([
+    "--color-canvas",
+    "--color-tab-active",
+    "--color-text",
+  ]);
+  const labelSpacing = useResolveClassNames("mt-gap");
   const { bottom } = useSafeAreaInsets();
   const tabBarPaddingBottom = Math.max(bottom, 12);
   const tabBarHeight = 62 + tabBarPaddingBottom;
@@ -12,45 +28,40 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: "#06000A",
-          borderTopColor: "rgba(255,255,255,0.05)",
+          backgroundColor: surface?.toString(),
+          borderTopWidth: 0,
           height: tabBarHeight,
           paddingBottom: tabBarPaddingBottom,
           paddingTop: 10,
           elevation: 0,
           shadowOpacity: 0,
         },
-        tabBarActiveTintColor: "#C200FB",
-        tabBarInactiveTintColor: "rgba(255,255,255,0.2)",
+        tabBarActiveTintColor: accent?.toString(),
+        tabBarInactiveTintColor: text?.toString(),
         tabBarLabelStyle: {
           fontSize: 12,
           fontWeight: "bold",
-          marginTop: 4,
+          ...labelSpacing,
         },
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Pulse",
-          tabBarIcon: ({ color, focused }) => (
-            <Activity size={24} color={color} strokeWidth={focused ? 3 : 2} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="runway"
-        options={{
-          title: "Runway",
-          tabBarIcon: ({ color, focused }) => (
-            <PlaneTakeoff
-              size={24}
-              color={color}
-              strokeWidth={focused ? 3 : 2}
-            />
-          ),
-        }}
-      />
+      {tabs.map(({ name, title, Icon: glyph }) => (
+        <Tabs.Screen
+          key={name}
+          name={name}
+          options={{
+            title,
+            tabBarIcon: ({ color, focused, size }) => (
+              <Icon
+                glyph={glyph}
+                color={typeof color === "string" ? color : undefined}
+                size={size}
+                weight={focused ? "fill" : "duotone"}
+              />
+            ),
+          }}
+        />
+      ))}
     </Tabs>
   );
 }

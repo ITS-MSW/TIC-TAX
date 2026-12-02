@@ -1,40 +1,37 @@
 @import "tailwindcss";
 @import "uniwind";
-@import "heroui-native/styles";
 
-@source '../node_modules/heroui-native/lib';
-
-@theme {
-  --color-accent: var(--color-plum-charcoal);
-  --color-background: var(--color-plum-black);
-  --color-foreground: #ffffff;
-  --color-muted: #a59ab2;
-  --color-border: #2b2034;
-
-  /* Plum Color Palette */
-  --color-plum-night: #3e1444;
-  --color-plum-deep: #260c35;
-  --color-plum-charcoal: #190924;
-  --color-plum-midnight: #0e0314;
-  --color-plum-black: #06000a;
+@theme static {
+  --color-primary: #8338ec;
+  --color-secondary: #10002b;
+  --color-foreground: var(--color-canvas);
+  --color-edge: color-mix(in srgb, var(--color-text) 52%, var(--color-canvas));
+  --color-selection: color-mix(in srgb, var(--color-primary) 15%, transparent);
+  --color-backdrop: rgb(0 0 0 / 60%);
+  --spacing-gap: 8px;
+  --spacing-page: 20px;
+  --spacing-control: 36px;
+  --radius-outer: 16px;
+  --radius-inner: calc(var(--radius-outer) / 2);
 }
 
 @layer theme {
   :root {
     @variant light {
-      --color-accent: var(--color-plum-charcoal);
-      --color-background: var(--color-plum-black);
-      --color-foreground: #ffffff;
-      --color-muted: #a59ab2;
-      --color-border: #2b2034;
+      --color-inflow: #14683f;
+      --color-outflow: #aa3044;
+      --color-canvas: var(--color-white);
+      --color-text: var(--color-black);
+      --color-surface: color-mix(in srgb, var(--color-secondary) 4%, var(--color-canvas));
+      --color-tab-active: var(--color-primary);
     }
-
     @variant dark {
-      --color-accent: var(--color-plum-charcoal);
-      --color-background: var(--color-plum-black);
-      --color-foreground: #ffffff;
-      --color-muted: #a59ab2;
-      --color-border: #2b2034;
+      --color-inflow: #69dc9c;
+      --color-outflow: #ff8a95;
+      --color-canvas: var(--color-black);
+      --color-text: var(--color-white);
+      --color-surface: var(--color-secondary);
+      --color-tab-active: color-mix(in srgb, var(--color-primary) 65%, var(--color-text));
     }
   }
 }

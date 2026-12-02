@@ -1,72 +1,106 @@
-import { Flame, Skull } from "lucide-react-native";
+import { useState, type PropsWithChildren } from "react";
 import { View } from "react-native";
+import { XIcon } from "phosphor-react-native/src/icons/X";
+import type { Subscription } from "@/src/components/data/schema";
+import { useBalanceVisibility } from "@/src/components/data/currency";
+import { Card } from "@/src/components/ui/Card";
+import { Button } from "@/src/components/ui/Button";
+import { PriceTag } from "@/src/components/ui/PriceTag";
+import { SegmentedChoice } from "@/src/components/ui/SegmentedChoice";
+import { Typography } from "@/src/components/ui/Typography";
+import { runwayForecast, subscriptionCharge } from "@/src/lib/runway";
+import { ForecastOutcome } from "./ForecastOutcome";
+import { RunwayReadout } from "./RunwayReadout";
 
-import { Text } from "@/src/components/ui/text";
-import { Card } from "heroui-native";
-
-export interface SurvivalClockProps {
-  runwayMonths: number;
-  monthlyBurn: number;
-  safeToSpend: number;
-  financeLoading: boolean;
-  isCritical: boolean;
-  formatRunway: (months: number) => string;
-  formatCurrency: (amount: number) => string;
-}
+const horizons = ["15d", "30d", "60d", "90d"];
 
 export function SurvivalClock({
-  runwayMonths,
-  monthlyBurn,
-  safeToSpend,
-  financeLoading,
-  isCritical,
-  formatRunway,
-  formatCurrency,
-}: SurvivalClockProps) {
+  capital,
+  burn,
+  excluding,
+  onClear,
+  children,
+}: PropsWithChildren<{
+  capital?: number;
+  burn: number;
+  excluding?: Subscription;
+  onClear: () => void;
+}>) {
+  const [picked, setChoice] = useState("30d");
+  const [hidden] = useBalanceVisibility();
+  const choice = horizons.includes(picked) ? picked : "30d";
+  const horizon = parseInt(choice, 10);
+  const current =
+    capital === undefined ? undefined : runwayForecast(capital, burn, horizon);
+  const shortfall = current !== undefined && current.remainingCents < 0;
+  const preview =
+    excluding && capital !== undefined
+      ? runwayForecast(
+          capital,
+          burn - subscriptionCharge(excluding).totalCents,
+          horizon,
+        )
+      : undefined;
   return (
-    <View className="items-center gap-2">
-      <View className="flex-row items-center gap-2">
-        {isCritical ? (
-          <Skull size={18} color="#ef4444" />
+    <View className="gap-gap p-page">
+      <RunwayReadout days={current?.daysCovered} burn={burn} hidden={hidden} />
+      {children}
+      {!hidden &&
+        (current ? (
+          <View className="pt-gap">
+            <View className="self-center" style={{ marginBottom: -12, zIndex: 1 }}>
+              <SegmentedChoice
+                compact
+                label="Planning horizon"
+                options={horizons}
+                value={choice}
+                onChange={setChoice}
+              />
+            </View>
+            <Card>
+              <View accessibilityLiveRegion="polite" className="gap-gap pt-gap">
+                {preview && excluding ? (
+                  <View className="flex-row items-center gap-gap">
+                    <View className="flex-1 gap-gap">
+                      <ForecastOutcome label="Current plan" forecast={current} />
+                      <ForecastOutcome
+                        label={`Without ${excluding.name}`}
+                        forecast={preview}
+                      />
+                    </View>
+                    <Button
+                      pill
+                      isIconOnly
+                      secondary
+                      icon={XIcon}
+                      accessibilityLabel="End preview"
+                      onPress={onClear}
+                    />
+                  </View>
+                ) : (
+                  <View className="items-center">
+                    <PriceTag
+                      whole
+                      centered
+                      animated
+                      cents={Math.abs(current.remainingCents)}
+                      variant="amount"
+                      tone={shortfall ? "outflow" : "inflow"}
+                    />
+                    <Typography variant="caption">
+                      {shortfall ? `Short by day ${horizon}` : "Projected balance"}
+                    </Typography>
+                  </View>
+                )}
+              </View>
+            </Card>
+          </View>
         ) : (
-          <Flame size={18} color="#22c55e" />
-        )}
-        <Text
-          className={
-            isCritical
-              ? "text-red-500 tracking-widest"
-              : "text-green-500 tracking-widest"
-          }
-        >
-          The Survival Clock
-        </Text>
-      </View>
-
-      <View className="items-center">
-        <Text
-          className={`text-8xl tracking-tighter ${isCritical ? "text-red-500" : "text-foreground"}`}
-        >
-          {formatRunway(runwayMonths)}
-        </Text>
-      </View>
-
-      <Card className="bg-accent rounded-xl px-8 py-4 flex-row items-center gap-6 border">
-        <View>
-          <Text variant="small">Monthly Burn</Text>
-          <Text variant="large" className="text-foreground">
-            {formatCurrency(monthlyBurn).replace("+ ", "")}
-          </Text>
-        </View>
-        <View className="w-px h-10 bg-white" />
-        <View>
-          <Text variant="small">Safe Capital</Text>
-          <Text variant="large" className="text-foreground">
-            {financeLoading
-              ? "..."
-              : formatCurrency(safeToSpend).replace("+ ", "")}
-          </Text>
-        </View>
-      </Card>
+          <Typography variant="caption">Add a balance on Home</Typography>
+        ))}
+      {hidden && excluding && (
+        <Button pill secondary label="End preview" onPress={onClear} />
+      )}
     </View>
   );
 }
