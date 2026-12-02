@@ -16,6 +16,7 @@ export interface Database {
 
 export type Change =
   | { type: "post"; row: Transaction & { date: string } }
+  | { type:"reverse"; id:string; recordedAt:string }
   | { type: "adjust"; cents: number }
   | { type: "preset"; value: TransactionPreset }
   | { type: "service"; value: Subscription }
@@ -27,6 +28,7 @@ const schema = `
   CREATE TABLE operations (key TEXT PRIMARY KEY, request TEXT NOT NULL) STRICT;
   CREATE TABLE adjustments (key TEXT PRIMARY KEY REFERENCES operations(key), day TEXT NOT NULL, cents INTEGER NOT NULL) STRICT;
   CREATE TABLE postings (seq INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE, day TEXT NOT NULL, cents INTEGER NOT NULL CHECK(cents<>0), details TEXT NOT NULL CHECK(json_valid(details))) STRICT;
+  CREATE TABLE corrections (posting TEXT PRIMARY KEY REFERENCES postings(id), key TEXT NOT NULL UNIQUE REFERENCES operations(key), day TEXT NOT NULL, recordedAt TEXT NOT NULL) STRICT;
   CREATE TABLE entities (kind TEXT NOT NULL, id TEXT NOT NULL, value TEXT NOT NULL CHECK(json_valid(value)), PRIMARY KEY(kind,id)) STRICT;
   PRAGMA user_version=1;
 `;
@@ -84,13 +86,15 @@ export class Ledger {
       "SELECT day,cents FROM adjustments",
     ))
       add(row.day, row.cents);
+    const corrections = new Map(this.db.getAllSync<{posting:string;key:string;day:string;recordedAt:string}>("SELECT * FROM corrections").map(c=>[c.posting,{id:c.key,date:c.day,recordedAt:c.recordedAt}]));
     const transactions = this.db
       .getAllSync<{ id: string; day: string; cents: number; details: string }>(
         "SELECT id,day,cents,details FROM postings ORDER BY day DESC, seq DESC",
       )
       .map(({ id, day, cents, details }): Transaction => {
-        add(day, cents);
-        return { ...JSON.parse(details), id, date: day, amountCents: cents };
+        const reversed=corrections.get(id);
+        if(!reversed) add(day, cents);
+        return { ...JSON.parse(details), id, date: day, amountCents: cents, reversed };
       });
     const balances: number[] = [];
     const days = [...deltas.keys()].sort();
@@ -158,6 +162,8 @@ export class Ledger {
             checked(amountCents),
             JSON.stringify(details),
           );
+        } else if(change.type==="reverse") {
+          this.db.runSync("INSERT INTO corrections VALUES(?,?,?,?)",change.id,key,today,change.recordedAt);
         } else if (change.type === "adjust") {
           this.db.runSync(
             "INSERT INTO adjustments VALUES(?,?,?)",

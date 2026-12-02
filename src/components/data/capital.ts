@@ -216,6 +216,7 @@ function submit(action: Action, key: string) {
     return error instanceof Error ? error.message : "Couldn’t save. Try again.";
   }
 }
+export const reverseTransaction=(id:string)=>submit({type:"reverse",id},"reverse/"+id);
 export const recordTransaction = (
   entry: Omit<Transaction, "id" | "date">,
   key = operationKey(),

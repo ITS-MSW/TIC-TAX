@@ -39,7 +39,7 @@ export function spendingInRange(
   let total = 0;
   let peak = 0;
   for (const item of transactions) {
-    if (!item.date || item.amountCents >= 0) continue;
+    if (item.reversed || !item.date || item.amountCents >= 0) continue;
     const day = dayOf(item.date);
     if (!Number.isInteger(day) || day < range.start || day > range.end)
       continue;

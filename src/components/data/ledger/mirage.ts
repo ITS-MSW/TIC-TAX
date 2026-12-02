@@ -30,6 +30,10 @@ export function applySession(
             (b.date ?? "").localeCompare(a.date ?? ""),
           ),
         };
+    } else if (c.type === "reverse") {
+      const row=data.transactions.find(t=>t.id===c.id)!;
+      const age=row.date ? (Date.parse(today)-Date.parse(row.date))/86400000 : 0;
+      data={...data,dailyCapitalCents:data.dailyCapitalCents.map((n,i)=>i>=data.dailyCapitalCents.length-1-age ? checked(n-row.amountCents) : n),transactions:data.transactions.map(t=>t===row ? {...t,reversed:{id:"reverse/"+row.id,date:today,recordedAt:c.recordedAt}} : t)};
     } else if (c.type === "remove") {
       data =
         c.collection === "preset"

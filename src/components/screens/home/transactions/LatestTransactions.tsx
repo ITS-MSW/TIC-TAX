@@ -25,6 +25,7 @@ function TransactionRow({
       <TransactionIcon name={item.icon} inflow={inflow} />
       <View className="flex-1">
         <Typography>{item.name}</Typography>
+        {item.reversed && <Typography variant="caption">Reversed</Typography>}
       </View>
       <PriceTag
         cents={item.amountCents}
@@ -44,6 +45,7 @@ export function LatestTransactions({
   const [selected, setSelected] = useState<Transaction | null>(null);
   const [history, setHistory] = useState(false);
   const { height } = useWindowDimensions();
+  const active=transactions.filter(t=>!t.reversed);
   return (
     <>
       <View className="mx-2 shrink overflow-hidden rounded-outer bg-surface px-3 py-2">
@@ -67,8 +69,8 @@ export function LatestTransactions({
           showsVerticalScrollIndicator={false}
           className="grow-0"
         >
-          {transactions.length ? (
-            transactions
+          {active.length ? (
+            active
               .slice(0, 8)
               .map((item) => (
                 <TransactionRow
@@ -113,7 +115,7 @@ export function LatestTransactions({
         {selected && (
           <TransactionDetails
             key={selected.id}
-            item={selected}
+            item={transactions.find(t=>t.id===selected.id) ?? selected}
             goBack={history ? () => setSelected(null) : undefined}
           />
         )}

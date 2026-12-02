@@ -28,6 +28,7 @@ export type Action =
       id?: string;
       createdAt: number;
     }
+  | { type:"reverse"; id:string }
   | { type: "bill"; id: string; due: string }
   | {
       type: "goal";
@@ -50,7 +51,7 @@ export function validate(data: LedgerData) {
   availableForGoals(data);
   let expenses = 0;
   for (const tx of data.transactions) {
-    if (tx.amountCents < 0) expenses = checked(expenses - tx.amountCents);
+    if (!tx.reversed && tx.amountCents < 0) expenses = checked(expenses - tx.amountCents);
   }
 }
 
@@ -78,6 +79,11 @@ export function effects(
           },
         },
       ];
+    }
+    case "reverse": {
+      const row=data.transactions.find(t=>t.id===a.id);
+      if(!row) throw Error("Posting unavailable.");
+      return row.reversed ? [] : [{type:"reverse",id:a.id,recordedAt:new Date().toISOString()}];
     }
     case "balance": {
       const last = data.dailyCapitalCents.at(-1);
