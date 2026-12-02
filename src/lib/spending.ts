@@ -2,6 +2,7 @@ import type { Transaction } from "@/src/components/data/schema";
 
 export type DateRange = { start: number; end: number };
 export type SpendingGroup = {
+  key:string;
   name: string;
   items: Transaction[];
   cents: number;
@@ -49,8 +50,8 @@ export function spendingInRange(
     peak = Math.max(peak, dayTotal);
     total += cents;
     const name = item.name.trim();
-    const key = name.toLowerCase();
-    const group = groups.get(key) ?? { name, items: [], cents: 0 };
+    const key = item.paymentQuarter ? "tax-payment" : "merchant/"+name.toLowerCase();
+    const group = groups.get(key) ?? { key, name:item.paymentQuarter ? "Taxes" : name, items: [], cents: 0 };
     group.cents += cents;
     group.items.push(item);
     groups.set(key, group);

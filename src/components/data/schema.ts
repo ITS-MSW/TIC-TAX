@@ -11,6 +11,8 @@ export type Transaction = {
   amountCents: number;
   date?: string;
   category?: "Sandbox";
+  assessment?: { bps:number; cents:number };
+  paymentQuarter?: string;
   service?: { id: string; baseCents: number };
   reversed?: { id:string; date:string; recordedAt:string };
   clientName?: string;

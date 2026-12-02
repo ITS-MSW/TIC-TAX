@@ -21,7 +21,7 @@ export function SpendingBreakdown({
   total: number;
 }) {
   const [selected, select] = useState<string | null>(null);
-  const group = groups.find((g) => g.name === selected);
+  const group = groups.find((g) => g.key === selected);
   const { usdRate } = useCurrency();
   return (
     <View className="gap-gap pt-5">
@@ -34,7 +34,7 @@ export function SpendingBreakdown({
         <Carousel
           accessibilityLabel="Spending by transaction name"
           data={groups}
-          keyExtractor={(item) => item.name}
+          keyExtractor={(item) => item.key}
           renderItem={({ item }) => {
             const fraction = item.cents / total;
             const percent = fraction < 0.001 ? "<0.1%" : share.format(fraction);
@@ -43,7 +43,7 @@ export function SpendingBreakdown({
                 accessibilityRole="button"
                 accessibilityLabel={`${item.name}, ${percent}, ${formatPrice(item.cents, usdRate)}`}
                 accessibilityHint="Show payments"
-                onPress={() => select(item.name)}
+                onPress={() => select(item.key)}
                 style={{ width: 70 }}
                 className="items-center gap-gap active:opacity-75"
               >
@@ -90,7 +90,7 @@ export function SpendingBreakdown({
           renderItem={({ item }) => (
             <View className="min-h-11 flex-row items-center justify-between gap-gap">
               <Typography variant="caption">
-                {dayLabel(dayOf(item.date!))}
+                {dayLabel(dayOf(item.date!))}{item.paymentQuarter && " · "+item.paymentQuarter}
               </Typography>
               <PriceTag cents={-item.amountCents} variant="label" />
             </View>

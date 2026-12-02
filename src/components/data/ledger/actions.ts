@@ -14,8 +14,13 @@ import { monthlyBurn, subscriptionCharge } from "@/src/lib/runway";
 import type { Change } from "./store";
 import { checked, validDate } from "./money";
 
+import { assessment, quarters, spendable } from "./taxes";
+import type { SubscriptionTaxRate } from "../schema";
+export type Entry = Pick<Transaction,"name"|"amountCents"|"category"|"clientName"|"invoice"|"icon"> & {rate?:SubscriptionTaxRate};
+export type Payment = {type:"payment"; quarter:string; date:string; cents:number; assessed:number; paid:number};
 export type Action =
-  | { type: "entry"; entry: Omit<Transaction, "date" | "id"> }
+  | Payment
+  | { type: "entry"; entry: Entry }
   | { type: "balance"; cents: number; expected?: number }
   | { type: "preset"; preset: Omit<TransactionPreset, "id">; id?: string }
   | { type: "remove"; collection: "preset" | "service"; id: string }
@@ -41,7 +46,7 @@ export type Action =
 
 export function availableForGoals(data: LedgerData) {
   return checked(
-    (data.dailyCapitalCents.at(-1) ?? 0) -
+    (spendable(data) ?? 0) -
       data.goals.reduce((sum, g) => checked(sum + g.allocatedCents), 0),
   );
 }
@@ -63,7 +68,7 @@ export function effects(
 ): Change[] {
   switch (a.type) {
     case "entry": {
-      const e = a.entry;
+      const {rate,...e} = a.entry;
       if (!e.name.trim() || !checked(e.amountCents))
         throw Error("Enter a name and nonzero amount.");
       return [
@@ -71,6 +76,7 @@ export function effects(
           type: "post",
           row: {
             ...e,
+            assessment:e.amountCents>0 ? assessment(e.amountCents,rate ?? 1) : undefined,
             id: key,
             date: today,
             name: e.name.trim(),
@@ -79,6 +85,12 @@ export function effects(
           },
         },
       ];
+    }
+    case "payment": {
+      const q=quarters(data.transactions).find(item=>item.id===a.quarter);
+      if(!q || q.assessed!==a.assessed || q.paid!==a.paid) throw Error("The quarter changed. Review its balance and confirm again.");
+      if(!validDate(a.date) || a.date>today || checked(a.cents)<=0 || a.cents>q.outstanding) throw Error("Check the payment amount and date.");
+      return [{type:"post",row:{id:key,name:"Taxes",icon:"General",amountCents:-a.cents,date:a.date,paymentQuarter:q.id}}];
     }
     case "reverse": {
       const row=data.transactions.find(t=>t.id===a.id);
