@@ -3,6 +3,7 @@ import type {
   Subscription,
   Transaction,
   TransactionPreset,
+  SubscriptionTaxRate,
 } from "../schema";
 import { subscriptionTaxRates } from "../schema";
 import {
@@ -15,9 +16,18 @@ import type { Change } from "./store";
 import { checked, validDate } from "./money";
 
 import { assessment, quarters, spendable } from "./taxes";
-import type { SubscriptionTaxRate } from "../schema";
-export type Entry = Pick<Transaction,"name"|"amountCents"|"category"|"clientName"|"invoice"|"icon"> & {rate?:SubscriptionTaxRate};
-export type Payment = {type:"payment"; quarter:string; date:string; cents:number; assessed:number; paid:number};
+export type Entry = Pick<
+  Transaction,
+  "name" | "amountCents" | "category" | "clientName" | "invoice" | "icon"
+> & { rate?: SubscriptionTaxRate };
+export type Payment = {
+  type: "payment";
+  quarter: string;
+  date: string;
+  cents: number;
+  assessed: number;
+  paid: number;
+};
 export type Action =
   | Payment
   | { type: "entry"; entry: Entry }
@@ -33,7 +43,7 @@ export type Action =
       id?: string;
       createdAt: number;
     }
-  | { type:"reverse"; id:string }
+  | { type: "reverse"; id: string }
   | { type: "bill"; id: string; due: string }
   | {
       type: "goal";
@@ -56,7 +66,8 @@ export function validate(data: LedgerData) {
   availableForGoals(data);
   let expenses = 0;
   for (const tx of data.transactions) {
-    if (!tx.reversed && tx.amountCents < 0) expenses = checked(expenses - tx.amountCents);
+    if (!tx.reversed && tx.amountCents < 0)
+      expenses = checked(expenses - tx.amountCents);
   }
 }
 
@@ -68,7 +79,7 @@ export function effects(
 ): Change[] {
   switch (a.type) {
     case "entry": {
-      const {rate,...e} = a.entry;
+      const { rate, ...e } = a.entry;
       if (!e.name.trim() || !checked(e.amountCents))
         throw Error("Enter a name and nonzero amount.");
       return [
@@ -76,7 +87,10 @@ export function effects(
           type: "post",
           row: {
             ...e,
-            assessment:e.amountCents>0 ? assessment(e.amountCents,rate ?? 1) : undefined,
+            assessment:
+              e.amountCents > 0
+                ? assessment(e.amountCents, rate ?? 1)
+                : undefined,
             id: key,
             date: today,
             name: e.name.trim(),
@@ -87,15 +101,40 @@ export function effects(
       ];
     }
     case "payment": {
-      const q=quarters(data.transactions).find(item=>item.id===a.quarter);
-      if(!q || q.assessed!==a.assessed || q.paid!==a.paid) throw Error("The quarter changed. Review its balance and confirm again.");
-      if(!validDate(a.date) || a.date>today || checked(a.cents)<=0 || a.cents>q.outstanding) throw Error("Check the payment amount and date.");
-      return [{type:"post",row:{id:key,name:"Taxes",icon:"General",amountCents:-a.cents,date:a.date,paymentQuarter:q.id}}];
+      const q = quarters(data.transactions).find(
+        (item) => item.id === a.quarter,
+      );
+      if (!q || q.assessed !== a.assessed || q.paid !== a.paid)
+        throw Error(
+          "The quarter changed. Review its balance and confirm again.",
+        );
+      if (
+        !validDate(a.date) ||
+        a.date > today ||
+        checked(a.cents) <= 0 ||
+        a.cents > q.outstanding
+      )
+        throw Error("Check the payment amount and date.");
+      return [
+        {
+          type: "post",
+          row: {
+            id: key,
+            name: "Taxes",
+            icon: "General",
+            amountCents: -a.cents,
+            date: a.date,
+            paymentQuarter: q.id,
+          },
+        },
+      ];
     }
     case "reverse": {
-      const row=data.transactions.find(t=>t.id===a.id);
-      if(!row) throw Error("Posting unavailable.");
-      return row.reversed ? [] : [{type:"reverse",id:a.id,recordedAt:new Date().toISOString()}];
+      const row = data.transactions.find((t) => t.id === a.id);
+      if (!row) throw Error("Posting unavailable.");
+      return row.reversed
+        ? []
+        : [{ type: "reverse", id: a.id, recordedAt: new Date().toISOString() }];
     }
     case "balance": {
       const last = data.dailyCapitalCents.at(-1);

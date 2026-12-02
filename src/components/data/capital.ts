@@ -7,12 +7,18 @@ import {
   subscriptionTaxRates,
   type SubscriptionTaxRate,
   type LedgerData,
-  type Transaction,
   type TransactionPreset,
 } from "./schema";
 import { openNativeLedger } from "./ledger/database";
 import type { Ledger } from "./ledger/store";
-import { effects, nextBill, validate, type Action, type Entry, type Payment } from "./ledger/actions";
+import {
+  effects,
+  nextBill,
+  validate,
+  type Action,
+  type Entry,
+  type Payment,
+} from "./ledger/actions";
 import { applySession } from "./ledger/mirage";
 import {
   releaseInvoice,
@@ -216,12 +222,12 @@ function submit(action: Action, key: string) {
     return error instanceof Error ? error.message : "Couldn’t save. Try again.";
   }
 }
-export const reverseTransaction=(id:string)=>submit({type:"reverse",id},"reverse/"+id);
-export const recordPayment=(payment:Payment,key:string)=>submit(payment,key);
-export const recordTransaction = (
-  entry: Entry,
-  key = operationKey(),
-) => !submit({ type: "entry", entry }, key);
+export const reverseTransaction = (id: string) =>
+  submit({ type: "reverse", id }, "reverse/" + id);
+export const recordPayment = (payment: Payment, key: string) =>
+  submit(payment, key);
+export const recordTransaction = (entry: Entry, key = operationKey()) =>
+  !submit({ type: "entry", entry }, key);
 export const setCapital = (
   cents: number,
   expected = current.data.dailyCapitalCents.at(-1),

@@ -3,7 +3,14 @@ import { useBalanceVisibility } from "@/src/components/data/currency";
 import { Typography } from "@/src/components/ui/Typography";
 import { PriceTag } from "@/src/components/ui/PriceTag";
 import { runwayDays } from "@/src/lib/runway";
-import { invoiceNeeded } from "./purchaseDraft";
+import {
+  getAssumedRate,
+  setAssumedRate,
+  subscribeDraft,
+  invoiceNeeded,
+} from "./purchaseDraft";
+import { useSyncExternalStore } from "react";
+import { TaxRateChoice } from "@/src/components/ui/TaxRateChoice";
 
 export function PurchaseImpact({
   capital,
@@ -15,6 +22,12 @@ export function PurchaseImpact({
   total: number;
 }) {
   const [hidden] = useBalanceVisibility();
+  const rate = useSyncExternalStore(
+    subscribeDraft,
+    getAssumedRate,
+    getAssumedRate,
+  );
+  const estimate = invoiceNeeded(total, rate);
   const remaining = capital === undefined ? undefined : capital - total;
   const days =
     !hidden &&
@@ -55,7 +68,7 @@ export function PurchaseImpact({
       )}
       <View className="flex-row flex-wrap gap-gap">
         <View className="min-w-0 grow basis-32 gap-gap rounded-inner bg-surface p-3">
-          <Typography variant="caption">Cash after purchase</Typography>
+          <Typography variant="caption">Spendable after purchase</Typography>
           {hidden || remaining === undefined ? (
             <Typography
               accessibilityLabel={
@@ -76,9 +89,18 @@ export function PurchaseImpact({
         </View>
         <View className="min-w-0 grow basis-32 gap-gap rounded-inner bg-surface p-3">
           <Typography variant="caption">Invoice needed</Typography>
-          <PriceTag cents={invoiceNeeded(total)} variant="label" />
+          {Number.isSafeInteger(estimate) ? (
+            <PriceTag cents={estimate} variant="label" />
+          ) : (
+            <Typography>Amount out of range</Typography>
+          )}
         </View>
       </View>
+      <TaxRateChoice
+        label="Assumed future inflow rate"
+        value={rate}
+        onChange={setAssumedRate}
+      />
     </View>
   );
 }

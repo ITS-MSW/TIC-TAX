@@ -10,6 +10,7 @@ import { PriceTag } from "@/src/components/ui/PriceTag";
 import { Sheet } from "@/src/components/ui/Sheet";
 import { Typography } from "@/src/components/ui/Typography";
 import { monthlyBurn } from "@/src/lib/runway";
+import { spendable } from "@/src/components/data/ledger/taxes";
 import { PurchaseImpact } from "./PurchaseImpact";
 import { PurchaseItems } from "./PurchaseItems";
 import {
@@ -44,12 +45,15 @@ export function PurchaseSheet({
   function execute() {
     if (!canRecord) return;
     const result = executeDraft(items, (item) =>
-      recordTransaction({
-        name: item.name,
-        amountCents: -item.cents,
-        category: "Sandbox",
-        icon: "General",
-      }, item.key),
+      recordTransaction(
+        {
+          name: item.name,
+          amountCents: -item.cents,
+          category: "Sandbox",
+          icon: "General",
+        },
+        item.key,
+      ),
     );
     if (!result) return;
     if (result.failedItem)
@@ -95,7 +99,7 @@ export function PurchaseSheet({
         <>
           {!editing && (
             <PurchaseImpact
-              capital={data.dailyCapitalCents.at(-1)}
+              capital={spendable(data)}
               burn={monthlyBurn(data.subscriptions)}
               total={total}
             />

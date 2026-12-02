@@ -13,6 +13,7 @@ import {
   useCapital,
 } from "@/src/components/data/capital";
 import type { Subscription } from "@/src/components/data/schema";
+import { spendable } from "@/src/components/data/ledger/taxes";
 import { LedgerPage } from "@/src/components/layout/LedgerPage";
 import { Button } from "@/src/components/ui/Button";
 import { PriceTag } from "@/src/components/ui/PriceTag";
@@ -28,8 +29,7 @@ type SheetContent =
 
 export default function RunwayScreen() {
   const { data, scenario } = useCapital();
-  const pageInset =
-    parseFloat(String(useCSSVariable("--spacing-page"))) || 0;
+  const pageInset = parseFloat(String(useCSSVariable("--spacing-page"))) || 0;
   const list = useRef<FlatList<Subscription>>(null);
   const [previewId, setPreviewId] = useState<string | null>(null);
   const excluding = data.subscriptions.find((item) => item.id === previewId);
@@ -65,9 +65,7 @@ export default function RunwayScreen() {
   const removing =
     sheet !== "add" && sheet.action === "remove" ? sheet.subscription : null;
   const editing =
-    sheet !== "add" && sheet.action === "edit"
-      ? sheet.subscription
-      : undefined;
+    sheet !== "add" && sheet.action === "edit" ? sheet.subscription : undefined;
 
   return (
     <LedgerPage>
@@ -98,12 +96,16 @@ export default function RunwayScreen() {
           ListHeaderComponent={
             <>
               <SurvivalClock
-                capital={data.dailyCapitalCents.at(-1)}
+                capital={spendable(data)}
                 excluding={excluding}
                 burn={burn}
                 onClear={() => setPreviewId(null)}
               >
-                <RunwayActions editable={editable} onAdd={() => openSheet("add")} onPreview={() => setPurchaseOpen(true)} />
+                <RunwayActions
+                  editable={editable}
+                  onAdd={() => openSheet("add")}
+                  onPreview={() => setPurchaseOpen(true)}
+                />
               </SurvivalClock>
               <View
                 className="flex-row items-center rounded-t-outer bg-surface px-3 py-gap"
@@ -191,7 +193,10 @@ export default function RunwayScreen() {
           }
         />
       )}
-      <PurchaseSheet visible={purchaseOpen || preview === "purchase"} onClose={closePurchase} />
+      <PurchaseSheet
+        visible={purchaseOpen || preview === "purchase"}
+        onClose={closePurchase}
+      />
       <Sheet
         visible={visible}
         title={

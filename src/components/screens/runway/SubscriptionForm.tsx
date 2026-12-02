@@ -1,23 +1,21 @@
 import { useState } from "react";
 import {
   defaultSubscriptionTaxRate,
-  subscriptionTaxRates,
   type Subscription,
 } from "@/src/components/data/schema";
 import { validBillingDay } from "@/src/components/data/subscriptionSchedule";
 import {
-  addSubscription, operationKey,
+  addSubscription,
+  operationKey,
   setSubscriptionBilling,
 } from "@/src/components/data/capital";
-import { SegmentedChoice } from "@/src/components/ui/SegmentedChoice";
+import { TaxRateChoice } from "@/src/components/ui/TaxRateChoice";
 import { PriceTag } from "@/src/components/ui/PriceTag";
 import { subscriptionCharge } from "@/src/lib/runway";
 import { Button } from "@/src/components/ui/Button";
 import { Input } from "@/src/components/ui/Input";
 import { Typography } from "@/src/components/ui/Typography";
 import { parseCapital } from "@/src/lib/money";
-
-const rateOptions = subscriptionTaxRates.map((rate) => rate + "%");
 
 export function SubscriptionForm({
   subscription,
@@ -46,9 +44,12 @@ export function SubscriptionForm({
     ? String(Math.round(subscription.monthlyCents / 100))
     : "";
   // Keep fractional legacy prices exact until the user replaces the amount.
-  const cents = amount === undefined
-    ? subscription?.monthlyCents ?? null
-    : /^\d+$/.test(amount.trim()) ? parseCapital(amount) : null;
+  const cents =
+    amount === undefined
+      ? (subscription?.monthlyCents ?? null)
+      : /^\d+$/.test(amount.trim())
+        ? parseCapital(amount)
+        : null;
   const charge =
     cents === null
       ? null
@@ -72,18 +73,18 @@ export function SubscriptionForm({
         value={amount ?? initialAmount}
         onChangeText={setAmount}
       />
-      <Typography variant="label">Subscription tax</Typography>
-      <SegmentedChoice
-        compact
+      <TaxRateChoice
         label="Subscription tax"
-        options={rateOptions}
-        value={taxRate === undefined ? "" : taxRate + "%"}
-        onChange={(value) =>
-          setRate(subscriptionTaxRates[rateOptions.indexOf(value)])
-        }
+        value={taxRate}
+        onChange={setRate}
       />
       {charge && (
-        <PriceTag whole cents={charge.totalCents} variant="label" suffix=" / month" />
+        <PriceTag
+          whole
+          cents={charge.totalCents}
+          variant="label"
+          suffix=" / month"
+        />
       )}
       <Input
         pill
@@ -103,7 +104,10 @@ export function SubscriptionForm({
         fullWidth
         label={subscription ? "Save billing" : "Add subscription"}
         disabled={
-          !validDay || cents === null || cents <= 0 || (!subscription && !name.trim())
+          !validDay ||
+          cents === null ||
+          cents <= 0 ||
+          (!subscription && !name.trim())
         }
         onPress={() => {
           if (cents === null) return;

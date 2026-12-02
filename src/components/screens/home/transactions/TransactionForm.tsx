@@ -4,7 +4,11 @@ import { PaperclipIcon } from "phosphor-react-native/src/icons/Paperclip";
 import { XIcon } from "phosphor-react-native/src/icons/X";
 import { Pressable, View } from "react-native";
 import { useInvoiceDraft } from "./useInvoiceDraft";
-import type { Invoice, TransactionPreset } from "@/src/components/data/schema";
+import type {
+  Invoice,
+  TransactionPreset,
+  SubscriptionTaxRate,
+} from "@/src/components/data/schema";
 import { capitalInputValue, parseCapital } from "@/src/lib/money";
 import { Button } from "@/src/components/ui/Button";
 import { SegmentedChoice } from "@/src/components/ui/SegmentedChoice";
@@ -17,6 +21,10 @@ import {
   transactionIcons,
 } from "@/src/components/base/transactions/TransactionIcon";
 
+import { TaxRateChoice } from "@/src/components/ui/TaxRateChoice";
+import { formatPrice } from "@/src/components/ui/PriceTag";
+import { assessment } from "@/src/components/data/ledger/taxes";
+
 type Draft = Omit<TransactionPreset, "id">;
 type Props = {
   inflowEntry: boolean;
@@ -25,7 +33,11 @@ type Props = {
   onSave: (
     draft: Draft,
     key: string,
-    details?: { clientName?: string; invoice?: Invoice },
+    details?: {
+      clientName?: string;
+      invoice?: Invoice;
+      rate?: SubscriptionTaxRate;
+    },
   ) => boolean;
   onRemove?: () => void;
 };
@@ -38,6 +50,7 @@ export function TransactionForm({
   onRemove,
 }: Props) {
   const [key] = useState(operationKey);
+  const [rate, setRate] = useState<SubscriptionTaxRate>(1);
   const [name, setName] = useState(
     initial?.name ?? (inflowEntry ? "Client work" : ""),
   );
@@ -129,6 +142,16 @@ export function TransactionForm({
           </View>
         )}
       </View>
+      {inflowEntry && isEntry && (
+        <>
+          <TaxRateChoice label="Inflow tax" value={rate} onChange={setRate} />
+          {cents !== null && cents > 0 && (
+            <Typography variant="caption">
+              Reserve · {formatPrice(assessment(cents, rate).cents, null)}
+            </Typography>
+          )}
+        </>
+      )}
       {attachment.error && (
         <Typography accessibilityRole="alert">
           Couldn’t attach this file. Choose a PDF or receipt image.
@@ -176,7 +199,11 @@ export function TransactionForm({
             },
             key,
             isEntry
-              ? { clientName, invoice: attachment.invoice ?? undefined }
+              ? {
+                  clientName,
+                  invoice: attachment.invoice ?? undefined,
+                  rate: inflowEntry ? rate : undefined,
+                }
               : undefined,
           );
           if (saved) attachment.transfer();

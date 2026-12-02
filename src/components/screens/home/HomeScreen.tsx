@@ -22,6 +22,8 @@ import { CapitalSettings } from "@/src/components/screens/home/CapitalSettings";
 import { Button } from "@/src/components/ui/Button";
 import { Typography } from "@/src/components/ui/Typography";
 
+import { TaxSummary } from "./TaxSummary";
+
 export default function HomeScreen() {
   const { height } = useWindowDimensions();
   const compact = height < 800;
@@ -84,6 +86,9 @@ export default function HomeScreen() {
             </View>
           )}
         </View>
+        {!!data.dailyCapitalCents.length && (
+          <TaxSummary data={data} hidden={hidden} />
+        )}
         <TransactionActions
           presets={data.presets}
           enabled={canEditCapital(scenario)}
