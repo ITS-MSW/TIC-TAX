@@ -62,6 +62,8 @@ export function availableForGoals(data: LedgerData) {
 }
 
 export function validate(data: LedgerData) {
+  const history = data.dailyCapitalCents;
+  if (history.length) checked(history[history.length - 1] - history[0]);
   checked(monthlyBurn(data.subscriptions));
   availableForGoals(data);
   let expenses = 0;

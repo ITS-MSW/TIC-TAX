@@ -6,6 +6,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useCurrency } from "@/src/components/data/currency";
 import { Typography } from "./Typography";
+import { formatMadCents } from "@/src/lib/money";
 
 function currencyFormats(digits: number) {
   const options = {
@@ -34,7 +35,9 @@ export function formatPrice(
   const { mad, usd } = whole ? wholePrices : fractionalPrices;
   const amount =
     usdRate === null
-      ? mad.format(cents / 100)
+      ? whole
+        ? mad.format(cents / 100)
+        : formatMadCents(cents, mad)
       : usd.format((cents / 100) * usdRate);
   return signed && cents > 0 ? "+" + amount : amount;
 }
