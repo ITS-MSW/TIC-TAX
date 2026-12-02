@@ -12,14 +12,14 @@ export function RunwayActions({
 }) {
   return (
     <Button.Row>
-      <Button
+      <Button.RowItem
         pill
         secondary
         leadingIcon={ReceiptIcon}
         label="Preview purchase"
         onPress={() => router.navigate("/sandbox")}
       />
-      <Button
+      <Button.RowItem
         pill
         leadingIcon={PlusIcon}
         label="Add sub"

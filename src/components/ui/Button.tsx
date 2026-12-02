@@ -1,5 +1,5 @@
 import type { Icon as PhosphorIcon } from "phosphor-react-native";
-import { createContext, useContext, type PropsWithChildren } from "react";
+import type { PropsWithChildren } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { useResolveClassNames } from "uniwind";
 import { Icon } from "./Icon";
@@ -24,10 +24,12 @@ type Props = {
   | { isIconOnly: true; icon: PhosphorIcon; accessibilityLabel: string }
 );
 
-const InButtonRow = createContext(false);
-
 export function Button(props: Props) {
-  const inRow = useContext(InButtonRow);
+  return <ButtonControl {...props} />;
+}
+
+function ButtonControl(props: Props & { inRow?: boolean }) {
+  const { inRow } = props;
   const { secondary, disabled, loading, fullWidth, onPress } = props;
   const labelColor = secondary ? "text-text" : "text-foreground dark:text-text";
   const { color } = useResolveClassNames(labelColor);
@@ -47,7 +49,7 @@ export function Button(props: Props) {
       hitSlop={4}
       onPress={onPress}
       style={props.large ? { minHeight: 52, paddingHorizontal: 24 } : undefined}
-      className={`min-h-control ${inRow ? "min-w-0 flex-1 self-stretch" : "self-start"} flex-row items-center justify-center gap-gap ${props.pill ? "rounded-full" : "rounded-inner"} active:opacity-75 ${width} ${props.isIconOnly || props.large ? "" : inRow ? "px-2 py-1" : "px-3 py-1"} ${secondary ? "bg-text/10" : "bg-primary"} ${unavailable ? "opacity-60" : ""}`}
+      className={`min-h-control ${inRow ? "min-w-0 flex-1 self-stretch" : "self-start"} flex-row items-center justify-center gap-gap ${props.pill ? "rounded-full" : "rounded-inner"} active:opacity-75 ${width} ${props.isIconOnly || props.large ? "" : inRow ? "py-1" : "px-3 py-1"} ${secondary ? "bg-text/10" : "bg-primary"} ${unavailable ? "opacity-60" : ""}`}
     >
       {loading && <ActivityIndicator size="small" color={color} />}
       {!props.isIconOnly && props.leadingIcon && !loading && (
@@ -72,9 +74,9 @@ export function Button(props: Props) {
 }
 
 Button.Row = function ButtonRow({ children }: PropsWithChildren) {
-  return (
-    <InButtonRow.Provider value={true}>
-      <View className="w-full flex-row items-stretch gap-gap">{children}</View>
-    </InButtonRow.Provider>
-  );
+  return <View className="w-full flex-row items-stretch gap-gap">{children}</View>;
+};
+
+Button.RowItem = function ButtonRowItem(props: Props) {
+  return <ButtonControl {...props} inRow />;
 };
