@@ -4,7 +4,7 @@
 
 ## Approved v1 work
 
-| Work still missing | What counts as done |
+| Approved behavior | What counts as done |
 | --- | --- |
 | [Durable local ledger](docs/specs/local-ledger.md) | With Mirage off, the PIN opens a fresh SQLite ledger based on the accepted screens. Entries, receipts, corrections, billing and goal allocations survive an offline restart. |
 | [Reverse a mistaken transaction](docs/specs/transaction-reversal.md) | One confirmed correction removes the posting’s financial effect without deleting the original, its attachment or a scheduled month’s posting key. History explains the change. |
@@ -16,7 +16,7 @@ Read the three specs together: the ledger owns durable writes; reversal owns cor
 
 - **Home and activity:** [Home money](docs/specs/home-money.md) and [transaction details](docs/specs/transaction-details.md) supersede the fixed expense categories, a ten-row list and the old entry sheet. Use editable direction-specific presets, eight recent entries and See all. A recorded inflow can have a client; either direction can carry a PDF or receipt. The [capital chart](docs/specs/home-capital.md) shows actual closing balances, not outstanding invoices.
 - **Runway and Preview purchase:** [Runway](docs/specs/runway.md) includes tax-inclusive subscription burn, horizon comparison and optional scheduled charges. [Regrets](docs/specs/regrets.md) is a purchase sheet over Runway, not a fourth destination or the third tab. Drafts remove items visibly and only Execute posts. The former cents/MAD and cumulative-spend forecast discrepancies are not open rebuild tasks. Its fixed 1% invoice estimate *is* superseded by the approved tax spec.
-- **Analytics and goals:** [Analytics](docs/specs/analytics.md) is the third tab after Home and Runway. The heatmap and ranked breakdown count dated spending. [Goals](docs/specs/analytics-goals.md) earmark capital, not expenses. These flows use session data today; storing setup does not make them durable.
+- **Analytics and goals:** [Analytics](docs/specs/analytics.md) is the third tab after Home and Runway. Spending counts effective, dated outflows. [Goals](docs/specs/analytics-goals.md) earmark spendable funds, not expenses. Native real-mode financial writes are durable after PIN unlock; Mirage stays in memory.
 - **Shell and startup:** the [development component catalog](docs/specs/design-system-foundations.md), [Stillia](docs/specs/stillia.md) and [PIN gate](docs/specs/onboarding.md) are in place. The real-mode gate and isolated Mirage supersede the old Mirage-only PIN checklist. iOS enrollment, persisted setup, cold unlock and return via deep link were exercised on a disposable simulator (local commits `220b257`, `c62e020`; [mode-switch matrix](tests/ios/startup-modes.yaml)). This is not physical-device, Android or future SQLite migration verification.
 
 ## Later or conditional

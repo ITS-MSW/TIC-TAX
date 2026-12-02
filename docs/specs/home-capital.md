@@ -1,5 +1,7 @@
 # Home capital
 
+In real mode the [local ledger](local-ledger.md) now owns the opening and dated cash adjustments after PIN unlock. Total capital and its chart remain cash; [quarterly tax](quarterly-inflow-tax.md) defines spendable and reserved amounts.
+
 Build pages against one fictional JSON fixture and one TypeScript schema in `src/components/data/`. Add fields when a page consumes them. Use integer cents for money. Introduce a fresh offline database only after validating the UI and its schema.
 
 Home reads thirty daily closing balances in MAD, ordered from 29 days ago through today. Mirage uses relative days so the fixture always covers that window. The latest close is total capital. The displayed change is the latest close minus the earliest. A zero balance is valid and a negative balance retains its sign. An empty history has no total or trend.

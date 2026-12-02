@@ -1,5 +1,7 @@
 # Home money display and transactions
 
+The [quarterly tax spec](quarterly-inflow-tax.md) adds per-inflow tax and masked spendable/reserve summaries. [Reversed postings](transaction-reversal.md) remain in full history, not the active preview.
+
 Approved. This revision updates the Home preview, transaction icons and sheet-only frost described in the Home and design-system specs.
 
 ## Transactions

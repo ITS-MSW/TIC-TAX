@@ -1,5 +1,7 @@
 # Stillia onboarding and app lock
 
+The [local ledger](local-ledger.md) supersedes session-only storage after unlock. Its opening is initialized once per native ledger, not once per session.
+
 Approved.
 
 Mirage is a development-only, in-memory fixture. On launch, reload, deep link and foreground return, show the requested route immediately. Do not read or write the real setup, apply its balance to the fixture, or establish an unlocked real session. Changing modes requires reloading the bundle. A production build always uses the real gate.

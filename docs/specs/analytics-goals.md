@@ -1,5 +1,7 @@
 # Analytics goals
 
+The [quarterly tax spec](quarterly-inflow-tax.md) supersedes cash as the allocation limit: use signed spendable less current allocations. [Local writes](local-ledger.md) recheck each change before committing it.
+
 Approved.
 
 Add Goals below the spending breakdown in Analytics. The spending date range applies only to the charts. Goals always show their current funding. Place Add goal beside the section heading and show the amount available to allocate alongside the list. The empty state uses the same add action.

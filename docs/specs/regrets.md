@@ -10,9 +10,9 @@ Give the open sheet a stable height across editor, summary and item-count change
 
 ## Forecast
 
-Calculate in integer MAD cents and use PriceTag for currency display. Cash after purchase is today's Home capital minus the draft total, including a negative result. Invoice needed is the draft total divided by 0.99 and rounded up to the next cent when necessary.
+Use integer MAD cents and PriceTag. Spendable after purchase is today’s spendable minus the draft total, including a negative result. The editable assumed future inflow rate starts at 1%; estimate gross invoice cents as `ceil(cartCents × 10,000 / (10,000 − assumedBps))`. See [quarterly tax](quarterly-inflow-tax.md).
 
-For days lost, compare the whole days shown by Runway before and after the purchase. Reuse its tax-inclusive monthly subscription burn, 30-day month, rounding and zero floor for coverage. For example, with 3,000 MAD in cash and 3,000 MAD in monthly commitments, a 500 MAD purchase takes coverage from 30 days to 25. The receipt shows 5 days lost, 2,500 MAD left and 505.06 MAD to invoice.
+Compare whole Runway days using the same spendable cash and tax-inclusive burn. With 3,070 MAD spendable and 3,000 MAD monthly burn, a 500 MAD purchase takes coverage from 31 to 26 days, leaving 2,570 MAD spendable. At an assumed 10%, the gross invoice estimate is 555.56 MAD.
 
 With zero monthly burn, show “No monthly commitments” in the days field and keep the signed cash result visible. If the opening balance is missing, prompt for it on Home and keep the draft total and invoice estimate available. When Home's balance is masked, hide the days and remaining cash from the display and accessibility tree. Loading and error states must never show a fabricated forecast.
 
