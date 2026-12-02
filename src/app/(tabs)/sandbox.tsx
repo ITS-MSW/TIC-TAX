@@ -1,5 +1,1 @@
-import { TabPage } from "@/src/components/layout/TabPage";
-
-export default function RegretsScreen() {
-  return <TabPage title="Regrets" />;
-}
+export { default } from "@/src/components/screens/regrets/RegretsScreen";

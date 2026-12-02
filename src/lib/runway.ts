@@ -20,14 +20,17 @@ export function monthlyBurn(subscriptions: readonly Subscription[]) {
 
 export const daysPerMonth = 30;
 
+export function runwayDays(capital: number, monthlyCents: number) {
+  if (capital < 0) return 0;
+  return monthlyCents === 0 ? Infinity : capital / (monthlyCents / daysPerMonth);
+}
+
 export function runwayForecast(
   capital: number,
   monthlyCents: number,
   horizon: number,
 ) {
-  const dailyCents = monthlyCents / daysPerMonth;
-  const daysCovered =
-    capital < 0 ? 0 : monthlyCents === 0 ? Infinity : capital / dailyCents;
+  const daysCovered = runwayDays(capital, monthlyCents);
   const remainingCents = Math.round(
     capital - monthlyCents * (horizon / daysPerMonth),
   );

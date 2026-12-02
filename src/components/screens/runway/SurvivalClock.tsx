@@ -132,7 +132,7 @@ export function SurvivalClock({
                       tone={shortfall ? "outflow" : "inflow"}
                     />
                     <Typography variant="caption">
-                      {shortfall ? "Gap to cover" : "Projected balance"}
+                      {shortfall ? `Short by day ${horizon}` : "Projected balance"}
                     </Typography>
                   </View>
                 )}

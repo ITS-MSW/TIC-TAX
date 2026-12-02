@@ -43,9 +43,9 @@ Baseline code lives in `src/app/(tabs)/runway.tsx`, `src/components/finance/Subs
 
 ## 5. Regrets
 
-- [ ] **Draft a purchase list.** Add a trimmed item name and positive cost, clear the two fields after adding, display the item count, and allow long-press removal. Drafts live in screen memory and survive tab switches while mounted. Drafting and removing items leave the ledger untouched.
-- [ ] **Preview opportunity cost.** Show each cost, cart total, remaining capital, whole days of runway lost, and gross invoice income needed to cover the cart after the 1% reserve. The baseline uses a 30-day month and divides cart cost by 0.99 for gross income. Resolve the units and burn basis below before accepting preview values.
-- [ ] **Execute a purchase list.** Disable Execute Trade for an empty cart or while saving. Save each item as its own cleared expense with category `Sandbox`, item name as the note and amount in cents. Remove each item only after it saves. On partial failure, keep the failed and unattempted items for retry. After full success, return to Runway. The expenses appear in Home activity.
+- [x] **Draft a purchase list.** Add a trimmed item name and positive cost, clear the two fields after adding, display the item count, and allow long-press removal. Drafts live in screen memory and survive tab switches while mounted. Drafting and removing items leave the ledger untouched.
+- [x] **Preview opportunity cost.** Show each cost, cart total, remaining capital, whole days of runway lost, and gross invoice income needed to cover the cart after the 1% reserve. Use Runway’s tax-inclusive monthly burn and keep all monetary arithmetic in cents. See the [Regrets spec](docs/specs/regrets.md).
+- [x] **Execute a purchase list.** Disable Execute Trade for an empty cart or while saving. Save each item as its own cleared expense with category `Sandbox`, the item name as its transaction name and a negative amount in cents. Remove each item only after it saves. On partial failure, keep the failed and unattempted items for retry. After full success, return to Runway. The expenses appear in Home activity.
 
 Baseline code lives in `src/app/(tabs)/sandbox.tsx`, `src/components/screens/sandbox/OpportunityCost.tsx`, `src/components/screens/sandbox/SandboxInput.tsx`.
 
@@ -58,6 +58,6 @@ Baseline code lives in `src/app/(tabs)/sandbox.tsx`, `src/components/screens/san
 | Feature | What the baseline does | Rebuild question or correction |
 | --- | --- | --- |
 | Pay taxes | Home deducts previous payments from the displayed reserve. The confirmation handler sums all cleared income tax again. After paying 10 MAD, confirming again can record another 10 MAD against a displayed balance of zero. | Use the outstanding reserve as the payment amount and write nothing at zero? |
-| Regrets amounts | The cart stores cents but its preview treats them as MAD. A 10 MAD draft becomes 1,000 in the subtraction and displayed cost. Executing the purchase already writes the correct 1,000 cents. | Keep arithmetic in cents throughout the preview, then convert for display. Preserve the saved expense amount. |
-| Days lost | Regrets divides by cumulative expense and subscription **ledger entries**. Runway divides by **active monthly subscription costs**. Regrets reports zero days when its denominator is zero. | Should Regrets use the same monthly burn as Runway? Decide how to display a zero-burn forecast. |
-| Negative balances | Home formats Safe to Spend with an absolute value. A balance of −50 MAD appears as 50 MAD. Regrets also clamps the displayed remaining capital to zero. | Decide how Home and Regrets should show a shortfall in the new designs. |
+| Regrets amounts | The cart stores cents but its preview treats them as MAD. A 10 MAD draft becomes 1,000 in the subtraction and displayed cost. Executing the purchase already writes the correct 1,000 cents. | Resolved for Regrets. The receipt and outflows use MAD cents. |
+| Days lost | Regrets divides by cumulative expense and subscription **ledger entries**. Runway divides by **active monthly subscription costs**. Regrets reports zero days when its denominator is zero. | Resolved for Regrets. Compare Runway coverage before and after the draft. With zero burn, show “No monthly commitments”. |
+| Negative balances | Home formats Safe to Spend with an absolute value. A balance of −50 MAD appears as 50 MAD. Regrets also clamps the displayed remaining capital to zero. | Regrets retains the signed remaining cash. Home’s Safe to Spend rebuild remains open. |

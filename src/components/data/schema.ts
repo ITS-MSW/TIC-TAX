@@ -10,6 +10,7 @@ export type Transaction = {
   icon: string;
   amountCents: number;
   date?: string;
+  category?: "Sandbox";
   clientName?: string;
   invoice?: Invoice;
   tax?: { rate: SubscriptionTaxRate; cents: number };
