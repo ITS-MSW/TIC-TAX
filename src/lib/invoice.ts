@@ -2,24 +2,28 @@ import { Directory, File, Paths } from "expo-file-system";
 import { uuid } from "expo";
 import type { Invoice, Transaction } from "@/src/components/data/schema";
 import { invoiceTypes } from "./invoiceTypes";
+import { privateDirectory } from "@/src/components/data/ledger/directory";
 
 const cache = new Directory(Paths.cache, "transaction-invoices");
-const documents = new Directory(Paths.document, "ledger-attachments");
+const documents = () => new Directory(privateDirectory(), "attachments");
 const active = new Set<string>();
 const relative = /^[a-f0-9-]{36}\.(pdf|jpg|png|webp|heic|heif)$/;
 const resolve = (invoice: Invoice) =>
   relative.test(invoice.uri)
-    ? new File(documents, invoice.uri)
+    ? new File(documents(), invoice.uri)
     : new File(invoice.uri);
 
-export async function pickInvoice(durable: boolean): Promise<Invoice | null> {
+export async function pickInvoice(
+  durable: boolean,
+  stillActive: () => boolean,
+): Promise<Invoice | null> {
   const { result, canceled } = await File.pickFileAsync({
     mimeTypes: Object.keys(invoiceTypes),
   });
-  if (canceled) return null;
+  if (canceled || !stillActive()) return null;
   const extension = invoiceTypes[result.type];
   if (!extension) throw Error("Choose a PDF or receipt image.");
-  const dir = durable ? documents : cache;
+  const dir = durable ? documents() : cache;
   dir.create({ idempotent: true });
   const id = uuid.v4() + "." + extension;
   const copy = new File(dir, id);
@@ -45,9 +49,10 @@ export function verifyInvoice(invoice: Invoice) {
     throw Error("Attachment unavailable.");
 }
 export function collectInvoices(rows: readonly Transaction[]) {
-  if (!documents.exists) return;
+  const dir = documents();
+  if (!dir.exists) return;
   const keep = new Set([...active, ...rows.map((row) => row.invoice?.uri)]);
-  for (const file of documents.list()) {
+  for (const file of dir.list()) {
     if (
       file instanceof File &&
       relative.test(file.name) &&

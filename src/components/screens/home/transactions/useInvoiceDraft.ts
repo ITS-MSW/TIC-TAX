@@ -30,7 +30,7 @@ export function useInvoiceDraft() {
     setPicking(true);
     setError(false);
     try {
-      const next = await pickInvoice(!mirageEnabled);
+      const next = await pickInvoice(!mirageEnabled, () => mounted.current);
       if (next && mounted.current) replace(next);
       else if (next) releaseInvoice(next);
     } catch {

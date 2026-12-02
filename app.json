@@ -15,6 +15,7 @@
     },
     "android": {
       "versionCode": 2,
+      "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./src/assets/images/android-icon.png",
         "backgroundColor": "#340554",
