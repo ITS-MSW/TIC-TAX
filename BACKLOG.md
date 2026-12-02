@@ -1,63 +1,28 @@
-# TIC-TAX rebuild backlog
+# TIC-TAX release backlog
 
-TIC-TAX is an offline ledger for freelancers. It shows spendable cash, forecasts how long it will last, and previews how a purchase would affect that forecast.
+**Approved for local implementation, 2026-12-02.** MSW approved all three linked specs and defaults. No push to main or release is authorized. The real ledger stays on the device permanently: no cloud database, backend, account or sync.
 
-The working reference is commit `9d2b7f8`. The checkboxes track the **rebuild**. The baseline is a feature reference. New page specs take precedence. Baseline paths refer to that version, so they remain usable after cleanup with `git show '9d2b7f8:path/to/file'`.
+## Approved v1 work
 
-## 1. Shell and design system
+| Work still missing | What counts as done |
+| --- | --- |
+| [Durable local ledger](docs/specs/local-ledger.md) | With Mirage off, the PIN opens a fresh SQLite ledger based on the accepted screens. Entries, receipts, corrections, billing and goal allocations survive an offline restart. |
+| [Reverse a mistaken transaction](docs/specs/transaction-reversal.md) | One confirmed correction removes the posting’s financial effect without deleting the original, its attachment or a scheduled month’s posting key. History explains the change. |
+| [Quarterly inflow tax and payments](docs/specs/quarterly-inflow-tax.md) | Pick a rate per receipt of income. See every quarter still owed, confirm money actually paid and find that payment under Taxes in Analytics. No second deduction from spendable cash. |
 
-- [x] **Keep the three-tab shell.** Home opens at `/`, Runway at `/runway`, and Regrets at `/sandbox`. Preserve direct links, safe-area handling, and the selected tab’s filled Phosphor icon. Keep Expo Router’s JavaScript tabs and the current app identifiers.
-- [x] **Remove the old feature screens and UI dependencies.** Leave three navigable routes. Remove HeroUI, its providers and styling, and packages whose last consumer was removed.
-- [x] **Create a development-only component page.** Build tokens for color, type, spacing and radius there. Start with typography, icon, button, card, labeled input and select. Exercise enabled, pressed, selected, disabled, focused and loading states where they apply. Use project-owned components and Phosphor icons. Keep this page outside the product tabs and production navigation.
-- [x] **Compose the controls the features actually need.** Transaction entry needs a sheet, decimal input and a segmented choice. Activity and subscriptions need list rows, empty states and confirmation dialogs. Review these on the dev page before rebuilding screens from the new designs.
+Read the three specs together: the ledger owns durable writes; reversal owns correction semantics; the tax spec owns reserve, payment and forecast math. The examples and acceptance checks are proposed release tests, not results. Before any separate release decision, exercise all three together on a disposable real-mode profile, offline, through a cold launch.
 
-## 2. Local data and money
+## Already present in the working checkout
 
-- [x] **Start fresh with Mirage.** Use one fixture and one page-driven schema under `src/components/data/`. The former ledger is retired. See the [Home and data spec](docs/specs/home-capital.md).
-- [ ] **Introduce offline persistence after UI validation.** Design a fresh database from the fields and operations exercised by accepted pages.
+- **Home and activity:** [Home money](docs/specs/home-money.md) and [transaction details](docs/specs/transaction-details.md) supersede the fixed expense categories, a ten-row list and the old entry sheet. Use editable direction-specific presets, eight recent entries and See all. A recorded inflow can have a client; either direction can carry a PDF or receipt. The [capital chart](docs/specs/home-capital.md) shows actual closing balances, not outstanding invoices.
+- **Runway and Preview purchase:** [Runway](docs/specs/runway.md) includes tax-inclusive subscription burn, horizon comparison and optional scheduled charges. [Regrets](docs/specs/regrets.md) is a purchase sheet over Runway, not a fourth destination or the third tab. Drafts remove items visibly and only Execute posts. The former cents/MAD and cumulative-spend forecast discrepancies are not open rebuild tasks. Its fixed 1% invoice estimate *is* superseded by the approved tax spec.
+- **Analytics and goals:** [Analytics](docs/specs/analytics.md) is the third tab after Home and Runway. The heatmap and ranked breakdown count dated spending. [Goals](docs/specs/analytics-goals.md) earmark capital, not expenses. These flows use session data today; storing setup does not make them durable.
+- **Shell and startup:** the [development component catalog](docs/specs/design-system-foundations.md), [Stillia](docs/specs/stillia.md) and [PIN gate](docs/specs/onboarding.md) are in place. The real-mode gate and isolated Mirage supersede the old Mirage-only PIN checklist. iOS enrollment, persisted setup, cold unlock and return via deep link were exercised on a disposable simulator (local commits `220b257`, `c62e020`; [mode-switch matrix](tests/ios/startup-modes.yaml)). This is not physical-device, Android or future SQLite migration verification.
 
-- [ ] **Use consistent money units.** Persist amounts and monthly costs as integer cents. Accept positive MAD amounts with a point or comma and up to two fractional digits. Display MAD to two places. Store tax rates in basis points. New entries use 100 basis points (1%). For each settled income row, truncate its tax to whole cents before summing.
+## Later or conditional
 
-Baseline code lives in `src/lib/ledger/`, `src/store/useLedgerStore.ts`, `src/store/useSubscriptionStore.ts`, `src/components/hooks/useFinance.ts`.
+**Next version:** unpaid invoices and settlement of the same invoice when the client pays. In v1, log received money only. A local attachment is evidence for an existing posting, never a receivable.
 
-## 3. Home
+**Unresolved if USD is retained:** the current FX provider requires attribution; its placement is undecided ([Home money](docs/specs/home-money.md)). Settings is a proposal, not an accepted change. MAD bookkeeping and offline access must not depend on an FX fetch.
 
-- [x] **Show and adjust total capital.** Show the latest balance and its 30-day history. Settings edits today’s closing balance.
-
-- [ ] **Record income and expenses.** New Transaction opens a keyboard-aware sheet. Expense initially selects Junk. The other stored categories are Taxi, Food, SaaS and Equipement (existing spelling). Income uses the Income category and offers Cash Received or Invoice Sent. Accept an optional trimmed note. A successful save clears amount, note and pending mode and closes the sheet. A failed insert rolls back the optimistic row and leaves the form available.
-- [ ] **Show spendable cash, reserved tax and unpaid invoices.** Safe to Spend adds settled income after its tax reserve and subtracts expense and subscription ledger entries. Pending income appears only under Awaiting Payment, which is hidden at zero. Tax Hostage shows reserved tax less recorded tax payments, floored at zero. Paying reserved tax leaves spendable cash unchanged. Cancelled rows are excluded throughout.
-- [ ] **Show recent activity.** Show the latest ten non-cancelled rows by creation time, with signed amounts, a category icon and a fallback for unknown categories. Use the note as the title when present and show the category below it. Distinguish pending income from received income and spending. Show the empty list only after hydration.
-- [ ] **Settle an invoice.** Long-press a pending income row and confirm to change that same row to cleared. For a new 1,000 MAD invoice at 1%, Awaiting Payment falls by 1,000 MAD, Safe to Spend rises by 990 MAD and Tax Hostage rises by 10 MAD. Dismissing the dialog leaves balances alone.
-- [ ] **Cancel a transaction.** Long-press another activity row and confirm deletion. Keep the row in SQLite with status `CANCELLED` and remove its effect from activity and totals. Pending invoices use the settlement action above.
-- [ ] **Record a tax payment.** Long-press Tax Hostage and confirm to write a cleared `TAX_PAYMENT` row. Keep the original income rows. See the repeat-payment discrepancy below before implementing the amount.
-
-Baseline code lives in `src/app/(tabs)/index.tsx`, `src/components/finance/TransactionSheet.tsx`, `src/components/screens/home/`.
-
-## 4. Runway
-
-- [x] **Track recurring commitments.** Add a service name and positive monthly cost. Show active subscriptions with their count and monthly amounts, oldest first, with ID as the ordering tie-breaker. Show the empty state after hydration. An optional monthly billing day records each due outflow in Home. Unscheduled commitments affect the forecast only.
-- [x] **Remove a subscription.** Long-press the service and confirm to delete its subscription row. Recalculate the count, monthly burn and runway. Cancelling leaves the subscription and forecast intact.
-- [x] **Forecast cash through a target day.** Compare Home capital against recurring costs across 15, 30, 60 or 90 days. Show unfunded days and the amount needed. Preview the largest commitment or any subscription. See the [Runway spec](docs/specs/runway.md).
-
-Baseline code lives in `src/app/(tabs)/runway.tsx`, `src/components/finance/SubscriptionSheet.tsx`, `src/components/screens/runway/`, `src/components/lib/format-runway.ts`.
-
-## 5. Regrets
-
-- [x] **Draft a purchase list.** Add a trimmed item name and positive cost, clear the two fields after adding, display the item count, and allow long-press removal. Drafts live in screen memory and survive tab switches while mounted. Drafting and removing items leave the ledger untouched.
-- [x] **Preview opportunity cost.** Show each cost, cart total, remaining capital, whole days of runway lost, and gross invoice income needed to cover the cart after the 1% reserve. Use Runway’s tax-inclusive monthly burn and keep all monetary arithmetic in cents. See the [Regrets spec](docs/specs/regrets.md).
-- [x] **Execute a purchase list.** Disable Execute Trade for an empty cart or while saving. Save each item as its own cleared expense with category `Sandbox`, the item name as its transaction name and a negative amount in cents. Remove each item only after it saves. On partial failure, keep the failed and unattempted items for retry. After full success, return to Runway. The expenses appear in Home activity.
-
-Baseline code lives in `src/app/(tabs)/sandbox.tsx`, `src/components/screens/sandbox/OpportunityCost.tsx`, `src/components/screens/sandbox/SandboxInput.tsx`.
-
-## 6. Analytics
-
-- [x] **Explore recorded spending.** Filter daily totals and spending by transaction name from Home. See the [Analytics spec](docs/specs/analytics.md).
-
-## Finance discrepancies to review before rebuilding those features
-
-| Feature | What the baseline does | Rebuild question or correction |
-| --- | --- | --- |
-| Pay taxes | Home deducts previous payments from the displayed reserve. The confirmation handler sums all cleared income tax again. After paying 10 MAD, confirming again can record another 10 MAD against a displayed balance of zero. | Use the outstanding reserve as the payment amount and write nothing at zero? |
-| Regrets amounts | The cart stores cents but its preview treats them as MAD. A 10 MAD draft becomes 1,000 in the subtraction and displayed cost. Executing the purchase already writes the correct 1,000 cents. | Resolved for Regrets. The receipt and outflows use MAD cents. |
-| Days lost | Regrets divides by cumulative expense and subscription **ledger entries**. Runway divides by **active monthly subscription costs**. Regrets reports zero days when its denominator is zero. | Resolved for Regrets. Compare Runway coverage before and after the draft. With zero burn, show “No monthly commitments”. |
-| Negative balances | Home formats Safe to Spend with an absolute value. A balance of −50 MAD appears as 50 MAD. Regrets also clamps the displayed remaining capital to zero. | Regrets retains the signed remaining cash. Home’s Safe to Spend rebuild remains open. |
+The former ledger at `9d2b7f8` and [original product outline](PRODUCT.md) are historical references, not implementation instructions. Keep unrelated accepted UI work intact.
