@@ -4,7 +4,6 @@ import {
   Modal,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   View,
 } from "react-native";
@@ -24,6 +23,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import { XIcon } from "phosphor-react-native/src/icons/X";
 import { Frost } from "./Frost";
 import { Button } from "./Button";
+import { SheetBody } from "./SheetBody";
 import { Typography } from "./Typography";
 import { useOverlayMotion } from "./useOverlayMotion";
 
@@ -33,6 +33,8 @@ type Props = {
   onClose: () => void;
   children: ReactNode;
   scrollable?: boolean;
+  footer?: ReactNode;
+  preferredHeight?: number;
 };
 
 export function Sheet({
@@ -41,6 +43,8 @@ export function Sheet({
   onClose,
   children,
   scrollable = true,
+  footer,
+  preferredHeight,
 }: Props) {
   const [height, setHeight] = useState(0);
   const { mounted, progress } = useOverlayMotion(visible, 240, height > 0);
@@ -110,13 +114,18 @@ export function Sheet({
             accessibilityViewIsModal
             onAccessibilityEscape={onClose}
             onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
-            style={[{ maxHeight: "85%" }, panel]}
+            style={[
+              preferredHeight === undefined
+                ? { maxHeight: "85%" }
+                : { height: "85%", maxHeight: preferredHeight },
+              panel,
+            ]}
           >
-            <View className="shrink overflow-hidden rounded-t-outer">
+            <View className={`${preferredHeight === undefined ? "shrink" : "flex-1"} overflow-hidden rounded-t-outer`}>
               <Frost />
               <SafeAreaView
                 edges={["bottom", "left", "right"]}
-                style={{ flexShrink: 1 }}
+                style={preferredHeight === undefined ? { flexShrink: 1 } : { flex: 1 }}
               >
                 <GestureDetector gesture={pan} touchAction="none">
                   <View collapsable={false} className="gap-gap px-page pt-2">
@@ -135,16 +144,9 @@ export function Sheet({
                     </View>
                   </View>
                 </GestureDetector>
-                {scrollable ? (
-                  <ScrollView
-                    keyboardShouldPersistTaps="handled"
-                    contentContainerClassName="gap-gap px-page pt-gap pb-page"
-                  >
-                    {children}
-                  </ScrollView>
-                ) : (
-                  children
-                )}
+                <SheetBody visible={visible} scrollable={scrollable} footer={footer}>
+                  {children}
+                </SheetBody>
               </SafeAreaView>
             </View>
           </Animated.View>

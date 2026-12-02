@@ -1,4 +1,8 @@
-import type { PurchaseItem } from "./PurchaseReceipt";
+export type PurchaseItem = { id: number; name: string; cents: number };
+
+export function invoiceNeeded(total: number) {
+  return total + Math.floor(total / 99) + Number(total % 99 !== 0);
+}
 
 let items: PurchaseItem[] = [];
 let nextId = 1;

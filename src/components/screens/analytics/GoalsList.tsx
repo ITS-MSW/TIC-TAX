@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { FlatList, Keyboard, Pressable, View } from "react-native";
-import { GoalRing } from "@/src/components/base/charts/GoalRing";
+import { FlatList, Keyboard, View } from "react-native";
+import { GoalCard } from "./GoalCard";
 import {
   availableForGoals,
   canEditCapital,
@@ -71,35 +71,12 @@ export function GoalsList({ children }: { children: ReactNode }) {
             </View>
           </View>
         }
-        renderItem={({ item }) => {
-          const fraction = item.allocatedCents / item.targetCents;
-          const percent =
-            item.allocatedCents === item.targetCents
-              ? 100
-              : Math.min(99, Math.round(fraction * 100));
-          return (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${item.name}, ${percent}% funded`}
-              onPress={() => open({ mode: "fund", id: item.id })}
-              className="mt-gap flex-row items-center gap-gap rounded-full bg-surface px-3 py-2 active:opacity-75"
-            >
-              <GoalRing fraction={fraction} />
-              <View className="min-w-0 flex-1">
-                <Typography
-                  variant="title"
-                  accessibilityRole="text"
-                  style={{ fontVariant: ["tabular-nums"] }}
-                >
-                  {percent}%
-                </Typography>
-                <Typography variant="body" numberOfLines={2}>
-                  {item.name}
-                </Typography>
-              </View>
-            </Pressable>
-          );
-        }}
+        renderItem={({ item }) => (
+          <GoalCard
+            goal={item}
+            onPress={() => open({ mode: "fund", id: item.id })}
+          />
+        )}
       />
       <Sheet
         visible={visible}

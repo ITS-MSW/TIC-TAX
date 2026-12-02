@@ -12,32 +12,47 @@ appId: com.purple-orca.TIC-TAX
 - tapOn: "Analytics, tab, 3 of 3"
 - assertVisible: "Total spent"
 - takeScreenshot: analytics
-- tapOn: "Runway, tab, 2 of 3"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Runway, tab, 2 of 3"
+    retryTapIfNoChange: true
 - assertVisible: "Current runway, 123 days.*"
+- waitForAnimationToEnd
 - takeScreenshot: runway
-- tapOn: "Add subscription"
+- tapOn:
+    text: "Add subscription"
+    retryTapIfNoChange: true
 - assertVisible: "e.g. Claude"
 - tapOn: "Close"
 - assertVisible: "Preview purchase"
 - tapOn: "Preview purchase"
 - assertVisible: "No items yet"
-- assertNotVisible: "Home, tab, 1 of 3"
-- tapOn: "Add item"
+- assertNotVisible: "Back to Runway"
 - tapOn: "e.g. Headphones"
 - inputText: "Headphones"
 - tapOn: "e.g. 500.00"
 - inputText: "400"
-- tapOn: "Add to receipt"
+- tapOn: "Add to preview"
 - tapOn: "Add item"
 - tapOn: "e.g. Headphones"
 - inputText: "Case"
 - tapOn: "e.g. 500.00"
 - inputText: "100"
-- tapOn: "Add to receipt"
+- tapOn: "Add to preview"
 - assertVisible: "2 items"
+- tapOn: "Remove Case"
+- assertVisible: "1 item"
+- tapOn: "Add item"
+- tapOn: "e.g. Headphones"
+- inputText: "Case"
+- tapOn: "e.g. 500.00"
+- inputText: "100"
+- tapOn: "Add to preview"
+- assertVisible: "28 days less"
+- assertVisible: "From 123 to 95 days of runway"
 - assertVisible: "1.651,04.MAD"
 - takeScreenshot: receipt
-- tapOn: "Back to Runway"
+- tapOn: "Close"
 - assertVisible: "Current runway, 123 days.*"
 - tapOn: "Home, tab, 1 of 3"
 - assertVisible: "2.151,04.MAD"
@@ -55,5 +70,5 @@ appId: com.purple-orca.TIC-TAX
 - assertVisible: "Total spent"
 - openLink: tictax://sandbox
 - assertVisible: "No items yet"
-- tapOn: "Back to Runway"
+- tapOn: "Close"
 - assertVisible: "Current runway, 95 days.*"

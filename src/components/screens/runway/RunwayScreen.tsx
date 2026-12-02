@@ -1,5 +1,7 @@
 import { portraitRatio } from "@/src/assets/stillia/portrait";
 import { useRef, useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { PurchaseSheet } from "@/src/components/screens/regrets/PurchaseSheet";
 import { FlatList, Pressable, View } from "react-native";
 import { PencilSimpleIcon } from "phosphor-react-native/src/icons/PencilSimple";
 import { useCSSVariable } from "uniwind";
@@ -48,6 +50,12 @@ export default function RunwayScreen() {
   }
   const [sheet, setSheet] = useState<SheetContent>("add");
   const [visible, setVisible] = useState(false);
+  const [purchaseOpen, setPurchaseOpen] = useState(false);
+  const { preview } = useLocalSearchParams<{ preview?: string }>();
+  function closePurchase() {
+    setPurchaseOpen(false);
+    if (preview === "purchase") router.setParams({ preview: undefined });
+  }
   const editable = canEditCapital(scenario);
   const close = () => setVisible(false);
   function openSheet(content: SheetContent) {
@@ -95,7 +103,7 @@ export default function RunwayScreen() {
                 burn={burn}
                 onClear={() => setPreviewId(null)}
               >
-                <RunwayActions editable={editable} onAdd={() => openSheet("add")} />
+                <RunwayActions editable={editable} onAdd={() => openSheet("add")} onPreview={() => setPurchaseOpen(true)} />
               </SurvivalClock>
               <View
                 className="flex-row items-center rounded-t-outer bg-surface px-3 py-gap"
@@ -183,6 +191,7 @@ export default function RunwayScreen() {
           }
         />
       )}
+      <PurchaseSheet visible={purchaseOpen || preview === "purchase"} onClose={closePurchase} />
       <Sheet
         visible={visible}
         title={

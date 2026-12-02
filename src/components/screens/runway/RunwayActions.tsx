@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { PlusIcon } from "phosphor-react-native/src/icons/Plus";
 import { ReceiptIcon } from "phosphor-react-native/src/icons/Receipt";
 import { Button } from "@/src/components/ui/Button";
@@ -6,9 +5,11 @@ import { Button } from "@/src/components/ui/Button";
 export function RunwayActions({
   editable,
   onAdd,
+  onPreview,
 }: {
   editable: boolean;
   onAdd: () => void;
+  onPreview: () => void;
 }) {
   return (
     <Button.Row>
@@ -17,7 +18,7 @@ export function RunwayActions({
         secondary
         leadingIcon={ReceiptIcon}
         label="Preview purchase"
-        onPress={() => router.navigate("/sandbox")}
+        onPress={onPreview}
       />
       <Button.RowItem
         pill

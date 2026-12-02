@@ -1,16 +1,14 @@
-# Regrets
+# Purchase preview
 
 Approved.
 
-## The receipt
+## Sheet over Runway
 
-Regrets answers “How many days would this purchase cost me?” Give the page one live receipt on the violet canvas shared by Home and Runway. Set the item count at the top, line up names and prices in two columns, and put the purchase total below a perforated rule. Under the total, set the days of runway lost in large Space Mono type. Finish with two small rows, “Cash after purchase” and “Invoice needed”. A torn lower edge gives the receipt its silhouette in both themes. The screen scrolls as one piece, including on short phones.
+Preview purchase opens one sheet over Runway without pushing a page or changing the dock. Keep the shared drag handle and Close button on the right. Start an empty draft with inline item entry. For a populated draft, lead with days lost and the before/after runway, then cash after purchase and invoice needed. List each item’s name and exact price with a visible, labeled Remove action. Add item opens the fields in this same sheet.
 
-With an empty list, show a short receipt with “No items yet” and the Add item button. Once there are items, extend the receipt to show their impact. Keep Add item and Execute Trade visually distinct. Use the existing PriceTag motion on the changing total and respect reduced motion. Item names can wrap. Amounts and actions must remain readable at narrow widths and larger text sizes.
+Give the open sheet a stable height across editor, summary and item-count changes. Let it fit the available space above the keyboard. Keep the header, total and Execute Trade stationary while the body scrolls. Let labels wrap and controls remain reachable with the keyboard open, on narrow screens and with large text. Close, backdrop tap, system Back and swipe dismiss without posting or clearing added items. The legacy `/sandbox` link opens the same sheet over Runway after the existing access gate.
 
-## Draft and preview
-
-Add item opens the shared sheet with a name and a price in MAD. Accept a trimmed, nonempty name and a positive price with up to two decimal places. After adding, clear the fields and close the sheet. Keep added items in memory for the app session. Back returns to Runway without posting; reopening the receipt restores those items. Support long-press removal and an equivalent labeled accessibility action. Adding and removing items only changes the preview.
+## Forecast
 
 Calculate in integer MAD cents and use PriceTag for currency display. Cash after purchase is today's Home capital minus the draft total, including a negative result. Invoice needed is the draft total divided by 0.99 and rounded up to the next cent when necessary.
 
@@ -18,12 +16,8 @@ For days lost, compare the whole days shown by Runway before and after the purch
 
 With zero monthly burn, show “No monthly commitments” in the days field and keep the signed cash result visible. If the opening balance is missing, prompt for it on Home and keep the draft total and invoice estimate available. When Home's balance is masked, hide the days and remaining cash from the display and accessibility tree. Loading and error states must never show a fabricated forecast.
 
-## Record the purchase
+## Draft and execution
 
-Execute Trade records one outflow per item using the current ledger's recordTransaction operation. Use the item name as the transaction name and its negative price as the signed amount. Preserve the backlog's Sandbox category on these purchases as an optional transaction field so existing records remain valid. Each successful write updates today's capital and Home activity together. Disable execution for an empty draft, a read-only ledger or a save in progress. Stop on the first rejected write and keep that item and all later items on the receipt. Return to Runway only when the entire list has been recorded.
+Require a trimmed name and a positive MAD price with at most two decimal places. Reject totals whose invoice estimate cannot be represented safely. Adding and removing items changes only the session draft. Executing records one Sandbox outflow per item through `recordTransaction`, updating Home and Runway together. Disable execution for an empty or read-only ledger draft. On rejection, keep only the failed item and later items and show a retry message. Close the sheet and clear the draft only on full success.
 
-## Ownership and verification
-
-Runway’s Preview purchase button and the existing `/sandbox` link open the same full-screen receipt with no dock. Real sessions require setup or unlock before either route displays. The receipt owns presentation; the session draft holds outstanding items and clears after a successful execution. LedgerPage owns the canvas, src/lib/runway.ts owns the shared forecast, and src/components/data/capital.ts owns writes. Use the existing sheet, fields, buttons, typography and theme tokens.
-
-Verify the receipt in light and dark appearances, Back, a dock switch and re-entry with a draft, removal, a balance shortfall, zero burn and balance privacy. Follow a recorded purchase through Runway and Home and check that a retry only records outstanding items.
+Verify add, remove, dismissal, re-entry and execution on iOS, including Home and Runway reconciliation and the legacy deep link. Test partial rejection and stale submissions against the draft store.
