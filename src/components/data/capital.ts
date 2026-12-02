@@ -144,7 +144,7 @@ function withBalance(cents: number): LedgerData {
 let openingBalanceApplied = false;
 
 export function applyOpeningBalance(cents: number) {
-  if (openingBalanceApplied || !Number.isSafeInteger(cents)) return;
+  if (mirageEnabled || openingBalanceApplied || !Number.isSafeInteger(cents)) return;
   openingBalanceApplied = true;
   populated = {
     ...populated,

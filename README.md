@@ -8,4 +8,4 @@ Install dependencies with `bun install`. Run `bun dev` and press `i` to open the
 
 Home → Mirage (flask icon) → Components opens the development catalog. Its deep link is `tictax://dev`.
 
-Set `EXPO_PUBLIC_MIRAGE=true` in `.env` to use Home’s local fixture during development. Reload the development client after changing the flag. The Mirage control on Home selects a scenario or resets edits. Turning it off leaves Home empty until local persistence is implemented. See the [Home and data spec](docs/specs/home-capital.md).
+Set `EXPO_PUBLIC_MIRAGE=true` in `.env` to use the local fixture during development. Reload the development client after changing the flag. Mirage opens directly without touching real setup; its control on Home selects a scenario or resets fixture edits. Outside Mirage, set up a PIN and opening balance once, then unlock with the PIN on later launches. See the [onboarding spec](docs/specs/onboarding.md) and [Home and data spec](docs/specs/home-capital.md).

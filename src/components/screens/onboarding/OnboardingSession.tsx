@@ -23,10 +23,7 @@ import {
   saveOpeningBalance,
   verifyPin,
 } from "@/src/components/data/appLock";
-import {
-  applyOpeningBalance,
-  mirageEnabled,
-} from "@/src/components/data/capital";
+import { applyOpeningBalance } from "@/src/components/data/capital";
 import { LedgerPage } from "@/src/components/layout/LedgerPage";
 import { Button } from "@/src/components/ui/Button";
 import { OnboardingPoster } from "./OnboardingPoster";
@@ -68,14 +65,8 @@ export function OnboardingSession({ children }: PropsWithChildren) {
     alive.current = true;
     let active = true;
     getSetup().then(
-      ({ hasPin, openingCents }) => {
-        if (!active) return;
-        if (mirageEnabled && hasPin) setStep("unlock");
-        else if (mirageEnabled && openingCents !== null) setStep("create");
-        else if (openingCents !== null) {
-          applyOpeningBalance(openingCents);
-          setStep("open");
-        } else setStep(hasPin ? "balance" : "welcome");
+      (initialStep) => {
+        if (active) setStep(initialStep);
       },
       () => {
         if (active) setStep("error");
@@ -202,7 +193,7 @@ export function OnboardingSession({ children }: PropsWithChildren) {
           <OnboardingPoster
             onNext={() => {
               setLeavingWelcome(true);
-              next(mirageEnabled ? "create" : "balance");
+              next("create");
             }}
           />
         </Animated.View>

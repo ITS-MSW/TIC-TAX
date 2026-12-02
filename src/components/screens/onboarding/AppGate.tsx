@@ -9,12 +9,15 @@ import { mirageEnabled } from "@/src/components/data/capital";
 import { OnboardingSession } from "./OnboardingSession";
 
 export function AppGate({ children }: PropsWithChildren) {
+  return mirageEnabled ? children : <RealGate>{children}</RealGate>;
+}
+
+function RealGate({ children }: PropsWithChildren) {
   const [generation, setGeneration] = useState(0);
   const [obscured, setObscured] = useState(false);
   const subscribe = useCallback((notify: () => void) => {
     const change = AppState.addEventListener("change", (value) => {
-      if (mirageEnabled && value === "background")
-        setGeneration((id) => id + 1);
+      if (value === "background") setGeneration((id) => id + 1);
       notify();
     });
     const blur =
@@ -34,15 +37,15 @@ export function AppGate({ children }: PropsWithChildren) {
     () => AppState.currentState,
     () => null,
   );
-  if (mirageEnabled && state !== "active" && state !== "inactive")
+  if (state !== "active" && state !== "inactive")
     return <View className="flex-1 bg-canvas" />;
   return (
     <>
       <OnboardingSession key={generation}>{children}</OnboardingSession>
       {obscured && (
-        <View pointerEvents="none" className="absolute inset-0 bg-canvas" />
+        <View className="absolute inset-0 bg-canvas" />
       )}
-      {(state === "inactive" || state === "background") && (
+      {state === "inactive" && (
         <Modal
           transparent={false}
           animationType="none"

@@ -36,20 +36,22 @@ async function read(): Promise<Lock | null> {
 
 const write = (record: Lock) => writeLock(JSON.stringify(record));
 
+async function withRealLock<T>(action: () => Promise<T>) {
+  if (mirageEnabled) throw new Error("Real setup is unavailable in Mirage");
+  return withLock(action);
+}
+
 export const getSetup = () =>
-  withLock(async () => {
+  withRealLock<"welcome" | "create" | "unlock">(async () => {
     const record = await read();
-    return {
-      hasPin: !!record?.verifier,
-      openingCents: record?.openingCents ?? null,
-    };
+    if (record?.verifier) return "unlock";
+    return record && record.openingCents !== null ? "create" : "welcome";
   });
 
 export function createPin(pin: string) {
-  return withLock(async () => {
+  return withRealLock(async () => {
     const existing = await read();
-    if (!mirageEnabled || !/^\d{6}$/.test(pin) || existing?.verifier)
-      throw new Error("Cannot create PIN");
+    if (!/^\d{6}$/.test(pin) || existing?.verifier) throw new Error("Cannot create PIN");
     const bytes = uuid
       .v4()
       .replace(/-/g, "")
@@ -68,7 +70,7 @@ export function createPin(pin: string) {
 }
 
 export function verifyPin(pin: string) {
-  return withLock(async () => {
+  return withRealLock(async () => {
     const record = await read();
     if (!record?.verifier) throw new Error("Missing app lock");
     if (record.retryAt > Date.now())
@@ -87,22 +89,17 @@ export function verifyPin(pin: string) {
 }
 
 export function saveOpeningBalance(verifier: string | null, cents: number) {
-  return withLock(async () => {
+  return withRealLock(async () => {
     const record = await read();
     if (
-      (mirageEnabled && (!verifier || record?.verifier !== verifier)) ||
+      !verifier ||
+      record?.verifier !== verifier ||
       !Number.isSafeInteger(cents)
     )
       throw new Error("Cannot finish setup");
     // A concurrent setup in another browser tab may already have finished.
-    if (record && record.openingCents !== null) return record.openingCents;
-    await write({
-      verifier: null,
-      attempts: 0,
-      retryAt: 0,
-      ...record,
-      openingCents: cents,
-    });
+    if (record.openingCents !== null) return record.openingCents;
+    await write({ ...record, openingCents: cents });
     return cents;
   });
 }
