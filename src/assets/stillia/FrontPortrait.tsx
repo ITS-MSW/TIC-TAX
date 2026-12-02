@@ -1,4 +1,8 @@
-import { useId } from "react";
+import { useId, type PropsWithChildren } from "react";
+import Animated, {
+  useAnimatedProps,
+  type SharedValue,
+} from "react-native-reanimated";
 import Svg, {
   Circle,
   ClipPath,
@@ -42,18 +46,58 @@ const expressions = {
   },
 } as const;
 
+const AnimatedG = Animated.createAnimatedComponent(G);
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+function BlinkingEye({
+  blink,
+  children,
+}: PropsWithChildren<{ blink: SharedValue<number> }>) {
+  const open = useAnimatedProps(() => ({ opacity: 1 - blink.get() }));
+  const closed = useAnimatedProps(() => ({ opacity: blink.get() }));
+  return (
+    <>
+      <AnimatedG animatedProps={open}>{children}</AnimatedG>
+      <AnimatedPath
+        animatedProps={closed}
+        fill={ink}
+        d="M310 617Q331 633 348 628C397 653 473 664 534 632C496 665 421 673 356 646L345 654L347 642Q327 639 310 617Z M380 650L374 661L389 654Z M409 656L406 667L417 659Z"
+      />
+    </>
+  );
+}
+
 function FrontEye({
   mood,
   right = false,
+  blink,
 }: {
   mood: RunwayMood;
   right?: boolean;
+  blink?: SharedValue<number>;
 }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const { lid, brow } = expressions[mood];
   const inner = mood === "Mad" ? 16 : 0;
   const upper = `M349 619C389 ${603 + lid} 482 ${592 + lid} 535 ${635 + inner}`;
   const opening = upper + "C532 664 496 682 452 681C409 684 370 665 349 619Z";
+  const eye = (
+    <>
+      <Path d={opening} fill={sclera} />
+      <G clipPath={`url(#${id})`}>
+        <Circle cx={460} cy={625} r={51.5} fill="url(#iris)" />
+        <Path
+          fill={ink}
+          opacity={0.09}
+          d={`M339 581Q451 ${537 + lid} 547 ${619 + inner}L542 ${651 + inner}Q454 ${601 + lid} 341 633Z`}
+        />
+      </G>
+      <Path
+        fill={ink}
+        d={`M294 597Q317 609 342 597Q333 590 329 578Q346 591 367 590C418 ${578 + lid} 489 ${582 + lid} 520 ${612 + inner}Q531 ${625 + inner} 536 ${636 + inner}C477 ${596 + lid} 401 ${600 + lid} 355 621C373 661 404 681 451 680Q414 687 382 667L368 677L374 665Q350 648 337 624Q315 619 294 597Z M407 675L400 689L413 678Z M440 679L438 693L448 680Z`}
+      />
+    </>
+  );
   return (
     <G transform={right ? "translate(1175 0) scale(-1 1)" : undefined}>
       <Defs>
@@ -71,19 +115,7 @@ function FrontEye({
         opacity={0.84}
         d={`M359 ${588 + lid}C408 ${552 + lid} 489 ${554 + lid} 529 ${609 + inner}C485 ${565 + lid} 418 ${558 + lid} 359 ${588 + lid}Z`}
       />
-      <Path d={opening} fill={sclera} />
-      <G clipPath={`url(#${id})`}>
-        <Circle cx={460} cy={625} r={51.5} fill="url(#iris)" />
-        <Path
-          fill={ink}
-          opacity={0.09}
-          d={`M339 581Q451 ${537 + lid} 547 ${619 + inner}L542 ${651 + inner}Q454 ${601 + lid} 341 633Z`}
-        />
-      </G>
-      <Path
-        fill={ink}
-        d={`M294 597Q317 609 342 597Q333 590 329 578Q346 591 367 590C418 ${578 + lid} 489 ${582 + lid} 520 ${612 + inner}Q531 ${625 + inner} 536 ${636 + inner}C477 ${596 + lid} 401 ${600 + lid} 355 621C373 661 404 681 451 680Q414 687 382 667L368 677L374 665Q350 648 337 624Q315 619 294 597Z M407 675L400 689L413 678Z M440 679L438 693L448 680Z`}
-      />
+      {blink ? <BlinkingEye blink={blink}>{eye}</BlinkingEye> : eye}
       {mood === "Crying" && (
         <G fill={sclera} stroke={eyelidCrease} strokeWidth={2}>
           <Path d="M383 668Q391 676 403 676C402 692 393 703 395 720Q397 736 387 737C375 737 378 723 381 713Q389 689 383 668Z" />
@@ -168,11 +200,13 @@ function Sunglasses({ lifted }: { lifted: boolean }) {
 export function FrontPortrait({
   mood,
   fadeBottom = false,
+  blink,
   poster,
 }: {
   mood: RunwayMood;
   fadeBottom?: boolean;
-  poster?: { width: number; height: number; lifted: boolean };
+  poster?: { width: number; height: number; lifted: boolean; circle?: boolean };
+  blink?: SharedValue<number>;
 }) {
   const fadeId = useId().replace(/[^a-zA-Z0-9]/g, "");
   const fadeGradientId = `${fadeId}gradient`;
@@ -249,8 +283,8 @@ export function FrontPortrait({
         fill="url(#ribbon)"
         d="M385 894C416 996 428 1072 366 1139C319 1171 271 1163 230 1185C270 1149 330 1114 358 1064Q394 998 385 894Z M780 901C754 983 771 1069 824 1168C780 1156 735 1136 719 1101C740 1051 756 954 780 901Z"
       />
-      <FrontEye mood={mood} />
-      <FrontEye mood={mood} right />
+      <FrontEye blink={blink} mood={mood} />
+      <FrontEye blink={blink} mood={mood} right />
       {poster && (
         <>
           <Path
@@ -271,9 +305,11 @@ export function FrontPortrait({
       width="100%"
       height="100%"
       viewBox={
-        poster
-          ? `${left} ${1500 - frameHeight} ${frameWidth} ${frameHeight}`
-          : "0 0 1122 1402"
+        poster?.circle
+          ? "-70 -110 1260 1480"
+          : poster
+            ? `${left} ${1500 - frameHeight} ${frameWidth} ${frameHeight}`
+            : "0 0 1122 1402"
       }
       accessibilityRole="image"
       accessibilityLabel={

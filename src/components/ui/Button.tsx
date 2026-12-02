@@ -11,8 +11,14 @@ type Props = {
   secondary?: boolean;
   fullWidth?: boolean;
   pill?: boolean;
+  large?: boolean;
 } & (
-  | { isIconOnly?: false; label: string; accessibilityLabel?: string }
+  | {
+      isIconOnly?: false;
+      label: string;
+      trailingIcon?: PhosphorIcon;
+      accessibilityLabel?: string;
+    }
   | { isIconOnly: true; icon: PhosphorIcon; accessibilityLabel: string }
 );
 
@@ -35,7 +41,8 @@ export function Button(props: Props) {
       disabled={unavailable}
       hitSlop={4}
       onPress={onPress}
-      className={`min-h-control self-start flex-row items-center justify-center gap-gap ${props.pill ? "rounded-full" : "rounded-inner"} active:opacity-75 ${width} ${props.isIconOnly ? "" : "px-3 py-1"} ${secondary ? "bg-text/10" : "bg-primary"} ${unavailable ? "opacity-60" : ""}`}
+      style={props.large ? { minHeight: 52, paddingHorizontal: 24 } : undefined}
+      className={`min-h-control self-start flex-row items-center justify-center gap-gap ${props.pill ? "rounded-full" : "rounded-inner"} active:opacity-75 ${width} ${props.isIconOnly || props.large ? "" : "px-3 py-1"} ${secondary ? "bg-text/10" : "bg-primary"} ${unavailable ? "opacity-60" : ""}`}
     >
       {loading && <ActivityIndicator size="small" color={color} />}
       {props.isIconOnly ? (
@@ -46,6 +53,9 @@ export function Button(props: Props) {
         <Text className={`${labelSize} font-semibold ${labelColor}`}>
           {props.label}
         </Text>
+      )}
+      {!props.isIconOnly && props.trailingIcon && !loading && (
+        <Icon glyph={props.trailingIcon} color={color?.toString()} size={18} />
       )}
     </Pressable>
   );

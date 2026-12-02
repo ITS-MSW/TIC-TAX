@@ -141,6 +141,19 @@ function withBalance(cents: number): LedgerData {
   };
 }
 
+let openingBalanceApplied = false;
+
+export function applyOpeningBalance(cents: number) {
+  if (openingBalanceApplied || !Number.isSafeInteger(cents)) return;
+  openingBalanceApplied = true;
+  populated = {
+    ...populated,
+    dailyCapitalCents: [...populated.dailyCapitalCents.slice(0, -1), cents],
+  };
+  current = { scenario: "Populated", data: populated };
+  listeners.forEach((notify) => notify());
+}
+
 export function setCapital(cents: number) {
   refreshLedger();
   if (canEditCapital(current.scenario) && Number.isSafeInteger(cents))

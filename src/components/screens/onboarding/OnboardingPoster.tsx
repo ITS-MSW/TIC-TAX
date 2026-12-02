@@ -94,7 +94,7 @@ export function OnboardingPoster({ onNext }: { onNext: () => void }) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Next"
-            accessibilityHint="Set up your PIN"
+            accessibilityHint="Continue setup"
             onPress={onNext}
             style={({ pressed }) => ({
               width: 62,
