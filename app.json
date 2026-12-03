@@ -54,7 +54,10 @@
         }
       ],
       "expo-status-bar",
-      "expo-secure-store"
+      [
+        "expo-secure-store",
+        { "faceIDPermission": "Use Face ID to unlock TIC-TAX." }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

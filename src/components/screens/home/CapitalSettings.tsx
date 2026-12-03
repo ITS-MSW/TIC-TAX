@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Keyboard, Platform } from "react-native";
-import { setCapital, operationKey } from "@/src/components/data/capital";
+import { BiometricSetting } from "./BiometricSetting";
+import { mirageEnabled, setCapital, operationKey } from "@/src/components/data/capital";
 import { Typography } from "@/src/components/ui/Typography";
 import { Button } from "@/src/components/ui/Button";
 import { Input } from "@/src/components/ui/Input";
@@ -53,6 +54,7 @@ export function CapitalSettings({
           close();
         }}
       />
+      {visible && Platform.OS !== "web" && !mirageEnabled && <BiometricSetting />}
     </Sheet>
   );
 }

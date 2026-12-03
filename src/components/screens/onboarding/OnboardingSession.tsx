@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type PropsWithChildren } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type PropsWithChildren } from "react";
 import {
   ActivityIndicator,
+  AppState,
   Keyboard,
   StyleSheet,
   View,
@@ -20,10 +21,13 @@ import {
   getSetup,
   saveOpeningBalance,
   verifyPin,
+  verifyBiometric,
 } from "@/src/components/data/appLock";
 import { applyOpeningBalance, lockLedger } from "@/src/components/data/capital";
 import { LedgerPage } from "@/src/components/layout/LedgerPage";
 import { Button } from "@/src/components/ui/Button";
+import { biometricsAvailable } from "@/src/components/data/biometricStorage";
+import { PinSession } from "./PinSession";
 import { OnboardingPoster } from "./OnboardingPoster";
 import { PinKeypad } from "./PinKeypad";
 import { Typography } from "@/src/components/ui/Typography";
@@ -54,17 +58,27 @@ export function OnboardingSession({ children }: PropsWithChildren) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [leavingWelcome, setLeavingWelcome] = useState(false);
+  const [biometric, setBiometric] = useState(false);
+  const [pinVerifier, setPinVerifier] = useState<string | null>(null);
   const reduced = useReducedMotion();
   const working = useRef(false);
   const firstPin = useRef("");
   const setupVerifier = useRef<string | null>(null);
   const alive = useRef(false);
+  const promptOnReturn = useEffectEvent(() => { void scan(); });
   useEffect(() => {
     alive.current = true;
     let active = true;
     getSetup().then(
       (initialStep) => {
-        if (active) setStep(initialStep);
+        if (!active) return;
+        if (initialStep === "biometric") {
+          setStep("unlock");
+          if (biometricsAvailable()) {
+            setBiometric(true);
+            promptOnReturn();
+          }
+        } else setStep(initialStep);
       },
       () => {
         if (active) setStep("error");
@@ -91,6 +105,30 @@ export function OnboardingSession({ children }: PropsWithChildren) {
     Keyboard.dismiss();
     next("open");
   }
+  async function scan() {
+    if (working.current) return;
+    const isCurrent = () => alive.current && AppState.currentState !== "background";
+    working.current = true;
+    setBusy(true);
+    setValue("");
+    setError("");
+    try {
+      const result = await verifyBiometric(isCurrent).catch(() => ({
+        error: "Enter your PIN or retry biometric unlock.",
+      } as const));
+      if (!isCurrent()) return;
+      if ("cents" in result && result.cents !== undefined) open(result.cents);
+      else {
+        if ("expired" in result && result.expired) setBiometric(false);
+        setError(result.error);
+      }
+    } catch {
+      if (isCurrent()) next("error");
+    } finally {
+      working.current = false;
+      if (alive.current) setBusy(false);
+    }
+  }
   async function submit(entry = value) {
     if (working.current) return;
     if (isPin && !/^\d{6}$/.test(entry)) {
@@ -115,6 +153,7 @@ export function OnboardingSession({ children }: PropsWithChildren) {
         const record = await createPin(entry);
         if (!alive.current) return;
         firstPin.current = "";
+        setPinVerifier(record.verifier);
         if (record.openingCents !== null) {
           open(record.openingCents);
           return;
@@ -126,6 +165,7 @@ export function OnboardingSession({ children }: PropsWithChildren) {
         const result = await verifyPin(entry);
         if (!alive.current) return;
         if (result.record) {
+          setPinVerifier(result.record.verifier);
           if (result.record.openingCents !== null)
             open(result.record.openingCents);
           else {
@@ -156,7 +196,7 @@ export function OnboardingSession({ children }: PropsWithChildren) {
       if (alive.current) setBusy(false);
     }
   }
-  if (step === "open") return children;
+  if (step === "open") return <PinSession value={pinVerifier}>{children}</PinSession>;
   if (step === "loading" || step === "error")
     return (
       <LedgerPage>
@@ -222,6 +262,7 @@ export function OnboardingSession({ children }: PropsWithChildren) {
                 key={step}
                 value={value}
                 disabled={busy}
+                onBiometric={step === "unlock" && biometric ? scan : undefined}
                 error={error}
                 onChange={(digits) => {
                   if (working.current) return;

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Pressable, TextInput, View } from "react-native";
+import { FingerprintIcon } from "phosphor-react-native/src/icons/Fingerprint";
 import { BackspaceIcon } from "phosphor-react-native/src/icons/Backspace";
 import { Icon } from "@/src/components/ui/Icon";
 import { Typography } from "@/src/components/ui/Typography";
@@ -11,10 +12,12 @@ export function PinKeypad({
   disabled,
   error,
   onChange,
+  onBiometric,
 }: {
   value: string;
   disabled: boolean;
   error: string;
+  onBiometric?: () => void;
   onChange: (digits: string) => void;
 }) {
   const ink = "#fff5fa";
@@ -76,29 +79,32 @@ export function PinKeypad({
         {rows.map((row) => (
           <View key={row} className="flex-row" style={{ gap: 12 }}>
             {Array.from(row, (key) =>
-              key === " " ? (
+              key === " " && !onBiometric ? (
                 <View key={key} className="flex-1" />
               ) : (
                 <Pressable
                   key={key}
                   accessibilityRole="button"
-                  accessibilityLabel={key === "⌫" ? "Delete digit" : key}
+                  accessibilityLabel={
+                    key === " " ? "Retry biometric unlock" : key === "⌫" ? "Delete digit" : key
+                  }
                   disabled={disabled || (key === "⌫" && !value)}
-                  onPress={() =>
-                    onChange(key === "⌫" ? value.slice(0, -1) : value + key)
+                  onPress={
+                    key === " " ? onBiometric : () =>
+                      onChange(key === "⌫" ? value.slice(0, -1) : value + key)
                   }
                   style={({ pressed }) => ({
                     minHeight: 54,
                     backgroundColor: pressed
                       ? "#70517e"
-                      : key === "⌫"
+                      : key === "⌫" || key === " "
                         ? "transparent"
                         : "#4b355c",
                   })}
                   className={`flex-1 items-center justify-center rounded-outer ${key === "⌫" && !value ? "opacity-40" : ""}`}
                 >
-                  {key === "⌫" ? (
-                    <Icon glyph={BackspaceIcon} color="#513760" />
+                  {key === "⌫" || key === " " ? (
+                    <Icon glyph={key === " " ? FingerprintIcon : BackspaceIcon} color="#513760" />
                   ) : (
                     <Typography
                       variant="pageHeading"
