@@ -1,5 +1,4 @@
 import * as SecureStore from "expo-secure-store";
-import { Platform } from "react-native";
 
 const key = "tic-tax.biometric-unlock.v1";
 const options = {
@@ -20,7 +19,4 @@ export async function createCredential(id: string) {
     ...options,
     authenticationPrompt: "Enable biometric unlock",
   });
-  // Android authenticates on creation. The iOS Keychain authenticates on first read.
-  if (Platform.OS === "ios" && (await readCredential()) !== id)
-    throw new Error("Couldn’t confirm enrollment");
 }
