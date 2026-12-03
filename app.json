@@ -3,6 +3,12 @@
     "name": "TIC-TAX",
     "slug": "TIC-TAX",
     "version": "2.0.0",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/c533aece-1873-4009-8d49-0068bcc04e8d"
+    },
     "orientation": "portrait",
     "icon": "./src/assets/images/TIC-TAX.png",
     "scheme": "tictax",
@@ -14,7 +20,7 @@
       "icon": "./src/assets/app-icon.icon"
     },
     "android": {
-      "versionCode": 3,
+      "versionCode": 4,
       "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./src/assets/images/android-icon.png",
