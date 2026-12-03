@@ -1,5 +1,6 @@
 import { useEffect, type PropsWithChildren } from "react";
-import { ScrollView, View, useWindowDimensions } from "react-native";
+import { View, useWindowDimensions } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -35,7 +36,8 @@ export function OnboardingForm({
     );
   }, [privateEntry, reduced, blink]);
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
+      enabled={step === "balance"}
       keyboardShouldPersistTaps="handled"
       style={{ flex: 1, backgroundColor: "#e8dcf2" }}
       contentContainerStyle={{
@@ -92,6 +94,6 @@ export function OnboardingForm({
       >
         {children}
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }

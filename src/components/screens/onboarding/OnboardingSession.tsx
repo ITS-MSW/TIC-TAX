@@ -2,8 +2,6 @@ import { useEffect, useRef, useState, type PropsWithChildren } from "react";
 import {
   ActivityIndicator,
   Keyboard,
-  KeyboardAvoidingView,
-  Platform,
   StyleSheet,
   View,
 } from "react-native";
@@ -204,45 +202,36 @@ export function OnboardingSession({ children }: PropsWithChildren) {
           style={{ flex: 1 }}
           entering={leavingWelcome ? (reduced ? fadeIn : enterPin) : undefined}
         >
-          <KeyboardAvoidingView
-            style={{ flex: 1 }}
-            behavior={
-              step === "balance" && Platform.OS === "ios"
-                ? "padding"
-                : undefined
-            }
+          <OnboardingForm
+            step={step}
+            privateEntry={isPin && value.length > 0}
           >
-            <OnboardingForm
-              step={step}
-              privateEntry={isPin && value.length > 0}
-            >
-              {step === "balance" ? (
-                <OpeningBalance
-                  value={value}
-                  busy={busy}
-                  error={error}
-                  onSave={() => void submit()}
-                  onChange={(text) => {
-                    setValue(text);
-                    setError("");
-                  }}
-                />
-              ) : (
-                <PinKeypad
-                  key={step}
-                  value={value}
-                  disabled={busy}
-                  error={error}
-                  onChange={(digits) => {
-                    if (working.current) return;
-                    setError("");
-                    setValue(digits);
-                    if (digits.length === 6) void submit(digits);
-                  }}
-                />
-              )}
-            </OnboardingForm>
-          </KeyboardAvoidingView>
+            {step === "balance" ? (
+              <OpeningBalance
+                value={value}
+                busy={busy}
+                error={error}
+                onSave={() => void submit()}
+                onChange={(text) => {
+                  setValue(text);
+                  setError("");
+                }}
+              />
+            ) : (
+              <PinKeypad
+                key={step}
+                value={value}
+                disabled={busy}
+                error={error}
+                onChange={(digits) => {
+                  if (working.current) return;
+                  setError("");
+                  setValue(digits);
+                  if (digits.length === 6) void submit(digits);
+                }}
+              />
+            )}
+          </OnboardingForm>
         </Animated.View>
       )}
     </View>

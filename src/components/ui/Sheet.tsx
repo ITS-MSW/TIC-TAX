@@ -1,8 +1,6 @@
 import { useState, type ReactNode } from "react";
 import {
-  KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   StyleSheet,
   View,
@@ -18,6 +16,7 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from "react-native-reanimated";
+import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import { XIcon } from "phosphor-react-native/src/icons/X";
@@ -98,8 +97,8 @@ export function Sheet({
     >
       <GestureHandlerRootView>
         <KeyboardAvoidingView
-          className="flex-1 justify-end"
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          style={{ flex: 1, justifyContent: "flex-end" }}
+          behavior="padding"
         >
           <Animated.View style={[StyleSheet.absoluteFill, backdrop]}>
             <Pressable

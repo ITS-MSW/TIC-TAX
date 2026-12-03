@@ -3,10 +3,11 @@ import { useState } from "react";
 import {
   Keyboard,
   Pressable,
-  ScrollView,
   View,
   useWindowDimensions,
 } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { useResolveClassNames } from "uniwind";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ArrowLeftIcon } from "phosphor-react-native/src/icons/ArrowLeft";
 import { CaretRightIcon } from "phosphor-react-native/src/icons/CaretRight";
@@ -82,6 +83,7 @@ const groups = [
 ] as const;
 
 export default function ComponentPage() {
+  const contentStyle = useResolveClassNames("gap-gap p-page");
   const { group } = useLocalSearchParams<{ group?: string }>();
   const section = groups.find((item) => item.id === group);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -121,11 +123,10 @@ export default function ComponentPage() {
             />
           )}
         </View>
-        <ScrollView
+        <KeyboardAwareScrollView
           key={section?.id ?? "overview"}
-          automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
-          contentContainerClassName="gap-gap p-page"
+          contentContainerStyle={contentStyle}
         >
           <Typography variant="title">
             {section?.title ?? "Components"}
@@ -172,7 +173,7 @@ export default function ComponentPage() {
               ))}
             </View>
           )}
-        </ScrollView>
+        </KeyboardAwareScrollView>
         <Sheet
           title="Categories"
           visible={menuOpen}

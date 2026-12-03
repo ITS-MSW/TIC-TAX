@@ -118,6 +118,10 @@ function reconcile(today: string) {
       ].slice(-30),
     };
   }
+  postDueSubscriptions(today);
+}
+
+function postDueSubscriptions(today: string) {
   closingDay = today;
   let due;
   while ((due = nextBill(populated, today)))
@@ -170,7 +174,7 @@ export function applyOpeningBalance(cents: number) {
     populated = ledger
       ? ledger.open(cents, today)
       : { ...empty, dailyCapitalCents: [cents] };
-    reconcile(today);
+    if (ledger) postDueSubscriptions(today);
     validate(populated);
     if (ledger) collectInvoices(populated.transactions);
     publish("Populated", populated);

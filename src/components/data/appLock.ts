@@ -1,5 +1,6 @@
-import { compare, encodeBase64, hash } from "bcryptjs";
+import { encodeBase64, hash } from "bcryptjs";
 import { uuid } from "expo";
+import { comparePin } from "./comparePin";
 import { mirageEnabled } from "./capital";
 import { readLock, withLock, writeLock } from "./lockStorage";
 
@@ -75,7 +76,7 @@ export function verifyPin(pin: string) {
     if (!record?.verifier) throw new Error("Missing app lock");
     if (record.retryAt > Date.now())
       return { error: "Try again in a minute." } as const;
-    if (!/^\d{6}$/.test(pin) || !(await compare(pin, record.verifier))) {
+    if (!/^\d{6}$/.test(pin) || !(await comparePin(pin, record.verifier))) {
       const attempts = record.attempts + 1;
       const retryAt = attempts >= 5 ? Date.now() + 60000 : 0;
       await write({ ...record, attempts, retryAt });
