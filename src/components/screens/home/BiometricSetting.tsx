@@ -1,10 +1,10 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import { AppState } from "react-native";
+import { AppState, Switch, View } from "react-native";
 import { getSetup, setBiometricUnlock } from "@/src/components/data/appLock";
 import { biometricsAvailable } from "@/src/components/data/biometricStorage";
 import { PinSession } from "@/src/components/screens/onboarding/PinSession";
-import { Button } from "@/src/components/ui/Button";
 import { Typography } from "@/src/components/ui/Typography";
+import { useResolveClassNames } from "uniwind";
 
 export function BiometricSetting() {
   const verifier = useContext(PinSession);
@@ -12,6 +12,9 @@ export function BiometricSetting() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const mounted = useRef(false);
+  const trackOff = useResolveClassNames("bg-text/30");
+  const trackOn = useResolveClassNames("bg-primary");
+  const thumb = useResolveClassNames("bg-text");
   useEffect(() => {
     mounted.current = true;
     let current = true;
@@ -46,18 +49,30 @@ export function BiometricSetting() {
     }
   }
 
+  const showSetting = enabled !== null && (enabled || biometricsAvailable());
+  if (!showSetting && !error) return null;
+
   return (
-    <>
-      {enabled !== null && (enabled || biometricsAvailable()) && (
-        <Button
-          secondary
-          fullWidth
-          loading={busy}
-          label={enabled ? "Turn off biometric unlock" : "Enable biometric unlock"}
-          onPress={toggle}
-        />
+    <View className="gap-gap border-b border-edge pb-gap">
+      <Typography variant="label">Security</Typography>
+      {showSetting && (
+        <View className="min-h-control flex-row items-center justify-between gap-gap rounded-inner bg-text/10 px-3">
+          <Typography variant="label">Biometric unlock</Typography>
+          <Switch
+            accessibilityLabel="Biometric unlock"
+            accessibilityState={{ checked: enabled, disabled: busy }}
+            value={enabled}
+            disabled={busy}
+            onValueChange={() => void toggle()}
+            trackColor={{
+              false: trackOff.backgroundColor,
+              true: trackOn.backgroundColor,
+            }}
+            thumbColor={thumb.backgroundColor}
+          />
+        </View>
       )}
       {!!error && <Typography accessibilityRole="alert">{error}</Typography>}
-    </>
+    </View>
   );
 }

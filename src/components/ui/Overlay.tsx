@@ -15,7 +15,6 @@ import {
 import { BackHandler, Platform, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { PrivateContentVisible } from "../screens/onboarding/AppGate";
-import { SheetBlurTarget } from "./Frost";
 
 const Register = createContext<(id: string) => () => void>(() => () => {});
 const Top = createContext<string | undefined>(undefined);
@@ -32,15 +31,14 @@ export function OverlayRoot({ children }: PropsWithChildren) {
       <PortalProvider shouldAddRootHost={false}>
         <Register value={register}>
           <Top value={layers.at(-1)}>
-            <SheetBlurTarget overlay={<PortalHost name="root" />}>
-              <View
-                style={{ flex: 1 }}
-                aria-hidden={layers.length > 0}
-                {...(Platform.OS === "web" ? { inert: layers.length > 0 } : {})}
-              >
-                {children}
-              </View>
-            </SheetBlurTarget>
+            <View
+              style={{ flex: 1 }}
+              aria-hidden={layers.length > 0}
+              {...(Platform.OS === "web" ? { inert: layers.length > 0 } : {})}
+            >
+              {children}
+            </View>
+            <PortalHost name="root" />
           </Top>
         </Register>
       </PortalProvider>

@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { FlaskIcon } from "phosphor-react-native/src/icons/Flask";
 import { View } from "react-native";
 import { Uniwind, useUniwind } from "uniwind";
+import { applyAppearance, getAppearance } from "@/src/components/data/appearance";
 import {
   resetCapital,
   scenarios,
@@ -17,7 +18,9 @@ export function MirageControl({ scenario }: { scenario: Scenario }) {
   const [open, setOpen] = useState(false);
   const { theme } = useUniwind();
   const nextTheme = theme === "dark" ? "light" : "dark";
-  useEffect(() => () => Uniwind.setTheme("system"), []);
+  useEffect(() => () => {
+    applyAppearance(getAppearance());
+  }, []);
   return (
     <View className="mr-auto">
       <View ref={anchor} collapsable={false}>

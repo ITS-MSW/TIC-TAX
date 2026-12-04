@@ -2,11 +2,9 @@ import { portraitRatio } from "@/src/assets/stillia/portrait";
 import { useRef, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { PurchaseSheet } from "@/src/components/screens/regrets/PurchaseSheet";
-import { FlatList, Pressable, View } from "react-native";
-import { PencilSimpleIcon } from "phosphor-react-native/src/icons/PencilSimple";
+import { FlatList, View } from "react-native";
 import { useCSSVariable } from "uniwind";
 import { Stillia } from "@/src/components/base/mascot/Stillia";
-import { TransactionIcon } from "@/src/components/base/transactions/TransactionIcon";
 import {
   canEditCapital,
   removeSubscription,
@@ -16,13 +14,13 @@ import type { Subscription } from "@/src/components/data/schema";
 import { spendable } from "@/src/components/data/ledger/taxes";
 import { LedgerPage } from "@/src/components/layout/LedgerPage";
 import { Button } from "@/src/components/ui/Button";
-import { PriceTag } from "@/src/components/ui/PriceTag";
 import { Sheet } from "@/src/components/ui/Sheet";
 import { Typography } from "@/src/components/ui/Typography";
 import { monthlyBurn, subscriptionCharge } from "@/src/lib/runway";
 import { SurvivalClock } from "./SurvivalClock";
 import { RunwayActions } from "./RunwayActions";
 import { SubscriptionForm } from "./SubscriptionForm";
+import { SubscriptionRow } from "./SubscriptionRow";
 import { EmptyState } from "@/src/components/ui/EmptyState";
 import { RepeatIcon } from "phosphor-react-native/src/icons/Repeat";
 
@@ -122,62 +120,15 @@ export default function RunwayScreen() {
             </>
           }
           renderItem={({ item }) => (
-            <View
-              className="flex-row items-center gap-gap bg-surface px-3 py-1"
-              style={{ marginHorizontal: pageInset }}
-            >
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`${excluding?.id === item.id ? "End preview for" : "Preview without"} ${item.name}`}
-                accessibilityHint="Compare the current plan to one without this subscription"
-                accessibilityState={{ selected: excluding?.id === item.id }}
-                onPress={() => togglePreview(item.id)}
-                disabled={!editable}
-                onLongPress={() =>
-                  openSheet({ action: "remove", subscription: item })
-                }
-                className={`flex-1 flex-row items-center gap-gap rounded-inner active:opacity-75 ${excluding?.id === item.id ? "bg-selection" : ""}`}
-              >
-                <TransactionIcon name={item.name} />
-                <View className="flex-1">
-                  <Typography numberOfLines={2}>{item.name}</Typography>
-                  {excluding?.id === item.id ? (
-                    <Typography variant="caption">
-                      Excluded in preview
-                    </Typography>
-                  ) : largest?.id === item.id ? (
-                    <Typography variant="caption">
-                      Largest commitment
-                    </Typography>
-                  ) : null}
-                  {item.schedule && (
-                    <Typography variant="caption">
-                      Due{" "}
-                      {new Date(
-                        item.schedule.nextDate + "T12:00:00",
-                      ).toLocaleDateString(undefined, {
-                        month: "short",
-                        day: "numeric",
-                      })}
-                    </Typography>
-                  )}
-                </View>
-                <PriceTag
-                  whole
-                  cents={subscriptionCharge(item).totalCents}
-                  variant="label"
-                />
-              </Pressable>
-              <Button
-                pill
-                isIconOnly
-                secondary
-                icon={PencilSimpleIcon}
-                accessibilityLabel={`Edit ${item.name} subscription`}
-                disabled={!editable}
-                onPress={() =>
-                  openSheet({ action: "edit", subscription: item })
-                }
+            <View className="bg-surface px-3" style={{ marginHorizontal: pageInset }}>
+              <SubscriptionRow
+                item={item}
+                largest={largest?.id === item.id}
+                excluded={excluding?.id === item.id}
+                editable={editable}
+                onPreview={() => togglePreview(item.id)}
+                onEdit={() => openSheet({ action: "edit", subscription: item })}
+                onRemove={() => openSheet({ action: "remove", subscription: item })}
               />
             </View>
           )}

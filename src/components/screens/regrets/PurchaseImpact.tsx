@@ -33,7 +33,7 @@ export function PurchaseImpact({
       : null;
   const lost = days ? days.before - days.after : 0;
   return (
-    <View className="gap-gap">
+    <View className="gap-gap rounded-outer bg-text/5 p-3">
       {days ? (
         <View>
           <Typography variant="title">
@@ -57,8 +57,8 @@ export function PurchaseImpact({
                 : "Amount out of range"}
         </Typography>
       )}
-      <View className="flex-row flex-wrap gap-gap">
-        <View className="min-w-0 grow basis-32 gap-gap rounded-inner bg-surface p-3">
+      <View className="gap-gap pt-2">
+        <View className="gap-gap">
           <Typography variant="caption">Spendable after purchase</Typography>
           {hidden || remaining === undefined ? (
             <Typography
@@ -72,16 +72,17 @@ export function PurchaseImpact({
             <PriceTag
               cents={remaining}
               tone={remaining < 0 ? "outflow" : "default"}
-              variant="label"
+              variant="heading"
             />
           ) : (
             <Typography>Amount out of range</Typography>
           )}
         </View>
-        <View className="min-w-0 grow basis-32 gap-gap rounded-inner bg-surface p-3">
+        <View className="h-px bg-text/10" />
+        <View className="gap-gap">
           <Typography variant="caption">Invoice needed · {rate}%</Typography>
           {Number.isSafeInteger(estimate) ? (
-            <PriceTag cents={estimate} variant="label" />
+            <PriceTag cents={estimate} variant="heading" />
           ) : (
             <Typography>Amount out of range</Typography>
           )}

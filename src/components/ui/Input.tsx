@@ -1,4 +1,4 @@
-import { TextInput, type TextInputProps } from "react-native";
+import { Platform, TextInput, type TextInputProps } from "react-native";
 import { BottomSheetTextInput, useBottomSheetInternal } from "@gorhom/bottom-sheet";
 import { withUniwind, useResolveClassNames } from "uniwind";
 import { Field } from "./Field";
@@ -12,7 +12,11 @@ export function Input({
   pill,
   ...props
 }: TextInputProps & { label: string; placeholder: string; pill?: boolean }) {
-  const Control = useBottomSheetInternal(true) ? SheetInput : TextInput;
+  const inSheet = useBottomSheetInternal(true);
+  // BottomSheetTextInput reads the native TextInput focus registry on blur,
+  // which RN Web does not expose. A regular web input keeps sheet fields
+  // interactive while native sheets retain their keyboard-aware behavior.
+  const Control = Platform.OS !== "web" && inSheet ? SheetInput : TextInput;
   const { color, backgroundColor } = useResolveClassNames(
     "text-primary bg-transparent",
   );

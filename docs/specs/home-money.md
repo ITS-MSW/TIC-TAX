@@ -2,11 +2,11 @@
 
 The [quarterly tax spec](quarterly-inflow-tax.md) adds per-inflow tax and masked spendable/reserve summaries. [Reversed postings](transaction-reversal.md) remain in full history, not the active preview.
 
-Approved. This revision updates the Home preview, transaction icons and sheet-only frost described in the Home and design-system specs.
+Approved. This revision updates the Home transaction preview and transaction icons.
 
 ## Transactions
 
-Home previews the eight newest transactions on a solid, borderless theme surface. Use a regular-weight, caption-sized heading. The preview can scroll within the fixed Home layout on short screens. See all opens the full virtualized history in the existing frosted sheet. Remove the preview's blur target from Home.
+Home previews the eight newest transactions on a solid, borderless theme surface. Use a regular-weight, caption-sized heading. The preview can scroll within the fixed Home layout on short screens. See all opens the full virtualized history in the shared sheet. Remove the preview's blur target from Home.
 
 Client work is the sole inflow category. Keep the payment name editable and use one incoming-arrow icon for all inflows, including historical records and inflow presets. Hide the inflow icon picker. Use filled Phosphor glyphs for outflows in the action, picker, presets and both history views. Keep bundled merchant logos for branded outflows.
 

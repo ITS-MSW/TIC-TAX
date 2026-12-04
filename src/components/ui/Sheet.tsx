@@ -7,7 +7,6 @@ import BottomSheet, {
 import { Keyboard, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useResolveClassNames } from "uniwind";
-import { Frost } from "./Frost";
 import { Overlay } from "./Overlay";
 import { SheetBody } from "./SheetBody";
 
@@ -36,10 +35,8 @@ function Background({ style }: BottomSheetBackgroundProps) {
     <View
       pointerEvents="none"
       style={style}
-      className="overflow-hidden rounded-t-outer"
-    >
-      <Frost />
-    </View>
+      className="rounded-t-outer bg-canvas"
+    />
   );
 }
 

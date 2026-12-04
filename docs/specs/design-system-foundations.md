@@ -52,7 +52,7 @@ Use two corner tokens. The outer radius is 16 logical pixels, approximately Tail
 
 Every text input requires a visible label and a meaningful placeholder showing the expected value or format.
 
-Sheet panels use a frosted background. The Home transaction preview uses the solid theme surface. Tint the matte backdrop blur with the theme surface so labels and signed amounts stay readable in both appearances. Omit white highlights, reflective edges and outlines. The Android sheet blur target is the underlying app. Keep the effect behind the content.
+Sheet panels use the opaque canvas token, black in dark mode and white in light mode. A separate dim backdrop keeps the underlying screen visible. The Home transaction preview uses the solid theme surface.
 
 ### Compact controls
 
