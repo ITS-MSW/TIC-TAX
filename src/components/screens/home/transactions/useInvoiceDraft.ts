@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { Invoice } from "@/src/components/data/schema";
-import { pickInvoice, releaseInvoice, finishInvoice } from "@/src/lib/invoice";
+import {
+  finishInvoice,
+  pickInvoice,
+  pickInvoicePhoto,
+  releaseInvoice,
+  checkSavedInvoice,
+} from "@/src/lib/invoice";
 import { mirageEnabled } from "@/src/components/data/capital";
 
 export function useInvoiceDraft() {
@@ -19,18 +25,23 @@ export function useInvoiceDraft() {
     };
   }, []);
 
-  function replace(next: Invoice | null) {
+  function replace(next: Invoice | null, isBorrowed = false) {
     if (owned.current) releaseInvoice(owned.current);
-    owned.current = next;
+    owned.current = isBorrowed ? null : next;
     setInvoice(next);
     setError(false);
   }
 
-  async function choose() {
+  async function chooseWith(
+    picker: (
+      durable: boolean,
+      stillActive: () => boolean,
+    ) => Promise<Invoice | null>,
+  ) {
     setPicking(true);
     setError(false);
     try {
-      const next = await pickInvoice(!mirageEnabled, () => mounted.current);
+      const next = await picker(!mirageEnabled, () => mounted.current);
       if (next && mounted.current) replace(next);
       else if (next) releaseInvoice(next);
     } catch {
@@ -40,11 +51,22 @@ export function useInvoiceDraft() {
     }
   }
 
+  function reuse(next: Invoice) {
+    try {
+      checkSavedInvoice(next);
+      replace(next, true);
+    } catch {
+      setError(true);
+    }
+  }
+
   return {
     invoice,
     picking,
     error,
-    choose,
+    choose: () => chooseWith(pickInvoice),
+    choosePhoto: () => chooseWith(pickInvoicePhoto),
+    reuse,
     remove: () => replace(null),
     transfer: () => {
       if (owned.current) finishInvoice(owned.current);

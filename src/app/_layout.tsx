@@ -4,7 +4,7 @@ import { startSubscriptionClock } from "@/src/components/data/capital";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { Stack } from "expo-router";
 import { useCSSVariable } from "uniwind";
-import { SheetBlurTarget } from "@/src/components/ui/Frost";
+import { OverlayRoot } from "@/src/components/ui/Overlay";
 import { TypographyProvider } from "@/src/components/ui/Typography";
 import { CurrencyProvider } from "@/src/components/data/currency";
 import { AppGate } from "@/src/components/screens/onboarding/AppGate";
@@ -19,8 +19,8 @@ export default function RootLayout() {
     <KeyboardProvider>
       <TypographyProvider>
         <CurrencyProvider>
-          <SheetBlurTarget>
-            <AppGate>
+          <AppGate>
+            <OverlayRoot>
               <Stack
                 screenOptions={{
                   headerShown: false,
@@ -33,9 +33,9 @@ export default function RootLayout() {
                   <Stack.Screen name="stillia" />
                 </Stack.Protected>
               </Stack>
-            </AppGate>
-            <StatusBar style="auto" />
-          </SheetBlurTarget>
+            </OverlayRoot>
+          </AppGate>
+          <StatusBar style="auto" />
         </CurrencyProvider>
       </TypographyProvider>
     </KeyboardProvider>

@@ -16,6 +16,8 @@ import { Sheet } from "@/src/components/ui/Sheet";
 import { Typography } from "@/src/components/ui/Typography";
 import { TransactionForm } from "./TransactionForm";
 import { PresetCarousel } from "./PresetCarousel";
+import { EmptyState } from "@/src/components/ui/EmptyState";
+import { StackIcon } from "phosphor-react-native/src/icons/Stack";
 
 const actions = {
   Inflow: ArrowDownLeftIcon,
@@ -79,10 +81,14 @@ export function TransactionActions({
           );
         })}
       </View>
-      <Sheet title={title} visible={open} onClose={close}>
+      <Sheet size="large" title={title} visible={open} onClose={close}>
         {action === "Config" && !edit ? (
           <>
-            <PresetCarousel presets={presets} action="Edit" onPick={setEdit} />
+            {presets.length ? (
+              <PresetCarousel presets={presets} action="Edit" onPick={setEdit} />
+            ) : (
+              <EmptyState glyph={StackIcon} message="No presets yet" />
+            )}
             <Button
               fullWidth
               label="Add preset"

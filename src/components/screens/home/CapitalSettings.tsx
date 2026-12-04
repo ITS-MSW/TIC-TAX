@@ -32,7 +32,7 @@ export function CapitalSettings({
     onClose();
   }
   return (
-    <Sheet visible={visible} title="Settings" onClose={close}>
+    <Sheet size="compact" visible={visible} title="Settings" onClose={close}>
       <Input
         label="Capital balance (MAD)"
         placeholder="0.00"

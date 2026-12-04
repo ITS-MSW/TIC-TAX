@@ -16,6 +16,8 @@ import { Sheet } from "@/src/components/ui/Sheet";
 import { Typography } from "@/src/components/ui/Typography";
 import { GoalForm } from "./GoalForm";
 import { GoalFunding } from "./GoalFunding";
+import { EmptyState } from "@/src/components/ui/EmptyState";
+import { TargetIcon } from "phosphor-react-native/src/icons/Target";
 
 type GoalSheet = { mode: "add" } | { mode: "fund" | "edit"; id: string };
 
@@ -77,6 +79,9 @@ export function GoalsList({ children }: { children: ReactNode }) {
             onPress={() => open({ mode: "fund", id: item.id })}
           />
         )}
+        ListEmptyComponent={
+          <EmptyState glyph={TargetIcon} message="No goals yet" />
+        }
       />
       <Sheet
         visible={visible}

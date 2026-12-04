@@ -7,6 +7,8 @@ import { PriceTag, formatPrice } from "@/src/components/ui/PriceTag";
 import { Sheet } from "@/src/components/ui/Sheet";
 import { Typography } from "@/src/components/ui/Typography";
 import { dayLabel, dayOf, type SpendingGroup } from "@/src/lib/spending";
+import { EmptyState } from "@/src/components/ui/EmptyState";
+import { ChartBarIcon } from "phosphor-react-native/src/icons/ChartBar";
 
 const share = new Intl.NumberFormat("en", {
   style: "percent",
@@ -29,7 +31,7 @@ export function SpendingBreakdown({
         Spending breakdown
       </Typography>
       {groups.length === 0 ? (
-        <Typography variant="caption">No spending in this period</Typography>
+        <EmptyState glyph={ChartBarIcon} message="No spending in this period" />
       ) : (
         <Carousel
           accessibilityLabel="Spending by transaction name"

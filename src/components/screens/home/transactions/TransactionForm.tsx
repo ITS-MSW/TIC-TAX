@@ -11,6 +11,8 @@ import type {
 } from "@/src/components/data/schema";
 import { capitalInputValue, parseCapital } from "@/src/lib/money";
 import { Button } from "@/src/components/ui/Button";
+import { ReceiptChoices } from "./ReceiptChoices";
+import { Sheet } from "@/src/components/ui/Sheet";
 import { SegmentedChoice } from "@/src/components/ui/SegmentedChoice";
 import { Input } from "@/src/components/ui/Input";
 import { Typography } from "@/src/components/ui/Typography";
@@ -61,6 +63,7 @@ export function TransactionForm({
   const [isInflow, setIsInflow] = useState(initial?.isInflow ?? inflowEntry);
   const [clientName, setClientName] = useState("");
   const attachment = useInvoiceDraft();
+  const [attachmentPicker, setAttachmentPicker] = useState(false);
   const [error, setError] = useState(false);
   const cents = parseCapital(amount);
   const isEntry = presets !== undefined;
@@ -127,7 +130,7 @@ export function TransactionForm({
                   : "Attach invoice"
               }
               loading={attachment.picking}
-              onPress={attachment.choose}
+              onPress={() => setAttachmentPicker(true)}
             />
             {attachment.invoice && (
               <Button
@@ -152,6 +155,17 @@ export function TransactionForm({
           )}
         </>
       )}
+      <Sheet
+        visible={attachmentPicker}
+        title="Attach receipt"
+        onClose={() => setAttachmentPicker(false)}
+      >
+        <ReceiptChoices
+          onPhoto={() => { setAttachmentPicker(false); void attachment.choosePhoto(); }}
+          onBrowse={() => { setAttachmentPicker(false); void attachment.choose(); }}
+          onReuse={invoice => { attachment.reuse(invoice); setAttachmentPicker(false); }}
+        />
+      </Sheet>
       {attachment.error && (
         <Typography accessibilityRole="alert">
           Couldn’t attach this file. Choose a PDF or receipt image.

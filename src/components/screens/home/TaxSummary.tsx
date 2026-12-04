@@ -15,6 +15,8 @@ import { Sheet } from "@/src/components/ui/Sheet";
 import { Button } from "@/src/components/ui/Button";
 import { Typography } from "@/src/components/ui/Typography";
 import { PaymentForm } from "./TaxPayment";
+import { EmptyState } from "@/src/components/ui/EmptyState";
+import { ReceiptIcon } from "phosphor-react-native/src/icons/Receipt";
 
 export function TaxSummary({
   data,
@@ -122,7 +124,7 @@ export function TaxSummary({
             </>
           )
         ) : !groups.length ? (
-          <Typography>No inflow tax recorded yet.</Typography>
+          <EmptyState glyph={ReceiptIcon} message="No inflow tax recorded yet" />
         ) : (
           [true, false].map((outstanding) => {
             const section = groups.filter(

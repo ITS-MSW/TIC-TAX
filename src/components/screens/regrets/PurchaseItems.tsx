@@ -6,6 +6,8 @@ import { PriceTag } from "@/src/components/ui/PriceTag";
 import { Typography } from "@/src/components/ui/Typography";
 import { PurchaseItemForm } from "./PurchaseItemForm";
 import type { PurchaseItem } from "./purchaseDraft";
+import { EmptyState } from "@/src/components/ui/EmptyState";
+import { ShoppingCartIcon } from "phosphor-react-native/src/icons/ShoppingCart";
 
 export function PurchaseItems({
   items,
@@ -28,7 +30,7 @@ export function PurchaseItems({
         <Typography variant="label">
           {items.length
             ? `${items.length} ${items.length === 1 ? "item" : "items"}`
-            : "No items yet"}
+            : "Items"}
         </Typography>
         {editing && items.length > 0 && (
           <Button pill secondary label="Cancel" onPress={onFinish} />
@@ -44,6 +46,9 @@ export function PurchaseItems({
         )}
       </View>
       {editing && <PurchaseItemForm total={total} onAdded={onFinish} />}
+      {!items.length && (
+        <EmptyState glyph={ShoppingCartIcon} message="No items yet" />
+      )}
       {!editing &&
         items.map((item) => (
           <View

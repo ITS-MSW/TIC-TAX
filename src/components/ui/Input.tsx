@@ -1,7 +1,10 @@
 import { TextInput, type TextInputProps } from "react-native";
-import { useResolveClassNames } from "uniwind";
+import { BottomSheetTextInput, useBottomSheetInternal } from "@gorhom/bottom-sheet";
+import { withUniwind, useResolveClassNames } from "uniwind";
 import { Field } from "./Field";
 import { labelSize } from "./Typography";
+
+const SheetInput = withUniwind(BottomSheetTextInput);
 
 export function Input({
   label,
@@ -9,13 +12,14 @@ export function Input({
   pill,
   ...props
 }: TextInputProps & { label: string; placeholder: string; pill?: boolean }) {
+  const Control = useBottomSheetInternal(true) ? SheetInput : TextInput;
   const { color, backgroundColor } = useResolveClassNames(
     "text-primary bg-transparent",
   );
   const placeholder = useResolveClassNames("text-edge");
   return (
     <Field label={label}>
-      <TextInput
+      <Control
         placeholderTextColor={placeholder.color}
         selectionColor={color}
         underlineColorAndroid={backgroundColor}

@@ -13,29 +13,28 @@ const resolve = (invoice: Invoice) =>
     ? new File(documents(), invoice.uri)
     : new File(invoice.uri);
 
-export async function pickInvoice(
+async function importInvoice(
+  source: File,
+  name: string,
+  mimeType: string,
   durable: boolean,
-  stillActive: () => boolean,
-): Promise<Invoice | null> {
-  const { result, canceled } = await File.pickFileAsync({
-    mimeTypes: Object.keys(invoiceTypes),
-  });
-  if (canceled || !stillActive()) return null;
-  const extension = invoiceTypes[result.type];
-  if (!extension) throw Error("Choose a PDF or receipt image.");
+): Promise<Invoice> {
+  const type = mimeType.toLowerCase().replace(/^image\/jpg$/, "image/jpeg");
+  if (!Object.hasOwn(invoiceTypes, type))
+    throw Error("Choose a PDF or receipt image.");
+  const size = source.size;
   const dir = durable ? documents() : cache;
   dir.create({ idempotent: true });
-  const id = uuid.v4() + "." + extension;
+  const id = uuid.v4() + "." + invoiceTypes[type];
   const copy = new File(dir, id);
   if (durable) active.add(id);
   try {
-    const size = result.size;
-    await result.copy(copy);
-    if (!copy.exists || !copy.size || (size > 0 && size !== copy.size))
+    await source.copy(copy);
+    if (!copy.exists || !copy.size || (size > 0 && copy.size !== size))
       throw Error("Incomplete attachment.");
     return {
-      name: result.name,
-      mimeType: result.type,
+      name,
+      mimeType: type,
       uri: durable ? id : copy.uri,
     };
   } catch (error) {
@@ -44,8 +43,51 @@ export async function pickInvoice(
     throw error;
   }
 }
+
+export async function pickInvoice(
+  durable: boolean,
+  stillActive: () => boolean,
+): Promise<Invoice | null> {
+  const { result, canceled } = await File.pickFileAsync({
+    mimeTypes: Object.keys(invoiceTypes),
+  });
+  if (canceled || !stillActive()) return null;
+  return importInvoice(result, result.name, result.type, durable);
+}
+
+export async function pickInvoicePhoto(
+  durable: boolean,
+  stillActive: () => boolean,
+): Promise<Invoice | null> {
+  const { launchImageLibraryAsync } = await import("expo-image-picker");
+  const result = await launchImageLibraryAsync({
+    mediaTypes: ["images"],
+    allowsEditing: false,
+    quality: 1,
+  });
+  const asset = result.canceled ? null : result.assets[0];
+  if (!asset || !stillActive()) return null;
+  const source = new File(asset.uri);
+  const mimeType = source.type || asset.mimeType;
+  if (!mimeType?.startsWith("image/")) throw Error("Choose a receipt image.");
+  return importInvoice(
+    source,
+    asset.fileName ?? source.name,
+    mimeType,
+    durable,
+  );
+}
+
 export function verifyInvoice(invoice: Invoice) {
   if (!relative.test(invoice.uri) || !resolve(invoice).exists)
+    throw Error("Attachment unavailable.");
+}
+export function checkSavedInvoice(invoice: Invoice) {
+  const file = resolve(invoice);
+  if (
+    (!relative.test(invoice.uri) && file.parentDirectory.uri !== cache.uri) ||
+    !file.exists
+  )
     throw Error("Attachment unavailable.");
 }
 export function collectInvoices(rows: readonly Transaction[]) {
@@ -73,7 +115,7 @@ export function finishInvoice(invoice: Invoice) {
   active.delete(invoice.uri);
 }
 export function openInvoice(invoice: Invoice) {
+  checkSavedInvoice(invoice);
   const file = resolve(invoice);
-  if (!file.exists) throw Error("Attachment unavailable.");
   return file.preview({ title: invoice.name, mimeType: invoice.mimeType });
 }

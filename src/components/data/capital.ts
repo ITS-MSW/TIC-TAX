@@ -157,13 +157,18 @@ export function startSubscriptionClock() {
   };
 }
 
-export function lockLedger() {
+export function closeLedger() {
   if (mirageEnabled) return;
   const closing = ledger;
   ledger = undefined;
+  closing?.db.closeSync();
+}
+
+export function lockLedger() {
+  if (mirageEnabled) return;
+  closeLedger();
   populated = empty;
   publish("Empty", empty);
-  closing?.db.closeSync();
 }
 
 export function applyOpeningBalance(cents: number) {

@@ -1,30 +1,47 @@
-import { useState, type ReactNode } from "react";
-import {
-  Modal,
-  Pressable,
-  StyleSheet,
-  View,
-} from "react-native";
-import {
-  GestureDetector,
-  GestureHandlerRootView,
-  usePanGesture,
-} from "react-native-gesture-handler";
-import Animated, {
-  cancelAnimation,
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from "react-native-reanimated";
-import { KeyboardAvoidingView } from "react-native-keyboard-controller";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { scheduleOnRN } from "react-native-worklets";
-import { XIcon } from "phosphor-react-native/src/icons/X";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import BottomSheet, {
+  BottomSheetBackdrop,
+  type BottomSheetBackdropProps,
+  type BottomSheetBackgroundProps,
+} from "@gorhom/bottom-sheet";
+import { Keyboard, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useResolveClassNames } from "uniwind";
 import { Frost } from "./Frost";
-import { Button } from "./Button";
+import { Overlay } from "./Overlay";
 import { SheetBody } from "./SheetBody";
-import { Typography } from "./Typography";
-import { useOverlayMotion } from "./useOverlayMotion";
+
+const heights = {
+  compact: ["44%"],
+  regular: ["64%"],
+  large: ["82%"],
+};
+
+function Backdrop(props: BottomSheetBackdropProps) {
+  const style = useResolveClassNames("bg-backdrop");
+  return (
+    <BottomSheetBackdrop
+      {...props}
+      style={[props.style, style]}
+      appearsOnIndex={0}
+      disappearsOnIndex={-1}
+      opacity={1}
+      accessible={false}
+    />
+  );
+}
+
+function Background({ style }: BottomSheetBackgroundProps) {
+  return (
+    <View
+      pointerEvents="none"
+      style={style}
+      className="overflow-hidden rounded-t-outer"
+    >
+      <Frost />
+    </View>
+  );
+}
 
 type Props = {
   title: string;
@@ -33,7 +50,7 @@ type Props = {
   children: ReactNode;
   scrollable?: boolean;
   footer?: ReactNode;
-  preferredHeight?: number;
+  size?: keyof typeof heights;
 };
 
 export function Sheet({
@@ -43,114 +60,59 @@ export function Sheet({
   children,
   scrollable = true,
   footer,
-  preferredHeight,
+  size = "regular",
 }: Props) {
-  const [height, setHeight] = useState(0);
-  const { mounted, progress } = useOverlayMotion(visible, 240, height > 0);
-  const start = useSharedValue(1);
-  const pan = usePanGesture({
-    enabled: visible && height > 0,
-    activeOffsetY: 5,
-    onActivate: () => {
-      "worklet";
-      cancelAnimation(progress);
-      start.set(progress.get());
-    },
-    onUpdate: ({ translationY }) => {
-      "worklet";
-      progress.set(
-        Math.max(0, Math.min(1, start.get() - translationY / height)),
-      );
-    },
-    onDeactivate: ({ translationY, velocityY, canceled }) => {
-      "worklet";
-      if (
-        !canceled &&
-        (translationY > height * 0.3 || (translationY > 10 && velocityY > 800))
-      ) {
-        scheduleOnRN(onClose);
-      } else {
-        progress.set(
-          withSpring(1, {
-            stiffness: 380,
-            damping: 36,
-            velocity: -velocityY / height,
-            overshootClamping: true,
-          }),
-        );
-      }
-    },
-  });
-  const backdrop = useAnimatedStyle(() => ({ opacity: progress.get() }));
-  const panel = useAnimatedStyle(() => ({
-    opacity: height ? 1 : 0,
-    transform: [{ translateY: (1 - progress.get()) * height }],
-  }));
-
+  const sheet = useRef<BottomSheet>(null);
+  const [mounted, setMounted] = useState(visible);
+  const insets = useSafeAreaInsets();
+  const indicator = useResolveClassNames("bg-text/30");
+  useEffect(() => {
+    if (visible) sheet.current?.snapToIndex(0);
+    else sheet.current?.close();
+  }, [visible]);
+  if (visible && !mounted) setMounted(true);
   if (!mounted) return null;
+
+  function requestClose() {
+    Keyboard.dismiss();
+    onClose();
+  }
+
   return (
-    <Modal
-      transparent
-      statusBarTranslucent
-      navigationBarTranslucent
-      onRequestClose={onClose}
-    >
-      <GestureHandlerRootView>
-        <KeyboardAvoidingView
-          style={{ flex: 1, justifyContent: "flex-end" }}
-          behavior="padding"
+    <Overlay label={title} onClose={requestClose}>
+      <BottomSheet
+        ref={sheet}
+        index={0}
+        snapPoints={heights[size]}
+        topInset={insets.top}
+        enableDynamicSizing={false}
+        enablePanDownToClose
+        enableOverDrag={false}
+        enableBlurKeyboardOnGesture
+        keyboardBlurBehavior="restore"
+        android_keyboardInputMode="adjustResize"
+        accessible={false}
+        handleIndicatorStyle={indicator}
+        backgroundComponent={Background}
+        backdropComponent={Backdrop}
+        onChange={(index) => {
+          if (index === 0 && !visible) sheet.current?.close();
+        }}
+        onClose={() => {
+          if (visible) requestClose();
+          setMounted(false);
+        }}
+      >
+        <SheetBody
+          title={title}
+          visible={visible}
+          scrollable={scrollable}
+          footer={footer}
+          onClose={requestClose}
         >
-          <Animated.View style={[StyleSheet.absoluteFill, backdrop]}>
-            <Pressable
-              className="flex-1 bg-backdrop"
-              accessible={false}
-              tabIndex={-1}
-              onPress={onClose}
-            />
-          </Animated.View>
-          <Animated.View
-            pointerEvents={visible ? "auto" : "none"}
-            accessibilityViewIsModal
-            onAccessibilityEscape={onClose}
-            onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
-            style={[
-              preferredHeight === undefined
-                ? { maxHeight: "85%" }
-                : { height: "85%", maxHeight: preferredHeight },
-              panel,
-            ]}
-          >
-            <View className={`${preferredHeight === undefined ? "shrink" : "flex-1"} overflow-hidden rounded-t-outer`}>
-              <Frost />
-              <SafeAreaView
-                edges={["bottom", "left", "right"]}
-                style={preferredHeight === undefined ? { flexShrink: 1 } : { flex: 1 }}
-              >
-                <GestureDetector gesture={pan} touchAction="none">
-                  <View collapsable={false} className="gap-gap px-page pt-2">
-                    <View className="h-1 w-9 self-center rounded-inner bg-text/30" />
-                    <View className="flex-row items-center justify-between gap-gap">
-                      <View className="flex-1">
-                        <Typography variant="heading">{title}</Typography>
-                      </View>
-                      <Button
-                        secondary
-                        isIconOnly
-                        icon={XIcon}
-                        accessibilityLabel="Close"
-                        onPress={onClose}
-                      />
-                    </View>
-                  </View>
-                </GestureDetector>
-                <SheetBody visible={visible} scrollable={scrollable} footer={footer}>
-                  {children}
-                </SheetBody>
-              </SafeAreaView>
-            </View>
-          </Animated.View>
-        </KeyboardAvoidingView>
-      </GestureHandlerRootView>
-    </Modal>
+          {children}
+        </SheetBody>
+      </BottomSheet>
+    </Overlay>
   );
 }
