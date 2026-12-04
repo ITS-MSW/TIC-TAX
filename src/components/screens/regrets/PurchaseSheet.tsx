@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore } from "react";
-import { Keyboard, useWindowDimensions, View } from "react-native";
+import { Keyboard, View } from "react-native";
 import {
   canEditCapital,
   recordTransaction,
@@ -32,7 +32,6 @@ export function PurchaseSheet({
   onClose: () => void;
 }) {
   const { data, scenario } = useCapital();
-  const { height } = useWindowDimensions();
   const items = useSyncExternalStore(subscribeDraft, getDraft, getDraft);
   const total = items.reduce((sum, item) => sum + item.cents, 0);
   const [error, setError] = useState("");
@@ -78,7 +77,7 @@ export function PurchaseSheet({
   return (
     <Sheet
       visible={visible}
-      preferredHeight={Math.min(480, height * 0.72)}
+      size="regular"
       onClose={close}
       title="Preview purchase"
       footer={

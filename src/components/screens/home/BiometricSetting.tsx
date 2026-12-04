@@ -31,12 +31,17 @@ export function BiometricSetting() {
     }
     setBusy(true);
     setError("");
+    let interrupted = false;
+    const lifecycle = AppState.addEventListener("change", state => {
+      if (state === "background") interrupted = true;
+    });
     try {
-      await setBiometricUnlock(!enabled, verifier, () => mounted.current && AppState.currentState !== "background");
+      await setBiometricUnlock(!enabled, verifier, () => mounted.current && !interrupted && AppState.currentState !== "background");
       if (mounted.current) setEnabled(!enabled);
     } catch {
       if (mounted.current) setError("Couldn’t change biometric unlock. Try again.");
     } finally {
+      lifecycle.remove();
       if (mounted.current) setBusy(false);
     }
   }

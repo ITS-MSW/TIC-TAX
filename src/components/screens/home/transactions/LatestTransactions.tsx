@@ -7,6 +7,8 @@ import { Typography } from "@/src/components/ui/Typography";
 import { Sheet } from "@/src/components/ui/Sheet";
 import { TransactionIcon } from "@/src/components/base/transactions/TransactionIcon";
 import { TransactionDetails } from "./TransactionDetails";
+import { EmptyState } from "@/src/components/ui/EmptyState";
+import { ReceiptIcon } from "phosphor-react-native/src/icons/Receipt";
 
 function TransactionRow({
   item,
@@ -80,11 +82,12 @@ export function LatestTransactions({
                 />
               ))
           ) : (
-            <Typography variant="caption">No transactions yet</Typography>
+            <EmptyState glyph={ReceiptIcon} message={transactions.length ? "No active transactions" : "No transactions yet"} />
           )}
         </ScrollView>
       </View>
       <Sheet
+        size="large"
         title={selected ? "Transaction details" : "All transactions"}
         visible={history || selected !== null}
         onClose={() => {
@@ -109,6 +112,9 @@ export function LatestTransactions({
               renderItem={({ item }) => (
                 <TransactionRow item={item} onSelect={setSelected} />
               )}
+              ListEmptyComponent={
+                <EmptyState glyph={ReceiptIcon} message="No transactions yet" />
+              }
             />
           </View>
         )}

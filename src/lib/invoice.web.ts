@@ -6,17 +6,21 @@ export function verifyInvoice(_invoice: Invoice) {
   throw Error("Native ledger required.");
 }
 export function collectInvoices() {}
-export function pickInvoice(): Promise<Invoice | null> {
+function pickFile(
+  types: string[],
+  stillActive: () => boolean = () => true,
+): Promise<Invoice | null> {
   return new Promise((resolve, reject) => {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = Object.keys(invoiceTypes).join(",");
+    input.accept = types.join(",");
     input.oncancel = () => resolve(null);
     input.onchange = () => {
       const file = input.files?.[0];
       if (!file) return resolve(null);
-      if (!Object.hasOwn(invoiceTypes, file.type))
+      if (!types.includes(file.type))
         return reject(new Error("Choose a PDF or receipt image."));
+      if (!stillActive()) return resolve(null);
       resolve({
         name: file.name,
         uri: URL.createObjectURL(file),
@@ -26,6 +30,22 @@ export function pickInvoice(): Promise<Invoice | null> {
     input.click();
   });
 }
+
+export function pickInvoice(_durable: boolean, stillActive: () => boolean) {
+  return pickFile(Object.keys(invoiceTypes), stillActive);
+}
+
+export function pickInvoicePhoto(
+  _durable: boolean,
+  stillActive: () => boolean,
+) {
+  return pickFile(
+    Object.keys(invoiceTypes).filter((type) => type.startsWith("image/")),
+    stillActive,
+  );
+}
+
+export function checkSavedInvoice(_invoice: Invoice) {}
 
 export function releaseInvoice(invoice: Invoice) {
   URL.revokeObjectURL(invoice.uri);

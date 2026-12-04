@@ -9,7 +9,6 @@ import {
 } from "react";
 import {
   Keyboard,
-  Modal,
   Pressable,
   ScrollView,
   View,
@@ -22,6 +21,8 @@ import Animated, {
   useReducedMotion,
 } from "react-native-reanimated";
 import { useOverlayMotion } from "./useOverlayMotion";
+
+import { Overlay } from "./Overlay";
 
 export const popoverDuration = 140;
 
@@ -91,13 +92,7 @@ export function Popover({
     return null;
   }
   return (
-    <Modal
-      transparent
-      visible
-      statusBarTranslucent
-      navigationBarTranslucent
-      onRequestClose={onClose}
-    >
+    <Overlay label={label} onClose={onClose}>
       <Pressable
         accessible={false}
         tabIndex={-1}
@@ -133,6 +128,6 @@ export function Popover({
           )}
         </View>
       </SafeAreaView>
-    </Modal>
+    </Overlay>
   );
 }

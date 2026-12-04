@@ -12,6 +12,8 @@ import { SegmentedChoice } from "@/src/components/ui/SegmentedChoice";
 import { Select } from "@/src/components/ui/Select";
 import { Sheet } from "@/src/components/ui/Sheet";
 import { Typography } from "@/src/components/ui/Typography";
+import { EmptyState } from "@/src/components/ui/EmptyState";
+import { ListIcon } from "phosphor-react-native/src/icons/List";
 
 export function Foundations() {
   return (
@@ -131,7 +133,7 @@ export function Entries() {
       />
       {entries.length === 0 && (
         <Card>
-          <Typography>No entries</Typography>
+          <EmptyState glyph={ListIcon} message="No entries" />
         </Card>
       )}
       {entries.map((entry, index) => (

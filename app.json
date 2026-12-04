@@ -61,6 +61,10 @@
       ],
       "expo-status-bar",
       [
+        "expo-image-picker",
+        { "cameraPermission": false, "microphonePermission": false }
+      ],
+      [
         "expo-secure-store",
         { "faceIDPermission": "Use Face ID to unlock TIC-TAX." }
       ]

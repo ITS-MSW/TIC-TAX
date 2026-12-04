@@ -23,6 +23,8 @@ import { monthlyBurn, subscriptionCharge } from "@/src/lib/runway";
 import { SurvivalClock } from "./SurvivalClock";
 import { RunwayActions } from "./RunwayActions";
 import { SubscriptionForm } from "./SubscriptionForm";
+import { EmptyState } from "@/src/components/ui/EmptyState";
+import { RepeatIcon } from "phosphor-react-native/src/icons/Repeat";
 
 type SheetContent =
   "add" | { action: "edit" | "remove"; subscription: Subscription };
@@ -180,11 +182,8 @@ export default function RunwayScreen() {
             </View>
           )}
           ListEmptyComponent={
-            <View
-              className="bg-surface px-3 py-gap"
-              style={{ marginHorizontal: pageInset }}
-            >
-              <Typography variant="caption">No subscriptions yet</Typography>
+            <View className="bg-surface" style={{ marginHorizontal: pageInset }}>
+              <EmptyState glyph={RepeatIcon} message="No subscriptions yet" />
             </View>
           }
           ListFooterComponent={
@@ -200,6 +199,7 @@ export default function RunwayScreen() {
         onClose={closePurchase}
       />
       <Sheet
+        size="large"
         visible={visible}
         title={
           removing

@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState, type PropsWithChildren } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   ActivityIndicator,
   AppState,
@@ -23,15 +23,16 @@ import {
   verifyPin,
   verifyBiometric,
 } from "@/src/components/data/appLock";
-import { applyOpeningBalance, lockLedger } from "@/src/components/data/capital";
+import { applyOpeningBalance } from "@/src/components/data/capital";
 import { LedgerPage } from "@/src/components/layout/LedgerPage";
 import { Button } from "@/src/components/ui/Button";
 import { biometricsAvailable } from "@/src/components/data/biometricStorage";
-import { PinSession } from "./PinSession";
 import { OnboardingPoster } from "./OnboardingPoster";
 import { PinKeypad } from "./PinKeypad";
 import { Typography } from "@/src/components/ui/Typography";
 import { parseCapital } from "@/src/lib/money";
+
+type Props = { onUnlocked: (verifier: string | null) => void };
 
 const easeOut = Easing.bezier(0.23, 1, 0.32, 1);
 const enterPin = FadeInDown.duration(250).easing(easeOut);
@@ -49,9 +50,8 @@ type Step =
   | "create"
   | "confirm"
   | "unlock"
-  | "balance"
-  | "open";
-export function OnboardingSession({ children }: PropsWithChildren) {
+  | "balance";
+export function OnboardingSession({ onUnlocked }: Props) {
   const [step, setStep] = useState<Step>("loading");
   const [attempt, retry] = useState(0);
   const [value, setValue] = useState("");
@@ -59,7 +59,6 @@ export function OnboardingSession({ children }: PropsWithChildren) {
   const [busy, setBusy] = useState(false);
   const [leavingWelcome, setLeavingWelcome] = useState(false);
   const [biometric, setBiometric] = useState(false);
-  const [pinVerifier, setPinVerifier] = useState<string | null>(null);
   const reduced = useReducedMotion();
   const working = useRef(false);
   const firstPin = useRef("");
@@ -69,6 +68,9 @@ export function OnboardingSession({ children }: PropsWithChildren) {
   useEffect(() => {
     alive.current = true;
     let active = true;
+    const background = AppState.addEventListener("change", (state) => {
+      if (state === "background") alive.current = false;
+    });
     getSetup().then(
       (initialStep) => {
         if (!active) return;
@@ -87,23 +89,24 @@ export function OnboardingSession({ children }: PropsWithChildren) {
     return () => {
       active = false;
       alive.current = false;
-      lockLedger();
+      background.remove();
       firstPin.current = "";
       setupVerifier.current = null;
     };
   }, [attempt]);
 
   const isPin = step === "create" || step === "confirm" || step === "unlock";
+  const canUseBiometric = biometric && biometricsAvailable();
   function next(to: Step) {
     setValue("");
     setError("");
     setStep(to);
   }
-  function open(cents: number) {
+  function open(cents: number, verifier: string | null) {
     if (!alive.current) return;
     applyOpeningBalance(cents);
     Keyboard.dismiss();
-    next("open");
+    onUnlocked(verifier);
   }
   async function scan() {
     if (working.current) return;
@@ -117,9 +120,12 @@ export function OnboardingSession({ children }: PropsWithChildren) {
         error: "Enter your PIN or retry biometric unlock.",
       } as const));
       if (!isCurrent()) return;
-      if ("cents" in result && result.cents !== undefined) open(result.cents);
+      if ("cents" in result && result.cents !== undefined)
+        open(result.cents, null);
       else {
-        if ("expired" in result && result.expired) setBiometric(false);
+        if ("expired" in result && result.expired) {
+          setBiometric(false);
+        }
         setError(result.error);
       }
     } catch {
@@ -153,9 +159,8 @@ export function OnboardingSession({ children }: PropsWithChildren) {
         const record = await createPin(entry);
         if (!alive.current) return;
         firstPin.current = "";
-        setPinVerifier(record.verifier);
         if (record.openingCents !== null) {
-          open(record.openingCents);
+          open(record.openingCents, record.verifier);
           return;
         }
         setupVerifier.current = record.verifier;
@@ -165,9 +170,8 @@ export function OnboardingSession({ children }: PropsWithChildren) {
         const result = await verifyPin(entry);
         if (!alive.current) return;
         if (result.record) {
-          setPinVerifier(result.record.verifier);
           if (result.record.openingCents !== null)
-            open(result.record.openingCents);
+            open(result.record.openingCents, result.record.verifier);
           else {
             setupVerifier.current = result.record.verifier;
             Keyboard.dismiss();
@@ -183,7 +187,10 @@ export function OnboardingSession({ children }: PropsWithChildren) {
           setError("Enter a balance in MAD.");
           return;
         }
-        open(await saveOpeningBalance(setupVerifier.current, cents));
+        open(
+          await saveOpeningBalance(setupVerifier.current, cents),
+          setupVerifier.current,
+        );
       }
     } catch {
       if (alive.current) {
@@ -196,9 +203,8 @@ export function OnboardingSession({ children }: PropsWithChildren) {
       if (alive.current) setBusy(false);
     }
   }
-  if (step === "open") return <PinSession value={pinVerifier}>{children}</PinSession>;
-  if (step === "loading" || step === "error")
-    return (
+  const authentication =
+    step === "loading" || step === "error" ? (
       <LedgerPage>
         <View className="flex-1 items-center justify-center gap-gap px-page">
           {step === "loading" ? (
@@ -220,61 +226,64 @@ export function OnboardingSession({ children }: PropsWithChildren) {
           )}
         </View>
       </LedgerPage>
-    );
-  return (
-    <View style={{ flex: 1, backgroundColor: "#e8dcf2" }}>
-      {step === "welcome" ? (
-        <Animated.View
-          key="welcome"
-          exiting={fadeOut}
-          style={[StyleSheet.absoluteFill, { zIndex: 1 }]}
-        >
-          <OnboardingPoster
-            onNext={() => {
-              setLeavingWelcome(true);
-              next("create");
-            }}
-          />
-        </Animated.View>
-      ) : (
-        <Animated.View
-          key={step === "balance" ? "balance" : "pin"}
-          style={{ flex: 1 }}
-          entering={leavingWelcome ? (reduced ? fadeIn : enterPin) : undefined}
-        >
-          <OnboardingForm
-            step={step}
-            privateEntry={isPin && value.length > 0}
+    ) : (
+      <View style={{ flex: 1, backgroundColor: "#e8dcf2" }}>
+        {step === "welcome" ? (
+          <Animated.View
+            key="welcome"
+            exiting={fadeOut}
+            style={[StyleSheet.absoluteFill, { zIndex: 1 }]}
           >
-            {step === "balance" ? (
-              <OpeningBalance
-                value={value}
-                busy={busy}
-                error={error}
-                onSave={() => void submit()}
-                onChange={(text) => {
-                  setValue(text);
-                  setError("");
-                }}
-              />
-            ) : (
-              <PinKeypad
-                key={step}
-                value={value}
-                disabled={busy}
-                onBiometric={step === "unlock" && biometric ? scan : undefined}
-                error={error}
-                onChange={(digits) => {
-                  if (working.current) return;
-                  setError("");
-                  setValue(digits);
-                  if (digits.length === 6) void submit(digits);
-                }}
-              />
-            )}
-          </OnboardingForm>
-        </Animated.View>
-      )}
-    </View>
-  );
+            <OnboardingPoster
+              onNext={() => {
+                setLeavingWelcome(true);
+                next("create");
+              }}
+            />
+          </Animated.View>
+        ) : (
+          <Animated.View
+            key={step === "balance" ? "balance" : "pin"}
+            style={{ flex: 1 }}
+            entering={leavingWelcome ? (reduced ? fadeIn : enterPin) : undefined}
+          >
+            <OnboardingForm
+              step={step}
+              privateEntry={isPin && value.length > 0}
+            >
+              {step === "balance" ? (
+                <OpeningBalance
+                  value={value}
+                  busy={busy}
+                  error={error}
+                  onSave={() => void submit()}
+                  onChange={(text) => {
+                    setValue(text);
+                    setError("");
+                  }}
+                />
+              ) : (
+                <PinKeypad
+                  key={step}
+                  value={value}
+                  disabled={busy}
+                  onBiometric={
+                    step === "unlock" && canUseBiometric ? scan : undefined
+                  }
+                  error={error}
+                  onChange={(digits) => {
+                    if (working.current) return;
+                    setError("");
+                    setValue(digits);
+                    if (digits.length === 6) void submit(digits);
+                  }}
+                />
+              )}
+            </OnboardingForm>
+          </Animated.View>
+        )}
+      </View>
+    );
+
+  return authentication;
 }
