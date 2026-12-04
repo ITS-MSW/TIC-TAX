@@ -1,5 +1,6 @@
 import { Directory, File, Paths } from "expo-file-system";
 import { uuid } from "expo";
+import { Platform } from "react-native";
 import type { Invoice, Transaction } from "@/src/components/data/schema";
 import { invoiceTypes } from "./invoiceTypes";
 import { privateDirectory } from "@/src/components/data/ledger/directory";
@@ -48,11 +49,15 @@ export async function pickInvoice(
   durable: boolean,
   stillActive: () => boolean,
 ): Promise<Invoice | null> {
-  const { result, canceled } = await File.pickFileAsync({
-    mimeTypes: Object.keys(invoiceTypes),
+  const { getDocumentAsync } = await import("expo-document-picker");
+  const result = await getDocumentAsync({
+    type: Object.keys(invoiceTypes),
+    copyToCacheDirectory: Platform.OS === "ios",
   });
-  if (canceled || !stillActive()) return null;
-  return importInvoice(result, result.name, result.type, durable);
+  if (result.canceled || !stillActive()) return null;
+  const asset = result.assets[0];
+  const source = new File(asset.uri);
+  return importInvoice(source, asset.name, asset.mimeType ?? source.type, durable);
 }
 
 export async function pickInvoicePhoto(

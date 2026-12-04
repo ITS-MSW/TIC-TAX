@@ -13,9 +13,10 @@ export function ReceiptChoices({
   onReuse: (invoice: Invoice) => void;
 }) {
   const { data } = useCapital();
-  const receipts = new Map<string, Invoice>();
-  for (const { invoice } of data.transactions) {
-    if (invoice) receipts.set(invoice.uri, invoice);
+  const receipts = new Map<string, { name: string; invoice: Invoice }>();
+  for (const { name, invoice } of data.transactions) {
+    if (invoice && !receipts.has(invoice.uri))
+      receipts.set(invoice.uri, { name, invoice });
   }
   return (
     <>
@@ -24,12 +25,12 @@ export function ReceiptChoices({
       {receipts.size > 0 && (
         <Typography variant="label">Reuse a receipt</Typography>
       )}
-      {Array.from(receipts.values(), (invoice) => (
+      {Array.from(receipts.values(), ({ name, invoice }) => (
         <Button
           key={invoice.uri}
           fullWidth
           secondary
-          label={invoice.name}
+          label={`${name} · ${invoice.name}`}
           onPress={() => onReuse(invoice)}
         />
       ))}
