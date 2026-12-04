@@ -1,4 +1,5 @@
-import { FlatList, View, type FlatListProps } from "react-native";
+import { View, type FlatListProps } from "react-native";
+import { FlatList } from "react-native-gesture-handler";
 
 function Gap() {
   return <View className="w-gap" />;
@@ -20,7 +21,7 @@ export function Carousel<T>(
       {...props}
       horizontal
       showsHorizontalScrollIndicator={false}
-      className="grow-0"
+      style={{ flexGrow: 0 }}
       initialNumToRender={8}
       windowSize={3}
       keyboardShouldPersistTaps="handled"

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Keyboard, Platform } from "react-native";
+import { Keyboard, Platform, View } from "react-native";
 import { BiometricSetting } from "./BiometricSetting";
 import { mirageEnabled, setCapital, operationKey } from "@/src/components/data/capital";
 import { Typography } from "@/src/components/ui/Typography";
@@ -7,6 +7,13 @@ import { Button } from "@/src/components/ui/Button";
 import { Input } from "@/src/components/ui/Input";
 import { Sheet } from "@/src/components/ui/Sheet";
 import { capitalInputValue, parseCapital } from "@/src/lib/money";
+import {
+  appearanceOptions,
+  setAppearance,
+  useAppearance,
+  type AppearancePreference,
+} from "@/src/components/data/appearance";
+import { SegmentedChoice } from "@/src/components/ui/SegmentedChoice";
 
 export function CapitalSettings({
   visible,
@@ -22,6 +29,7 @@ export function CapitalSettings({
   const [draft, setDraft] = useState<string | null>(null);
   const [edit, setEdit] = useState<{key:string;expected?:number}>();
   const [error, setError] = useState(false);
+  const appearance = useAppearance();
   const value = draft ?? capitalInputValue(balance);
   const cents = parseCapital(value);
   function close() {
@@ -32,7 +40,17 @@ export function CapitalSettings({
     onClose();
   }
   return (
-    <Sheet size="compact" visible={visible} title="Settings" onClose={close}>
+    <Sheet size="regular" visible={visible} title="Settings" onClose={close}>
+      <View className="gap-gap border-b border-edge pb-gap">
+        <Typography variant="label">Appearance</Typography>
+        <SegmentedChoice
+          label="Appearance"
+          options={appearanceOptions}
+          value={appearance}
+          onChange={(value) => setAppearance(value as AppearancePreference)}
+        />
+      </View>
+      {visible && Platform.OS !== "web" && !mirageEnabled && <BiometricSetting />}
       <Input
         label="Capital balance (MAD)"
         placeholder="0.00"
@@ -54,7 +72,6 @@ export function CapitalSettings({
           close();
         }}
       />
-      {visible && Platform.OS !== "web" && !mirageEnabled && <BiometricSetting />}
     </Sheet>
   );
 }
